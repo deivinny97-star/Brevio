@@ -1,0 +1,473 @@
+================================================================================
+AUDITORIA TECNICA COMPLETA — BREVIO (ETAPA 1)
+Data da auditoria: 2026-12-24
+Escopo: Analise somente-leitura do codigo, configuracoes, banco SQL e builds.
+Nenhum arquivo de codigo ou configuracao foi alterado durante a auditoria.
+================================================================================
+
+1. RESUMO GERAL DO ESTADO DA BREVIO
+--------------------------------------------------------------------------------
+A BREVIO encontra-se na Fase 1 (Fundacao) com base arquitetural limpa,
+TypeScript estrito sem erros, build funcional, 0 vulnerabilidades conhecidas
+nas dependencias (271 pacotes verificados via bun audit) e 17/17 verificacoes
+estaticas aprovadas em npm run verify:standards.
+
+Entretanto, ainda NAO e um SaaS pronto para operacao comercial:
+- Nao ha credenciais reais do Supabase configuradas.
+- Nao existe guard de autenticacao (ProtectedRoute) em /painel e
+  /configuracoes.
+- Modulos operacionais (clientes, servicos, produtos, relatorios, agenda e
+  pagamentos) existem apenas como contratos TypeScript iniciais.
+- Nao existem testes automatizados de runtime, formularios ou RLS em banco
+  PostgreSQL real.
+
+ALERTA DE INTEGRIDADE DOCUMENTAL ("50 REQUISITOS"):
+O repositorio e o historico deste projeto contem 19 requisitos numerados
+(SEO, privacidade, analise, conversao e credibilidade) somados a padroes
+gerais de seguranca e LGPD. NAO existe uma lista oficial numerada de 50
+requisitos nem uma matriz de 50 itens em nenhum arquivo do projeto.
+Para manter integridade absoluta, esta auditoria avalia fielmente os
+19 requisitos reais e os controles existentes, sem inventar os outros 31.
+
+
+2. ESTRUTURA ATUAL DO PROJETO
+--------------------------------------------------------------------------------
+Raiz:
+- index.html
+- package.json
+- tsconfig.json
+- vite.config.ts
+- metadata.json
+- .env.example
+- .gitignore
+- bun.lock
+
+Documentacao permanente de governanca:
+- PROJECT_RULES.md
+- SECURITY_PRIVACY_STANDARD.md
+- SEO_UX_STANDARD.md
+- CHANGE_CHECKLIST.md
+
+Publico e scripts:
+- public/robots.txt
+- scripts/validate-standards.mjs (224 linhas)
+
+Supabase:
+- supabase/migrations/20260101000000_phase1_foundation.sql (565 linhas)
+- supabase/functions/mercadopago-webhook/index.ts (16 linhas - comentarios)
+- supabase/README.md
+
+Frontend (src/ - 5.786 linhas totais somando codigo, SQL e script):
+- src/app/: AuthProvider.tsx, ConsentProvider.tsx, AppRouter.tsx,
+  NotFoundPage.tsx, ScrollToHash.tsx
+- src/components/ui/: Alert, Button, Card, DataTable, Feedback, Input, Modal,
+  Select, index.ts
+- src/components/layout/: AppShell, MobileStickyCta, PublicFooter,
+  PublicHeader, SegmentIcon
+- src/components/seo/: Breadcrumbs.tsx, PageMeta.tsx
+- src/components/privacy/: CookieConsentBanner.tsx
+- src/components/charts/: ChartFrame.tsx
+- src/modules/: landing, auth, businesses, subscriptions, dashboard, settings,
+  design-system, legal, alem de 4 stubs de contrato (customers, services,
+  products, reports com 9 a 13 linhas cada)
+- src/segments/: registry.ts + 7 pastas de manifesto cobrindo os 12 segmentos
+- src/services/: supabase/ (client.ts, env.ts, database.types.ts),
+  privacy/consent.ts, analytics/ga4.ts
+- src/hooks/, src/lib/, src/types/
+
+Problemas de organizacao e dependencias encontrados:
+- [MEDIO] Dependencias presentes em package.json sem uso detectado no codigo
+  atual (zero imports via grep): @google/genai, express, dotenv,
+  @types/express e autoprefixer (desnecessario com @tailwindcss/vite v4).
+  Observacao: parte delas vem do template inicial do ambiente.
+- [BAIXO] src/modules/design-system/DesignSystemPage.tsx (catalogo tecnico
+  interno) esta exposto no menu principal publico (PublicHeader.tsx) e no
+  rodape (PublicFooter.tsx), podendo confundir usuarios finais em producao.
+
+
+3. ARQUITETURA IDENTIFICADA
+--------------------------------------------------------------------------------
+Pontos fortes:
+- Nucleo SaaS unico com manifests independentes para os 12 segmentos
+  (src/segments/registry.ts). Categorias internas A/B/C/D nao sao exibidas ao
+  cliente final.
+- Separacao clara entre site publico (/, /planos, /privacidade, /cookies,
+  /contato) e areas privadas (noindex).
+- Modelo multi-tenant com business_id e tabela de relacionamento
+  business_members suportando multiplos estabelecimentos por usuario e papeis
+  (owner, manager, staff).
+- Componentes de UI desacoplados e reutilizaveis em src/components/ui/.
+
+Lacunas arquiteturais:
+- [CRITICO] src/app/routes/AppRouter.tsx nao possui guard de autenticacao
+  (ProtectedRoute) para /painel, /configuracoes, /configuracao/segmento e
+  /configuracao/estabelecimento.
+- [ALTO] Nao existe camada de servico/repositorio de dominio (ex.:
+  businessesService, profileService) nem contexto de estabelecimento ativo
+  (ActiveBusinessProvider) para contas multiunidade.
+- [MEDIO] Nao ha ErrorBoundary React envolvendo AppRouter para capturar falhas
+  inesperadas de renderizacao.
+- [MEDIO] A rota /confirmacao (ConfirmationPage.tsx) existe, mas nenhum
+  formulario redireciona para ela apos conclusao real.
+
+
+4. SITUACAO DA INTEGRACAO COM SUPABASE
+--------------------------------------------------------------------------------
+Estado real da conexao:
+- NAO CONECTADO. Nao ha .env nem credenciais reais configuradas.
+  AuthProvider detecta a ausencia de VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
+  e informa isso de forma transparente, sem simular login.
+
+Tipagem (src/services/supabase/database.types.ts):
+- [ALTO] Cobre apenas 5 das 11 tabelas (profiles, segments, plans, businesses,
+  business_members). Faltam os tipos de: subscriptions, customers, services,
+  products, transactions e audit_logs.
+
+Supabase Storage:
+- [AUSENTE] Nenhum bucket, politica ou utilitario implementado.
+
+Edge Functions:
+- [AUSENTE] supabase/functions/mercadopago-webhook/index.ts contem apenas
+  comentarios de contrato (export {};).
+
+Auditoria detalhada das politicas RLS
+(supabase/migrations/20260101000000_phase1_foundation.sql):
+- Todas as 11 tabelas tem "enable row level security" e funcoes auxiliares
+  SECURITY DEFINER com "set search_path = public".
+- [ALTO - Confirmado no SQL] Referencia cruzada entre estabelecimentos em
+  transactions: as policies transactions_insert_member (linhas 483-484) e
+  transactions_update_admin (linhas 486-488) validam
+  is_business_member(business_id), mas NAO validam se customer_id pertence ao
+  mesmo business_id. Um membro do estabelecimento A pode vincular um
+  customer_id do estabelecimento B caso obtenha o UUID.
+- [ALTO - Confirmado no SQL] Alteracao indevida de colunas em businesses:
+  businesses_update_admin (linhas 402-404) permite que um manager atualize
+  qualquer coluna de public.businesses, inclusive owner_id, segment_id e
+  is_active, pois nao ha trigger nem restricao por coluna.
+- [MEDIO - Confirmado no SQL] Criacao nao atomica do owner em business_members:
+  nao existe trigger "after insert on public.businesses" para inserir o criador
+  como owner automaticamente; dependendo de duas chamadas do cliente, uma
+  falha intermediaria pode gerar estabelecimento sem vinculo em
+  business_members.
+- [MEDIO - Confirmado no SQL] Risco de lockout do unico owner:
+  business_members_update_owner e business_members_delete_owner nao impedem
+  rebaixamento ou exclusao do ultimo owner do estabelecimento.
+- [MEDIO - Confirmado no SQL] Dessincronia potencial em profiles.email:
+  profiles_update_own permite alterar email livremente em public.profiles,
+  divergindo de auth.users.email.
+- [ALTO - Nao testado em runtime] Nenhuma policy RLS foi executada contra um
+  banco PostgreSQL/Supabase real neste ambiente.
+
+
+5. PROBLEMAS DE SEGURANCA ENCONTRADOS
+--------------------------------------------------------------------------------
+[CRITICO] Ausencia de guard de autenticacao nas rotas privadas (/painel,
+  /configuracoes, /configuracao/*).
+  Tipo: Confirmado (risco futuro ativo na Fase 3).
+  Evidencia: src/app/routes/AppRouter.tsx linhas 39-44.
+
+[ALTO] transactions.customer_id sem validacao de mesmo business_id no RLS/FK.
+  Tipo: Confirmado no SQL.
+  Evidencia: supabase/migrations/20260101000000_phase1_foundation.sql
+  linhas 483-488.
+
+[ALTO] manager pode alterar owner_id, segment_id e is_active em businesses.
+  Tipo: Confirmado no SQL.
+  Evidencia: supabase/migrations/20260101000000_phase1_foundation.sql
+  linhas 402-404.
+
+[ALTO] Politicas RLS ainda nao testadas em instancia PostgreSQL real.
+  Tipo: Risco confirmado por ausencia de ambiente Supabase conectado.
+  Evidencia: Ausencia de arquivo .env com credenciais reais.
+
+[MEDIO] GA4 continua carregado em memoria apos consentimento caso o usuario
+  navegue de rota publica para rota privada (/painel).
+  Tipo: Potencial (inativo hoje sem VITE_GA_MEASUREMENT_ID).
+  Evidencia: src/services/analytics/ga4.ts linhas 65-82 e
+  src/app/providers/ConsentProvider.tsx linhas 52-56.
+
+[MEDIO] Sem protecao contra remocao/rebaixamento do ultimo owner em
+  business_members.
+  Tipo: Confirmado no SQL.
+  Evidencia: 20260101000000_phase1_foundation.sql linhas 426-431.
+
+[MEDIO] Criacao de businesses sem trigger atomico para business_members.
+  Tipo: Confirmado no SQL.
+  Evidencia: 20260101000000_phase1_foundation.sql.
+
+[MEDIO] Sem triggers automaticos de audit_logs para operacoes administrativas
+  criticas.
+  Tipo: Lacuna confirmada.
+  Evidencia: 20260101000000_phase1_foundation.sql.
+
+[BAIXO] profiles.email editavel pelo usuario fora de sincronia com auth.users.
+  Tipo: Confirmado no SQL.
+  Evidencia: 20260101000000_phase1_foundation.sql linhas 392-393.
+
+Itens verificados SEM falhas:
+- Nenhuma ocorrencia de dangerouslySetInnerHTML, innerHTML, eval ou new Function.
+- Nenhuma ocorrencia ativa de service_role no frontend.
+- Nenhuma chave AIza* ou ID G-* hardcoded em src/.
+- .gitignore protege .env* mantendo !.env.example.
+
+
+6. PROBLEMAS DE INTERFACE E RESPONSIVIDADE
+--------------------------------------------------------------------------------
+Pontos positivos:
+- Identidade escura coesa (#101114, #191C22, #292E38, #B5BAC4, #F4F4F5).
+- Tipografia hierarquica (Manrope / DM Sans / JetBrains Mono com tabular-nums).
+- Foco visivel (focus-visible) e suporte a prefers-reduced-motion.
+- Cabecalho enxuto com menu movel responsivo.
+- Banner de cookies com igual destaque para aceitar, rejeitar e personalizar.
+- MobileStickyCta oculta-se automaticamente quando o banner de cookies abre.
+
+Problemas encontrados:
+- [MEDIO] Link para /design-system (ferramenta interna de engenharia) aparece
+  na navegacao principal publica.
+- [MEDIO] Paginas legais/contato ainda nao possuem formulario de contato real
+  nem canais definitivos (com aviso transparente, sem dados inventados).
+- [BAIXO] Nao ha testes automatizados de viewport movel/contraste via
+  Playwright para validar visualmente todas as 15 rotas em 360px/768px/1440px.
+- [BAIXO] ConfirmationPage, SegmentSelectionPage e BusinessSetupPage usam
+  PublicHeader mesmo quando o usuario eventualmente estiver autenticado.
+
+
+7. PROBLEMAS DE DESEMPENHO E QUALIDADE
+--------------------------------------------------------------------------------
+- [MEDIO] Bundle inicial unico acima do recomendado: vite build gerou
+  dist/assets/index-Ckb5l0cy.js com 861,80 kB (gzip: 239,89 kB), emitindo
+  alerta > 500 kB por ausencia de React.lazy / code splitting em AppRouter.tsx.
+- [MEDIO] Imagem hero duplicada no dist/:
+  hero_brevio_architecture_1798135619742.jpg (585 kB) aparece duas vezes no
+  build (dist/assets/...-BiQweklB.jpg com hash e dist/src/assets/images/...
+  copiada pelo plugin copy-unbundled-src-assets). As tres imagens somam
+  ~1,97 MB sem conversao para WebP/AVIF.
+- [MEDIO] structuredData recriado em toda renderizacao: em PlansPage.tsx,
+  PrivacyPolicyPage.tsx, CookiesPolicyPage.tsx e ContactPage.tsx,
+  buildBreadcrumbJsonLd(...) gera novo objeto a cada render, reexecutando o
+  useEffect de PageMeta.tsx desnecessariamente (corrigivel com useMemo).
+- [MEDIO] Rastreamento de page_view em SPA: ConsentProvider.tsx nao observa
+  mudancas de rota do React Router; quando o GA4 for ativado,
+  syncAnalyticsConsent nao acompanhara navegacoes internas automaticamente.
+- [MEDIO] Ausencia de testes automatizados reais: nao ha Vitest, Testing
+  Library nem Playwright para validar formularios, guards, consentimento ou RLS.
+- [BAIXO] Aviso de depreciacao do Vite: vite.config.ts:22:40 usa __dirname em
+  vez de import.meta.dirname.
+- [BAIXO] Pacotes desatualizados (sem vulnerabilidades): bun outdated listou
+  7 pacotes com versao mais nova (@google/genai, dotenv, express, lucide-react,
+  @types/express, @types/node, esbuild).
+
+
+8. RESULTADO DOS TESTES EXECUTADOS
+--------------------------------------------------------------------------------
+- npm run verify:standards : PASSOU (17/17 verificacoes aprovadas, 0 falhas).
+- npm run lint (tsc --noEmit) : PASSOU (zero erros de TypeScript).
+- npm run build (vite build) : PASSOU (com 2 avisos: __dirname e chunk > 500 kB).
+- bun audit : PASSOU (0 vulnerabilidades encontradas em 271 pacotes).
+- bun outdated : INFO (7 pacotes possuem atualizacao disponivel).
+- Testes E2E / unitarios / RLS real : AUSENTES (sem suite instalada nem banco
+  Supabase conectado).
+
+
+9. AVALIACAO INDIVIDUAL DOS REQUISITOS
+--------------------------------------------------------------------------------
+Nota: existem 19 requisitos numerados oficialmente documentados no projeto
+(nao 50). Todos os 19 + a verificacao da documentacao permanente sao avaliados
+abaixo sem inventar requisitos inexistentes.
+
+01. Pagina 404 personalizada + HTTP 404 real
+    Situacao: PARCIALMENTE IMPLEMENTADO
+    Evidencia: NotFoundPage.tsx possui UI BREVIO e noindex; porem servidor SPA
+    estatico retorna HTTP 200 ate ser configurado na hospedagem.
+
+02. robots.txt
+    Situacao: IMPLEMENTADO
+    Evidencia: public/robots.txt permite paginas publicas e restringe as 8
+    rotas privadas/internas.
+
+03. Titulo unico por pagina
+    Situacao: IMPLEMENTADO
+    Evidencia: Validado nas 15 rotas via PageMeta por verify:standards.
+
+04. Meta description unica
+    Situacao: IMPLEMENTADO
+    Evidencia: Presente em index.html e atualizada em cada rota via PageMeta.
+
+05. Links internos integros
+    Situacao: IMPLEMENTADO
+    Evidencia: Todos os Link/navigate apontam para APP_ROUTES validos; nenhum
+    link quebrado encontrado.
+
+06. Breadcrumbs + BreadcrumbList
+    Situacao: IMPLEMENTADO
+    Evidencia: Breadcrumbs.tsx aplicado em /planos, /privacidade, /cookies e
+    /contato (ajuste recomendado: envolver JSON-LD com useMemo).
+
+07. Alt text nas imagens
+    Situacao: IMPLEMENTADO
+    Evidencia: Todas as tags <img> em src/ possuem alt descritivo verificado
+    automaticamente.
+
+08. Pagina de Privacidade
+    Situacao: PARCIALMENTE IMPLEMENTADO
+    Evidencia: /privacidade criada com estrutura LGPD honesta; faltam razao
+    social/CNPJ, e-mail oficial do DPO e revisao juridica.
+
+09. Google Analytics 4 com consentimento
+    Situacao: PARCIALMENTE IMPLEMENTADO
+    Evidencia: ga4.ts implementa Consent Mode v2 negado por padrao; faltam
+    VITE_GA_MEASUREMENT_ID, disparo de page_view em trocas de rota SPA e
+    bloqueio de eventos ao entrar em rotas privadas apos aceitar na publica.
+
+10. CTA acima da dobra
+    Situacao: IMPLEMENTADO
+    Evidencia: HomePage.tsx e PlansPage.tsx exibem acao principal visivel e
+    funcional na primeira dobra.
+
+11. CTA fixo no celular
+    Situacao: IMPLEMENTADO
+    Evidencia: MobileStickyCta.tsx ativo apenas em / e /planos, com safe-area e
+    ocultacao automatica quando o banner de cookies esta aberto.
+
+12. Pagina de obrigado/confirmacao
+    Situacao: PARCIALMENTE IMPLEMENTADO
+    Evidencia: ConfirmationPage.tsx (noindex, sem PII em URL) existe, mas
+    nenhum fluxo real navega para ela ainda.
+
+13. Prazo de resposta visivel
+    Situacao: PARCIALMENTE IMPLEMENTADO
+    Evidencia: /contato exibe aviso honesto de pendencia; faltam canal, horario
+    e SLA reais.
+
+14. Imagem de compartilhamento (Open Graph)
+    Situacao: IMPLEMENTADO
+    Evidencia: og:title, og:description, og:image, og:url e Twitter Card
+    configurados; URL absoluta final depende de VITE_SITE_URL.
+
+15. Cinco perguntas frequentes (5+)
+    Situacao: IMPLEMENTADO
+    Evidencia: FaqSection.tsx contem 6 perguntas frequentes reais e acessiveis
+    na pagina inicial.
+
+16. Cases com resultado
+    Situacao: AUSENTE (intencional)
+    Evidencia: Sem clientes reais autorizados; omitido corretamente para nao
+    fabricar dados.
+
+17. Avaliacoes reais
+    Situacao: AUSENTE (intencional)
+    Evidencia: Sem depoimentos reais autorizados; omitido corretamente para nao
+    fabricar notas ou nomes.
+
+18. Mapa e como chegar
+    Situacao: NAO APLICAVEL
+    Evidencia: Sem sede fisica aberta ao publico confirmada.
+
+19. Schema / Dados estruturados
+    Situacao: IMPLEMENTADO
+    Evidencia: Organization, SoftwareApplication e BreadcrumbList com JSON
+    valido e sem dados ficticios.
+
+-- Documentos permanentes (PROJECT_RULES.md, SECURITY_PRIVACY_STANDARD.md,
+   SEO_UX_STANDARD.md, CHANGE_CHECKLIST.md)
+   Situacao: IMPLEMENTADO
+   Evidencia: Todos os 4 existem na raiz e estao coerentes com o estado real,
+   exceto pela ausencia da "matriz de 50 requisitos" (nao fornecida).
+
+
+10. PRINCIPAIS RISCOS TECNICOS
+--------------------------------------------------------------------------------
+1. Acesso nao autenticado em rotas privadas quando a Fase 3 ligar consultas
+   reais (AppRouter.tsx).
+2. Isolamento cross-tenant incompleto em transactions.customer_id e alteracao
+   indevida de owner_id/segment_id por manager em businesses.
+3. Ausencia de validacao RLS em banco PostgreSQL real.
+4. Crescimento do bundle JS se modulos de 12 segmentos forem adicionados sem
+   lazy loading.
+5. Falsa sensacao de cobertura caso a lista oficial dos "50 requisitos" nao
+   seja adicionada formalmente ao repositorio.
+
+
+11. CONFIGURACOES EXTERNAS PENDENTES
+--------------------------------------------------------------------------------
+1. VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (painel Secrets / .env) +
+   execucao da migration no SQL Editor + Redirect URLs no Supabase Auth.
+2. VITE_SITE_URL (dominio oficial definitivo) + regra de HTTP 404 real na
+   hospedagem.
+3. VITE_GA_MEASUREMENT_ID (opcional, caso deseje GA4).
+4. MERCADOPAGO_ACCESS_TOKEN e MERCADOPAGO_WEBHOOK_SECRET (somente Fase 6, via
+   supabase secrets set).
+5. Dados comerciais e juridicos reais: e-mail de suporte, horario/SLA, e-mail
+   do DPO, razao social/CNPJ, revisao juridica de /privacidade e /cookies, e
+   confirmacao da lista oficial de 50 requisitos (se existir documento a parte).
+
+
+12. PLANO DE EXECUCAO POSTERIOR (AGUARDANDO AUTORIZACAO)
+--------------------------------------------------------------------------------
+ETAPA A — Endurecimento da Migration SQL e Tipagem Supabase
+- Objetivo: corrigir falhas reais nas policies RLS e completar database.types.ts.
+- Arquivos: nova migration supabase/migrations/*_harden_rls.sql,
+  src/services/supabase/database.types.ts.
+- Correcoes: FK composta ou policy validando
+  customers.business_id = transactions.business_id; trigger bloqueando manager
+  de alterar owner_id/segment_id/is_active em businesses; trigger atomico
+  criando owner em business_members; protecao contra remocao do ultimo owner;
+  bloqueio de alteracao dessincronizada em profiles.email.
+- Riscos: baixo (antes de dados em producao).
+- Testes: aplicar migration no Supabase real e executar testes positivos e
+  negativos entre 2 usuarios e 2 estabelecimentos.
+- Criterio de conclusao: nenhum acesso cruzado possivel e 11/11 tabelas tipadas.
+
+ETAPA B — Protecao de Rotas e Fluxo de Autenticacao Real (Fase 2)
+- Objetivo: impedir acesso as areas privadas sem sessao valida e ligar
+  /confirmacao.
+- Arquivos: src/app/routes/ProtectedRoute.tsx, src/app/routes/AppRouter.tsx,
+  src/modules/auth/*.
+- Correcoes: guard de autenticacao com estado de carregamento, redirecionamento
+  seguro para /entrar, retorno pos-login e uso real de /confirmacao (sem PII
+  em URL).
+- Riscos: medio (testar loops de redirecionamento e reload de sessao).
+- Testes: acesso direto a /painel sem sessao, login valido/invalido,
+  recuperacao de senha e logout.
+- Criterio de conclusao: todas as rotas privadas exigem sessao real.
+
+ETAPA C — Desempenho, Higiene de Build e Resiliencia UI
+- Objetivo: eliminar alerta de bundle > 500 kB, aviso do Vite e duplicacao de
+  imagem.
+- Arquivos: vite.config.ts, src/app/routes/AppRouter.tsx,
+  src/components/ErrorBoundary.tsx, src/components/seo/PageMeta.tsx,
+  src/modules/subscriptions/PlansPage.tsx, src/modules/legal/*.tsx,
+  src/components/layout/PublicHeader.tsx.
+- Correcoes: React.lazy + Suspense, import.meta.dirname no vite.config.ts,
+  useMemo nos dados estruturados, ErrorBoundary global, remover duplicacao da
+  imagem hero no dist/ e ocultar /design-system do menu publico principal.
+- Riscos: baixo.
+- Testes: npm run build sem avisos de __dirname ou chunk > 500 kB e navegacao
+  fluida entre todas as rotas.
+- Criterio de conclusao: chunk inicial < 500 kB, zero avisos de depreciacao e
+  rotas carregando sob demanda.
+
+ETAPA D — Ajuste de GA4 em SPA e Testes Automatizados Reais
+- Objetivo: garantir rastreamento publico fiel ao consentimento em navegacao
+  SPA e criar suite de testes unitarios.
+- Arquivos: src/services/analytics/ga4.ts, src/app/providers/ConsentProvider.tsx,
+  src/app/routes/AppRouter.tsx, novos testes em src/**/*.test.ts(x).
+- Correcoes: observar rota para page_view publico, impedir envio em rotas
+  privadas apos consentimento previo e adicionar testes reais (Vitest) para
+  formularios, consentimento e errors.ts.
+- Riscos: baixo.
+- Testes: npm test, npm run verify:standards, npm run lint, npm run build.
+- Criterio de conclusao: suite verde e rastreamento restrito a rotas publicas
+  consentidas.
+
+ETAPA E — Matriz Oficial dos 50 Requisitos e Dados Comerciais
+- Objetivo: incorporar a lista oficial de 50 requisitos (quando enviada) e
+  dados legais/contato reais.
+- Arquivos: PROJECT_RULES.md, REQUIREMENTS_MATRIX.md,
+  src/modules/legal/ContactPage.tsx, src/modules/legal/PrivacyPolicyPage.tsx.
+- Criterio de conclusao: rastreabilidade completa dos 50 requisitos reais sem
+  lacunas nem itens inventados.
+
+================================================================================
+FIM DO RELATORIO — Nenhuma correcao foi implementada ainda.
+================================================================================

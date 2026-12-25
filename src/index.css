@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brevio-bg: #101114;
+  --color-brevio-surface: #191C22;
+  --color-brevio-surface-hover: #20242C;
+  --color-brevio-surface-elevated: #22262E;
+  --color-brevio-border: #292E38;
+  --color-brevio-border-strong: #3A414E;
+  --color-brevio-muted: #8E95A2;
+  --color-brevio-detail: #B5BAC4;
+  --color-brevio-text: #F4F4F5;
+  --color-brevio-success: #4ADE80;
+  --color-brevio-warning: #FBBF24;
+  --color-brevio-danger: #F87171;
+
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #101114;
+  color: #F4F4F5;
+  font-family: var(--font-sans);
+}
+
+html {
+  background-color: #101114;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #101114;
+  color: #F4F4F5;
+  font-family: var(--font-sans);
+  letter-spacing: 0.008em;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid #B5BAC4;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
