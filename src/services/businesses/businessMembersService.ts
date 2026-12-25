@@ -1,7 +1,10 @@
 import { getSupabaseClient } from '@/src/services/supabase/client';
 import { normalizeAppError } from '@/src/lib/errors';
+import { isValidUuid } from '@/src/lib/validation';
 import type { BusinessMemberRecord, BusinessRole } from '@/src/types/domain';
 import type { ServiceResult } from './businessesService';
+
+const VALID_ROLES: ReadonlySet<BusinessRole> = new Set(['owner', 'manager', 'staff']);
 
 const SUPABASE_UNCONFIGURED_RESULT = {
   ok: false as const,
@@ -84,6 +87,24 @@ export async function updateMemberRole(params: {
   nextRole: BusinessRole;
   actorRole: BusinessRole;
 }): Promise<ServiceResult<void>> {
+  if (!isValidUuid(params.businessId) || !isValidUuid(params.membershipId)) {
+    return {
+      ok: false,
+      code: 'invalid_input',
+      error: 'Estabelecimento ou vínculo inválido.',
+      retryable: false,
+    };
+  }
+
+  if (!VALID_ROLES.has(params.nextRole)) {
+    return {
+      ok: false,
+      code: 'invalid_input',
+      error: 'Papel de usuário inválido.',
+      retryable: false,
+    };
+  }
+
   if (params.actorRole !== 'owner') {
     return {
       ok: false,
@@ -99,15 +120,34 @@ export async function updateMemberRole(params: {
   }
 
   try {
-    const { error } = await client
+    const { data, error } = await client
       .from('business_members')
       .update({ role: params.nextRole })
       .eq('id', params.membershipId)
-      .eq('business_id', params.businessId);
+      .eq('business_id', params.businessId)
+      .select('id');
 
     if (error) {
       const normalized = normalizeAppError(error, 'Não foi possível atualizar o papel do membro.');
       return { ok: false, code: normalized.code, error: normalized.message, retryable: normalized.retryable };
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      return {
+        ok: false,
+        code: 'not_found_or_denied',
+        error: 'Nenhum vínculo foi atualizado. O membro pode não existir neste estabelecimento ou você não tem permissão.',
+        retryable: false,
+      };
+    }
+
+    if (data.length !== 1) {
+      return {
+        ok: false,
+        code: 'unexpected_result',
+        error: 'A atualização não afetou exatamente um vínculo esperado.',
+        retryable: false,
+      };
     }
 
     return { ok: true };
@@ -127,6 +167,15 @@ export async function setMemberActiveStatus(params: {
   isActive: boolean;
   actorRole: BusinessRole;
 }): Promise<ServiceResult<void>> {
+  if (!isValidUuid(params.businessId) || !isValidUuid(params.membershipId)) {
+    return {
+      ok: false,
+      code: 'invalid_input',
+      error: 'Estabelecimento ou vínculo inválido.',
+      retryable: false,
+    };
+  }
+
   if (params.actorRole !== 'owner') {
     return {
       ok: false,
@@ -142,11 +191,12 @@ export async function setMemberActiveStatus(params: {
   }
 
   try {
-    const { error } = await client
+    const { data, error } = await client
       .from('business_members')
       .update({ is_active: params.isActive })
       .eq('id', params.membershipId)
-      .eq('business_id', params.businessId);
+      .eq('business_id', params.businessId)
+      .select('id');
 
     if (error) {
       const normalized = normalizeAppError(
@@ -156,6 +206,24 @@ export async function setMemberActiveStatus(params: {
           : 'Não foi possível desativar o membro.'
       );
       return { ok: false, code: normalized.code, error: normalized.message, retryable: normalized.retryable };
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      return {
+        ok: false,
+        code: 'not_found_or_denied',
+        error: 'Nenhum vínculo foi alterado. O membro pode não existir neste estabelecimento ou você não tem permissão.',
+        retryable: false,
+      };
+    }
+
+    if (data.length !== 1) {
+      return {
+        ok: false,
+        code: 'unexpected_result',
+        error: 'A operação não afetou exatamente um vínculo esperado.',
+        retryable: false,
+      };
     }
 
     return { ok: true };
@@ -180,6 +248,15 @@ export async function removeBusinessMember(params: {
   membershipId: string;
   actorRole: BusinessRole;
 }): Promise<ServiceResult<void>> {
+  if (!isValidUuid(params.businessId) || !isValidUuid(params.membershipId)) {
+    return {
+      ok: false,
+      code: 'invalid_input',
+      error: 'Estabelecimento ou vínculo inválido.',
+      retryable: false,
+    };
+  }
+
   if (params.actorRole !== 'owner') {
     return {
       ok: false,
@@ -195,15 +272,34 @@ export async function removeBusinessMember(params: {
   }
 
   try {
-    const { error } = await client
+    const { data, error } = await client
       .from('business_members')
       .delete()
       .eq('id', params.membershipId)
-      .eq('business_id', params.businessId);
+      .eq('business_id', params.businessId)
+      .select('id');
 
     if (error) {
       const normalized = normalizeAppError(error, 'Não foi possível remover o membro.');
       return { ok: false, code: normalized.code, error: normalized.message, retryable: normalized.retryable };
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      return {
+        ok: false,
+        code: 'not_found_or_denied',
+        error: 'Nenhum vínculo foi removido. O membro pode não existir neste estabelecimento ou você não tem permissão.',
+        retryable: false,
+      };
+    }
+
+    if (data.length !== 1) {
+      return {
+        ok: false,
+        code: 'unexpected_result',
+        error: 'A remoção não afetou exatamente um vínculo esperado.',
+        retryable: false,
+      };
     }
 
     return { ok: true };

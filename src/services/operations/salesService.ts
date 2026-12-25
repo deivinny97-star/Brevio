@@ -43,11 +43,15 @@ export async function listProductVariants(businessId: string): Promise<ServiceRe
     const rows = data ?? [];
     let prodMap = new Map<string, string>();
     if (rows.length > 0) {
-      const { data: prods } = await client
+      const { data: prods, error: prodsError } = await client
         .from('products')
         .select('id, name')
         .eq('business_id', businessId)
         .in('id', [...new Set(rows.map((r) => r.product_id))]);
+      if (prodsError) {
+        const n = normalizeAppError(prodsError, 'Não foi possível carregar os produtos vinculados às variações.');
+        return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+      }
       prodMap = new Map((prods ?? []).map((p) => [p.id, p.name]));
     }
 
@@ -88,69 +92,93 @@ export async function createProductVariant(params: {
   priceOverrideCents?: number | null;
   minStockQuantity?: number;
   initialStock?: number;
+  idempotencyKey?: string;
 }): Promise<ServiceResult<ProductVariantRecord>> {
   const client = getSupabaseClient();
   if (!client) return SUPABASE_UNCONFIGURED;
 
-  if (!isValidUuid(params.productId) || !params.label.trim()) {
+  if (!isValidUuid(params.businessId)) {
+    return { ok: false, code: 'invalid_business', error: 'Estabelecimento inválido.', retryable: false };
+  }
+
+  const trimmedLabel = params.label.trim();
+  if (!isValidUuid(params.productId) || !trimmedLabel) {
     return { ok: false, code: 'validation_error', error: 'Selecione o produto e informe o nome da variação.', retryable: false };
   }
 
+  const minStock = params.minStockQuantity ?? 0;
+  const initialStock = params.initialStock ?? 0;
+  if (!Number.isFinite(minStock) || minStock < 0 || !Number.isFinite(initialStock) || initialStock < 0) {
+    return {
+      ok: false,
+      code: 'validation_error',
+      error: 'Informe quantidades de estoque válidas (maiores ou iguais a zero).',
+      retryable: false,
+    };
+  }
+
+  if (
+    params.priceOverrideCents !== undefined &&
+    params.priceOverrideCents !== null &&
+    (!Number.isFinite(params.priceOverrideCents) || params.priceOverrideCents < 0)
+  ) {
+    return {
+      ok: false,
+      code: 'validation_error',
+      error: 'O preço específico da variação não pode ser negativo.',
+      retryable: false,
+    };
+  }
+
+  const idempotencyKey = params.idempotencyKey?.trim() || generateIdempotencyKey('vinit');
+
   try {
-    const { data, error } = await client
-      .from('product_variants')
-      .insert({
-        business_id: params.businessId,
-        product_id: params.productId,
-        label: params.label.trim(),
-        size: params.size?.trim() || null,
-        color: params.color?.trim() || null,
-        model: params.model?.trim() || null,
-        sku: params.sku?.trim() || null,
-        barcode: params.barcode?.trim() || null,
-        price_override_cents: params.priceOverrideCents ?? null,
-        min_stock_quantity: params.minStockQuantity ?? 0,
-      })
-      .select(
-        'id, business_id, product_id, label, size, color, model, sku, barcode, price_override_cents, stock_quantity, min_stock_quantity, is_active'
-      )
-      .single();
+    const { data, error } = await client.rpc('create_product_variant_with_initial_stock', {
+      p_business_id: params.businessId,
+      p_product_id: params.productId,
+      p_label: trimmedLabel,
+      p_size: params.size?.trim() || null,
+      p_color: params.color?.trim() || null,
+      p_model: params.model?.trim() || null,
+      p_sku: params.sku?.trim() || null,
+      p_barcode: params.barcode?.trim() || null,
+      p_price_override_cents: params.priceOverrideCents ?? null,
+      p_min_stock_quantity: minStock,
+      p_initial_stock: initialStock,
+      p_idempotency_key: idempotencyKey,
+    });
 
     if (error) {
       const n = normalizeAppError(error, 'Não foi possível cadastrar a variação.');
       return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
     }
 
-    let stockQty = Number(data.stock_quantity ?? 0);
-    if (params.initialStock && params.initialStock > 0) {
-      const mov = await recordVariantStockMovement({
-        businessId: params.businessId,
-        variantId: data.id,
-        movementType: 'in',
-        quantity: params.initialStock,
-        reason: 'Saldo inicial da variação',
-      });
-      if (mov.ok && mov.data !== undefined) {
-        stockQty = mov.data;
-      }
+    const row = Array.isArray(data) ? data[0] : null;
+    if (!row) {
+      return {
+        ok: false,
+        code: 'empty_response',
+        error: 'Não foi possível confirmar o cadastro da variação e do saldo inicial.',
+        retryable: true,
+      };
     }
 
     return {
       ok: true,
       data: {
-        id: data.id,
-        businessId: data.business_id,
-        productId: data.product_id,
-        label: data.label,
-        size: data.size,
-        color: data.color,
-        model: data.model,
-        sku: data.sku,
-        barcode: data.barcode,
-        priceOverrideCents: data.price_override_cents,
-        stockQuantity: stockQty,
-        minStockQuantity: Number(data.min_stock_quantity ?? 0),
-        isActive: data.is_active,
+        id: row.id,
+        businessId: row.business_id,
+        productId: row.product_id,
+        label: row.label,
+        size: row.size,
+        color: row.color,
+        model: row.model,
+        sku: row.sku,
+        barcode: row.barcode,
+        priceOverrideCents: row.price_override_cents,
+        stockQuantity: Number(row.stock_quantity ?? 0),
+        minStockQuantity: Number(row.min_stock_quantity ?? 0),
+        isActive: row.is_active,
       },
     };
   } catch (error) {
@@ -225,8 +253,17 @@ export async function listSales(businessId: string): Promise<ServiceResult<SaleR
         .in('sale_id', saleIds),
       customerIds.length > 0
         ? client.from('customers').select('id, full_name').eq('business_id', businessId).in('id', customerIds)
-        : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }> }),
+        : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }>, error: null }),
     ]);
+
+    if (itemsRes.error) {
+      const n = normalizeAppError(itemsRes.error, 'Não foi possível carregar os itens das vendas.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (custsRes.error) {
+      const n = normalizeAppError(custsRes.error, 'Não foi possível carregar os clientes vinculados às vendas.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
 
     const itemsBySale = new Map<string, SaleItemRecord[]>();
     for (const it of itemsRes.data ?? []) {

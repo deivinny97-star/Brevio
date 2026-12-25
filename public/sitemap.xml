@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BREVIO — Sitemap público inicial
+  ATENÇÃO: substitua "https://SEU-DOMINIO-OFICIAL.com.br" pelo domínio final
+  antes de enviar ao Google Search Console. Inclui exclusivamente as 5 rotas
+  públicas indexáveis (rotas privadas, autenticação e /design-system são omitidas).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://SEU-DOMINIO-OFICIAL.com.br/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://SEU-DOMINIO-OFICIAL.com.br/planos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://SEU-DOMINIO-OFICIAL.com.br/privacidade</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://SEU-DOMINIO-OFICIAL.com.br/cookies</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://SEU-DOMINIO-OFICIAL.com.br/contato</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>

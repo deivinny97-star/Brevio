@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { APP_ROUTES } from '@/src/types/routes';
+import { LEGACY_ROUTE_REDIRECTS } from '@/src/app/navigation/segmentNavigation';
 import { HomePage } from '@/src/modules/landing/HomePage';
 import { CookieConsentBanner } from '@/src/components/privacy/CookieConsentBanner';
 import { Spinner } from '@/src/components/ui';
@@ -294,6 +295,19 @@ function AppRoutes() {
               </ProtectedRoute>
             }
           />
+
+          {/* Compatibilidade de caminhos legados dos manifests (protegidos) */}
+          {LEGACY_ROUTE_REDIRECTS.map((redirect) => (
+            <Route
+              key={redirect.from}
+              path={redirect.from}
+              element={
+                <ProtectedRoute>
+                  <Navigate to={redirect.to} replace />
+                </ProtectedRoute>
+              }
+            />
+          ))}
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

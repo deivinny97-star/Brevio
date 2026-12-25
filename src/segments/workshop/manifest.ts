@@ -1,4 +1,5 @@
 import type { SegmentDefinition } from '@/src/types/domain';
+import { APP_ROUTES } from '@/src/types/routes';
 
 export const WORKSHOP_MANIFEST: SegmentDefinition = {
   slug: 'workshop',
@@ -12,10 +13,16 @@ export const WORKSHOP_MANIFEST: SegmentDefinition = {
   primaryMetricLabel: 'Ordens em aberto',
   secondaryMetricLabel: 'Orçamentos pendentes',
   navigation: [
-    { id: 'overview', label: 'Visão geral', path: '/painel', phase: 1 },
-    { id: 'orders', label: 'Ordens de serviço', path: '/painel/ordens', phase: 5 },
-    { id: 'vehicles', label: 'Clientes e veículos', path: '/painel/clientes', phase: 5 },
-    { id: 'parts', label: 'Peças e serviços', path: '/painel/produtos', phase: 5 },
-    { id: 'finance', label: 'Financeiro', path: '/painel/financeiro', phase: 5 },
+    { id: 'overview', label: 'Visão geral', path: APP_ROUTES.dashboard, phase: 1 },
+    { id: 'orders', label: 'Ordens de serviço', path: APP_ROUTES.workOrders, phase: 5 },
+    { id: 'vehicles', label: 'Clientes e veículos', path: APP_ROUTES.customers, phase: 5 },
+    { id: 'parts', label: 'Peças e produtos', path: APP_ROUTES.products, phase: 5 },
+    {
+      id: 'reports',
+      label: 'Relatórios',
+      path: APP_ROUTES.reports,
+      phase: 5,
+      requiredPermission: 'canViewReports',
+    },
   ],
 };

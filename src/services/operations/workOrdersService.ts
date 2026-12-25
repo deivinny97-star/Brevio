@@ -63,8 +63,25 @@ export async function listWorkOrders(businessId: string): Promise<ServiceResult<
         .in('id', [...new Set(orders.map((o) => o.vehicle_id))]),
       profIds.length > 0
         ? client.from('professionals').select('id, name').eq('business_id', businessId).in('id', profIds)
-        : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
+        : Promise.resolve({ data: [] as Array<{ id: string; name: string }>, error: null }),
     ]);
+
+    if (itemsRes.error) {
+      const n = normalizeAppError(itemsRes.error, 'Não foi possível carregar os itens das ordens de serviço.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (custsRes.error) {
+      const n = normalizeAppError(custsRes.error, 'Não foi possível carregar os clientes vinculados às ordens de serviço.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (vehsRes.error) {
+      const n = normalizeAppError(vehsRes.error, 'Não foi possível carregar os veículos vinculados às ordens de serviço.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (profsRes.error) {
+      const n = normalizeAppError(profsRes.error, 'Não foi possível carregar os profissionais vinculados às ordens de serviço.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
 
     const itemsByWo = new Map<string, WorkOrderItemRecord[]>();
     for (const it of itemsRes.data ?? []) {

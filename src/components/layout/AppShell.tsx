@@ -23,12 +23,35 @@ import {
 } from 'lucide-react';
 import { APP_ROUTES } from '@/src/types/routes';
 import { getSegmentBySlug } from '@/src/segments/registry';
-import { getSegmentOperationalModule } from '@/src/lib/operationsValidation';
+import {
+  buildSidebarNavigation,
+  resolveActiveNavTarget,
+  type SidebarIconKey,
+} from '@/src/app/navigation/segmentNavigation';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useActiveBusiness } from '@/src/hooks/useActiveBusiness';
 import { Alert } from '@/src/components/ui';
 import { BusinessSwitcher } from './BusinessSwitcher';
 import { cn } from '@/src/lib/cn';
+
+const SIDEBAR_ICONS: Record<SidebarIconKey, typeof LayoutGrid> = {
+  dashboard: LayoutGrid,
+  appointments: CalendarDays,
+  sales: ShoppingCart,
+  workOrders: Wrench,
+  foodOrders: Utensils,
+  customers: Contact2,
+  services: Briefcase,
+  products: Package,
+  categories: Tags,
+  inventory: Boxes,
+  reports: BarChart3,
+  activity: History,
+  businesses: Building2,
+  team: Users,
+  plans: CreditCard,
+  settings: Settings,
+};
 
 export function AppShell({
   title,
@@ -50,40 +73,8 @@ export function AppShell({
   const { activeSegment: businessSegment, permissions } = useActiveBusiness();
   const activeSegment = businessSegment ?? getSegmentBySlug(selectedSegmentSlug) ?? null;
 
-  const primaryModule = getSegmentOperationalModule(activeSegment?.slug);
-
-  const primaryOperationalNav =
-    primaryModule === 'sales'
-      ? { label: 'Vendas e PDV', to: APP_ROUTES.sales, icon: ShoppingCart }
-      : primaryModule === 'workOrders'
-        ? { label: 'Ordens de serviço', to: APP_ROUTES.workOrders, icon: Wrench }
-        : primaryModule === 'foodOrders'
-          ? { label: 'Pedidos e cozinha', to: APP_ROUTES.foodOrders, icon: Utensils }
-          : {
-              label: activeSegment?.slug === 'car-wash' ? 'Fila e agenda' : 'Agenda',
-              to: APP_ROUTES.appointments,
-              icon: CalendarDays,
-            };
-
-  const navItems = [
-    { label: 'Painel', to: APP_ROUTES.dashboard, icon: LayoutGrid },
-    primaryOperationalNav,
-    { label: 'Clientes', to: APP_ROUTES.customers, icon: Contact2 },
-    { label: 'Serviços', to: APP_ROUTES.services, icon: Briefcase },
-    { label: 'Produtos', to: APP_ROUTES.products, icon: Package },
-    { label: 'Categorias', to: APP_ROUTES.categories, icon: Tags },
-    { label: 'Estoque', to: APP_ROUTES.inventory, icon: Boxes },
-    ...(permissions.canViewReports
-      ? [{ label: 'Relatórios', to: APP_ROUTES.reports, icon: BarChart3 }]
-      : []),
-    ...(permissions.canViewAuditLogs
-      ? [{ label: 'Atividades', to: APP_ROUTES.activity, icon: History }]
-      : []),
-    { label: 'Estabelecimentos', to: APP_ROUTES.businesses, icon: Building2 },
-    { label: 'Equipe', to: APP_ROUTES.team, icon: Users },
-    { label: 'Planos', to: APP_ROUTES.plans, icon: CreditCard },
-    { label: 'Configurações', to: APP_ROUTES.settings, icon: Settings },
-  ];
+  const navItems = buildSidebarNavigation(activeSegment, permissions);
+  const activeNavTarget = resolveActiveNavTarget(navItems, location.pathname, location.search);
 
   const handleSignOut = async () => {
     if (signingOut) return;
@@ -124,11 +115,8 @@ export function AppShell({
 
         <nav aria-label="Menu do sistema" className="flex flex-col gap-1">
           {navItems.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.to === APP_ROUTES.customers
-                ? location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
-                : location.pathname === item.to;
+            const Icon = SIDEBAR_ICONS[item.icon];
+            const active = activeNavTarget === item.to;
             return (
               <Link
                 key={item.to}

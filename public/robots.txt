@@ -18,3 +18,6 @@ Disallow: /painel
 Disallow: /configuracoes
 Disallow: /confirmacao
 Disallow: /design-system
+
+# Descomentar e substituir pelo domínio oficial antes de enviar ao Search Console:
+# Sitemap: https://SEU-DOMINIO-OFICIAL.com.br/sitemap.xml

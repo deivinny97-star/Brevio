@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Clock, Flame, Plus, RefreshCw, Trash2, Utensils, XCircle } from 'lucide-react';
 import { AppShell } from '@/src/components/layout/AppShell';
 import { PageMeta } from '@/src/components/seo/PageMeta';
@@ -133,7 +134,33 @@ function FoodOrdersWorkspace({
     },
   ];
 
-  const [tab, setTab] = useState<Tab>('orders');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const validTabs: readonly Tab[] = ['orders', 'kitchen', 'tables', 'modifiers'];
+  const requestedTabParam = searchParams.get('tab');
+  const resolvedTab: Tab =
+    requestedTabParam && validTabs.includes(requestedTabParam as Tab)
+      ? (requestedTabParam as Tab)
+      : 'orders';
+
+  const [tab, setTabState] = useState<Tab>(resolvedTab);
+
+  useEffect(() => {
+    setTabState(resolvedTab);
+  }, [resolvedTab]);
+
+  const setTab = useCallback(
+    (next: Tab) => {
+      setTabState(next);
+      const nextParams = new URLSearchParams(searchParams);
+      if (next === 'orders') {
+        nextParams.delete('tab');
+      } else {
+        nextParams.set('tab', next);
+      }
+      setSearchParams(nextParams, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
   const [orders, setOrders] = useState<FoodOrderRecord[]>([]);
   const [tables, setTables] = useState<DiningTableRecord[]>([]);
   const [modifiers, setModifiers] = useState<ProductModifierRecord[]>([]);

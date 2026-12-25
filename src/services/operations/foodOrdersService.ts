@@ -211,11 +211,24 @@ export async function listFoodOrders(businessId: string): Promise<ServiceResult<
         .in('food_order_id', orderIds),
       custIds.length > 0
         ? client.from('customers').select('id, full_name').eq('business_id', businessId).in('id', custIds)
-        : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }> }),
+        : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }>, error: null }),
       tableIds.length > 0
         ? client.from('dining_tables').select('id, label').eq('business_id', businessId).in('id', tableIds)
-        : Promise.resolve({ data: [] as Array<{ id: string; label: string }> }),
+        : Promise.resolve({ data: [] as Array<{ id: string; label: string }>, error: null }),
     ]);
+
+    if (itemsRes.error) {
+      const n = normalizeAppError(itemsRes.error, 'Não foi possível carregar os itens dos pedidos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (custsRes.error) {
+      const n = normalizeAppError(custsRes.error, 'Não foi possível carregar os clientes vinculados aos pedidos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (tablesRes.error) {
+      const n = normalizeAppError(tablesRes.error, 'Não foi possível carregar as mesas vinculadas aos pedidos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
 
     const itemsByOrder = new Map<string, FoodOrderItemRecord[]>();
     for (const it of itemsRes.data ?? []) {

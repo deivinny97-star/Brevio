@@ -328,6 +328,27 @@ describe('Etapas F4 e F5 — Helpers, Dashboard e Módulos Operacionais (mocked)
     expect(screen.getByText(/Banco de dados Supabase não conectado/i)).toBeInTheDocument();
   });
 
+  it('AppointmentsPage exibe erro quando uma consulta auxiliar falha (H1.3)', async () => {
+    setupContext('barbershop', 'owner', true);
+    mockListAppointments.mockResolvedValue({ ok: true, data: [] });
+    mockListProfessionals.mockResolvedValue({
+      ok: false,
+      code: 'network_error',
+      error: 'Não foi possível carregar os profissionais.',
+      retryable: true,
+    });
+
+    render(
+      <MemoryRouter>
+        <AppointmentsPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Não foi possível carregar os profissionais\./i)).toBeInTheDocument();
+    });
+  });
+
   it('SalesPage oculta campo de desconto para funcionário (staff)', async () => {
     setupContext('clothing-store', 'staff', true);
     mockListProducts.mockResolvedValue({

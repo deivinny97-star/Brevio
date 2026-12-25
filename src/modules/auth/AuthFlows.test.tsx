@@ -228,14 +228,14 @@ describe('Fluxos de autenticação (testes unitários/componente com Supabase si
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Confirme seu e-mail')).toBeInTheDocument();
+      expect(screen.getByText('Verifique seu e-mail')).toBeInTheDocument();
     });
     const urlText = screen.getByTestId('url-inspector').textContent ?? '';
     expect(urlText).toBe(APP_ROUTES.confirmation);
     expect(urlText).not.toContain('ana.privada');
   });
 
-  it('trata e-mail já cadastrado quando Supabase retorna identities vazio', async () => {
+  it('não revela se e-mail já existe quando Supabase retorna identities vazio (H1.2)', async () => {
     mockGetSession.mockResolvedValue({ data: { session: null }, error: null });
     mockSignUp.mockResolvedValue({
       data: { user: { id: 'u-existing', identities: [] }, session: null },
@@ -259,7 +259,78 @@ describe('Fluxos de autenticação (testes unitários/componente com Supabase si
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     await waitFor(() => {
-      expect(screen.getByText(/Este e-mail já está cadastrado/i)).toBeInTheDocument();
+      expect(screen.getByText('Verifique seu e-mail')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/já está cadastrado/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Se este e-mail puder ser cadastrado, enviaremos um link de confirmação/i)
+    ).toBeInTheDocument();
+  });
+
+  it('neutraliza erro explícito de conta duplicada vindo do provedor (H1.2)', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: null }, error: null });
+    mockSignUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { code: 'user_already_exists', message: 'User already registered' },
+    });
+
+    renderAuthApp(APP_ROUTES.register);
+
+    fireEvent.change(screen.getByLabelText(/Nome completo/i), {
+      target: { value: 'Ana Souza' },
+    });
+    fireEvent.change(screen.getByLabelText(/E-mail profissional/i), {
+      target: { value: 'existente@empresa.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Senha$/i), {
+      target: { value: 'SenhaForte123' },
+    });
+    fireEvent.change(screen.getByLabelText(/Confirmar senha/i), {
+      target: { value: 'SenhaForte123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Verifique seu e-mail')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/já está cadastrado/i)).not.toBeInTheDocument();
+  });
+
+  it('rejeita e-mail inválido e exibe erro seguro em falha real do provedor (H1.2)', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: null }, error: null });
+    mockSignUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { message: 'Failed to fetch' },
+    });
+
+    renderAuthApp(APP_ROUTES.register);
+
+    fireEvent.change(screen.getByLabelText(/Nome completo/i), {
+      target: { value: 'Ana Souza' },
+    });
+    fireEvent.change(screen.getByLabelText(/E-mail profissional/i), {
+      target: { value: 'email-invalido' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Senha$/i), {
+      target: { value: 'SenhaForte123' },
+    });
+    fireEvent.change(screen.getByLabelText(/Confirmar senha/i), {
+      target: { value: 'SenhaForte123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Informe um endereço de e-mail válido/i)).toBeInTheDocument();
+    });
+    expect(mockSignUp).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/E-mail profissional/i), {
+      target: { value: 'nova@empresa.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Falha de conexão com o servidor/i)).toBeInTheDocument();
     });
   });
 

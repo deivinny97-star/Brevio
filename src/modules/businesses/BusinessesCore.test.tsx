@@ -17,6 +17,7 @@ import {
 } from '@/src/services/businesses/businessesService';
 import {
   removeBusinessMember,
+  setMemberActiveStatus,
   updateMemberRole,
 } from '@/src/services/businesses/businessMembersService';
 import { APP_ROUTES } from '@/src/types/routes';
@@ -58,6 +59,9 @@ const USER_B = '00000000-0000-0000-0000-0000000000b2';
 const BIZ_A = '10000000-0000-0000-0000-0000000000a1';
 const BIZ_A2 = '10000000-0000-0000-0000-0000000000a2';
 const BIZ_B = '20000000-0000-0000-0000-0000000000b1';
+const MEM_A1 = '30000000-0000-0000-0000-0000000000a1';
+const MEM_A2 = '30000000-0000-0000-0000-0000000000a2';
+const MEM_B1 = '40000000-0000-0000-0000-0000000000b1';
 
 function buildSession(userId: string, email: string): Session {
   return {
@@ -556,9 +560,11 @@ describe('Etapa F1 — Núcleo operacional e estabelecimentos (Supabase simulado
     expect(screen.getByRole('button', { name: /Remover Proprietária Única/i })).toBeDisabled();
 
     // Se ocorrer concorrência no banco, erro 23514 é traduzido com segurança
-    const eqBiz = vi.fn().mockResolvedValue({
+    const selectId = vi.fn().mockResolvedValue({
+      data: null,
       error: { code: '23514', message: 'O estabelecimento precisa manter pelo menos um proprietário ativo.' },
     });
+    const eqBiz = vi.fn().mockReturnValue({ select: selectId });
     const eqId = vi.fn().mockReturnValue({ eq: eqBiz });
     mockFrom.mockReturnValue({
       update: vi.fn().mockReturnValue({ eq: eqId }),
@@ -567,7 +573,7 @@ describe('Etapa F1 — Núcleo operacional e estabelecimentos (Supabase simulado
 
     const roleErr = await updateMemberRole({
       businessId: BIZ_A,
-      membershipId: 'm-a1',
+      membershipId: MEM_A1,
       nextRole: 'manager',
       actorRole: 'owner',
     });
@@ -576,11 +582,93 @@ describe('Etapa F1 — Núcleo operacional e estabelecimentos (Supabase simulado
 
     const delErr = await removeBusinessMember({
       businessId: BIZ_A,
-      membershipId: 'm-a1',
+      membershipId: MEM_A1,
       actorRole: 'owner',
     });
     expect(delErr.ok).toBe(false);
     expect(delErr.code).toBe('last_owner_protected');
+  });
+
+  it('H1.4 confirma registro afetado ao atualizar, desativar e remover membros e rejeita 0 linhas ou acesso indevido', async () => {
+    // 1. Atualização de membro existente (1 linha retornada) -> sucesso
+    const makeChain = (result: { data: Array<{ id: string }> | null; error: unknown }) => {
+      const selectId = vi.fn().mockResolvedValue(result);
+      const eqBiz = vi.fn().mockReturnValue({ select: selectId });
+      const eqId = vi.fn().mockReturnValue({ eq: eqBiz });
+      mockFrom.mockReturnValue({
+        update: vi.fn().mockReturnValue({ eq: eqId }),
+        delete: vi.fn().mockReturnValue({ eq: eqId }),
+      });
+      return { selectId, eqBiz, eqId };
+    };
+
+    makeChain({ data: [{ id: MEM_A2 }], error: null });
+    const okUpdate = await updateMemberRole({
+      businessId: BIZ_A,
+      membershipId: MEM_A2,
+      nextRole: 'manager',
+      actorRole: 'owner',
+    });
+    expect(okUpdate.ok).toBe(true);
+
+    // 2. Membro inexistente ou de outro estabelecimento (0 linhas retornadas) -> erro
+    makeChain({ data: [], error: null });
+    const missingUpdate = await updateMemberRole({
+      businessId: BIZ_A,
+      membershipId: MEM_B1,
+      nextRole: 'staff',
+      actorRole: 'owner',
+    });
+    expect(missingUpdate.ok).toBe(false);
+    expect(missingUpdate.code).toBe('not_found_or_denied');
+
+    const missingToggle = await setMemberActiveStatus({
+      businessId: BIZ_A,
+      membershipId: MEM_B1,
+      isActive: false,
+      actorRole: 'owner',
+    });
+    expect(missingToggle.ok).toBe(false);
+    expect(missingToggle.code).toBe('not_found_or_denied');
+
+    const missingDelete = await removeBusinessMember({
+      businessId: BIZ_A,
+      membershipId: MEM_B1,
+      actorRole: 'owner',
+    });
+    expect(missingDelete.ok).toBe(false);
+    expect(missingDelete.code).toBe('not_found_or_denied');
+
+    // 3. Manager tentando se autopromover -> bloqueado
+    mockFrom.mockClear();
+    const mgrPromote = await updateMemberRole({
+      businessId: BIZ_A,
+      membershipId: MEM_A2,
+      nextRole: 'owner',
+      actorRole: 'manager',
+    });
+    expect(mgrPromote.ok).toBe(false);
+    expect(mgrPromote.code).toBe('permission_denied');
+    expect(mockFrom).not.toHaveBeenCalled();
+
+    // 4. Staff tentando remover membro -> bloqueado
+    const staffRemove = await removeBusinessMember({
+      businessId: BIZ_A,
+      membershipId: MEM_A2,
+      actorRole: 'staff',
+    });
+    expect(staffRemove.ok).toBe(false);
+    expect(staffRemove.code).toBe('permission_denied');
+    expect(mockFrom).not.toHaveBeenCalled();
+
+    // 5. Remoção de membro existente (1 linha retornada) -> sucesso
+    makeChain({ data: [{ id: MEM_A2 }], error: null });
+    const okRemove = await removeBusinessMember({
+      businessId: BIZ_A,
+      membershipId: MEM_A2,
+      actorRole: 'owner',
+    });
+    expect(okRemove.ok).toBe(true);
   });
 
   // Cenário 14: Persistência segura na atualização de página (ignora ID adulterado)

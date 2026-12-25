@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Boxes, Eye, Plus, RefreshCw, ShoppingCart, Trash2, XCircle } from 'lucide-react';
 import { AppShell } from '@/src/components/layout/AppShell';
 import { PageMeta } from '@/src/components/seo/PageMeta';
@@ -129,6 +129,7 @@ function SalesWorkspace({
   const [varMinStock, setVarMinStock] = useState('0');
   const [varInitialStock, setVarInitialStock] = useState('0');
   const [savingVariant, setSavingVariant] = useState(false);
+  const variantIdempotencyKeyRef = useRef<string | null>(null);
 
   // Modal de movimentação de estoque da variação
   const [movTarget, setMovTarget] = useState<ProductVariantRecord | null>(null);
@@ -329,6 +330,7 @@ function SalesWorkspace({
 
   const handleCreateVariant = async (e: FormEvent) => {
     e.preventDefault();
+    if (savingVariant) return;
     setError(null);
     setFeedback(null);
 
@@ -353,6 +355,10 @@ function SalesWorkspace({
       varLabel.trim() ||
       [varSize.trim(), varColor.trim(), varModel.trim()].filter(Boolean).join(' · ');
 
+    if (!variantIdempotencyKeyRef.current) {
+      variantIdempotencyKeyRef.current = generateIdempotencyKey('vinit');
+    }
+
     setSavingVariant(true);
     const res = await createProductVariant({
       businessId,
@@ -366,6 +372,7 @@ function SalesWorkspace({
       priceOverrideCents,
       minStockQuantity: minStock,
       initialStock,
+      idempotencyKey: variantIdempotencyKeyRef.current,
     });
     setSavingVariant(false);
 
@@ -374,6 +381,7 @@ function SalesWorkspace({
       return;
     }
 
+    variantIdempotencyKeyRef.current = null;
     setVariantModalOpen(false);
     setVarProductId('');
     setVarLabel('');

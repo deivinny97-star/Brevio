@@ -62,10 +62,10 @@ export function RegisterPage() {
       replace: true,
       state: {
         verified: true,
-        title: 'Confirme seu e-mail',
+        title: 'Verifique seu e-mail',
         message:
           result.message ??
-          'Conta criada. Enviamos um link de confirmação para o seu e-mail antes do primeiro acesso.',
+          'Se este e-mail puder ser cadastrado, enviaremos um link de confirmação. Caso já possua conta, acesse a opção de entrar ou recuperar senha.',
         nextLabel: 'Ir para login',
         nextTo: APP_ROUTES.login,
       },

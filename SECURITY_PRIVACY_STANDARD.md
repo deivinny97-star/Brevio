@@ -55,18 +55,33 @@ Este documento consolida os padrões obrigatórios de segurança técnica, gest�
   - Auditoria de alterações de preço/status estendida para `product_variants` e `product_modifiers` (`log_variant_and_modifier_changes()`).
   - 4 RPCs `SECURITY DEFINER` com `search_path = public`, `EXECUTE` revogado de `public`/`anon` e concedido somente a `authenticated`: `get_business_report_data` (restrita a `owner`/`manager`), `get_business_audit_logs` (restrita a `owner`/`manager`), `log_report_export_audit` (restrita a `owner`/`manager`) e `get_business_operational_alerts` (membros ativos).
   - Proteção contra *CSV/Formula Injection* (`sanitizeCsvCell` neutralizando `=`, `+`, `-`, `@`, `\t`, `\r` com prefixo `'`), UTF-8 BOM, delimitador `;`, minimização de dados pessoais nas exportações e impressão/PDF nativa via `window.print()` sem `window.open`.
+- **Endurecimento e correções de integridade — Etapa H1 (`20260108000000` e `20260109000000`):**
+  - (H1.1) Criação atômica de variação de produto com saldo inicial via RPC `create_product_variant_with_initial_stock` (`SECURITY DEFINER`, `search_path = public`, `EXECUTE` apenas para `authenticated`, `owner`/`manager`, rollback transacional completo em caso de erro e suporte a idempotência).
+  - (H1.2) Proteção contra enumeração de e-mails no cadastro (`AuthProvider.signUp`, `errors.ts` e `RegisterPage.tsx`): respostas públicas genéricas e indistinguíveis tanto para `identities` vazio quanto para erros explícitos de conta já existente, preservando erros de validação de formato e falhas reais de rede/provedor.
+  - (H1.3) Erros em consultas auxiliares (`Promise.all`) em `salesService`, `workOrdersService`, `foodOrdersService`, `appointmentsService` e `AppointmentsPage` retornam erro explícito em vez de listas vazias silenciosas.
+  - (H1.4) `businessMembersService.ts` valida UUIDs/papéis e exige exatamente 1 linha retornada (`.select('id')`) em `updateMemberRole`, `setMemberActiveStatus` e `removeBusinessMember`.
+  - (H1.5) `create_appointment_atomic()` rejeita IDs de serviços nulos, duplicados, inexistentes, inativos ou de outro estabelecimento, compara a contagem recebida com a validada, impede agendamentos parciais, valida `duration_override` e mantém cálculo exclusivo de duração/valor no servidor.
+  - (H1.6) Constraints compostas `UNIQUE (id, business_id, customer_id)` em `customer_pets` e `customer_vehicles` e FKs compostas em `appointments` e `work_orders` garantem no banco que pets/veículos pertencem ao mesmo cliente e estabelecimento (inclusive contra `UPDATE` direto).
+  - (H1.7) `assert_appointment_availability()` opera em *fail closed*: bloqueia agendamentos quando `business_hours` não está configurado para o dia da semana ou quando uma agenda individual parcial de profissional omite o dia solicitado (enquanto profissionais sem nenhum registro individual herdam o expediente validado do estabelecimento).
+  - (H1.8) Tabela `public.appointment_queue_counters` (RLS somente leitura para membros; escrita apenas via função interna `SECURITY DEFINER`), coluna `appointments.queue_date` e índice único `uq_appointments_business_queue_date_number` eliminam corrida em `MAX(queue_number) + 1` (totalizando **31 tabelas** no schema).
+- **Controles de autenticação, sessão e cabeçalhos — Etapa H3:**
+  - (6.1 MFA) Serviço `src/services/auth/mfaService.ts` integrado ao **Supabase Auth TOTP** real (sem simulação): cadastro, exibição segura de QR code (somente `data:image/svg+xml`), verificação de 6 dígitos e remoção em `/configuracoes`, desafio `aal1 → aal2` em `/entrar` e bloqueio *fail closed* em `ProtectedRoute` quando `mfaRequired` está ativo. *Nota:* políticas RLS que exijam `(auth.jwt()->>'aal') = 'aal2'` para operações críticas podem ser adicionadas caso MFA obrigatório seja ativado para `owner`.
+  - (6.3 Sessões) Sincronização entre abas via evento `storage` em `AuthProvider.tsx`, exibição da expiração do token e ações reais de **Encerrar outras sessões** (`signOut({ scope: 'others' })`) e **Sair deste dispositivo** em `/configuracoes`.
+  - (6.4 Cabeçalhos HTTP) Arquivos `public/_headers` (Cloudflare Pages/Netlify) e `vercel.json` (Vercel) definindo CSP compatível com Supabase HTTPS/WSS, Google Fonts, GA4 e QR code SVG `data:`, além de HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` e `Permissions-Policy`.
+  - (6.2 / 6.5 / 6.6 / 6.7 — dependem de infraestrutura externa) Proteção contra força bruta, rate limiting server-side e CAPTCHA (Turnstile/hCaptcha) devem ser configurados diretamente no Supabase Auth e gateway/CDN (evitando bloqueios frágeis apenas no navegador). Eventos recomendados para futuros alertas de segurança (sem registrar senhas, tokens ou segredos): falhas repetidas de login/MFA, troca de `owner`, remoção/rebaixamento de membros, exportações de relatórios, alteração de preços/estoque crítico e erros 5xx/RPC.
 - **Pendências remanescentes de auditoria (validar ao conectar Supabase real):**
   - `businesses.document_number` (CNPJ/CPF) ainda permanece na tabela `public.businesses` legível por `staff` via acesso direto à API caso seja preenchido no futuro; planejar separação de coluna/tabela antes de ativar coleta de CNPJ/CPF.
+  - `sale_items` valida `variant.product_id = product_id` via RPC `create_sale_atomic`, mas não possui FK composta `(variant_id, product_id, business_id)` caso haja escrita privilegiada fora da RPC.
   - `segments.internal_group` (`A/B/C/D`) não é exibido nem consultado na interface, mas existe na leitura pública de `public.segments` via API (baixo risco — metadado arquitetural, sem dados pessoais).
   - Convites por e-mail para membros não estão implementados na Etapa F1 (exigem Edge Function autenticada, SMTP e tabela de tokens com expiração).
-  - Exclusão definitiva e exportação LGPD de dados de clientes permanecem pendentes (exigem política formal de retenção e revisão jurídica).
+  - Exclusão definitiva/anonimização LGPD de dados de clientes permanecem pendentes (exigem política formal de retenção e revisão jurídica). A exportação pessoal parcial do próprio titular (perfil e vínculos via RLS) foi preparada na Etapa H4.2 em `src/services/privacy/dataExportService.ts` e integrada em `/configuracoes`.
 - Nunca confiar em IDs de estabelecimento, permissões ou status de assinatura enviados apenas pelo navegador.
 
 ## 3. Proteção de APIs, Edge Functions e Pagamentos
 
 - Validar toda entrada no cliente (experiência do usuário) e no servidor (segurança real).
 - Tratar erros de forma genérica para o usuário final, sem vazar SQL, stack traces, nomes de tabelas ou segredos.
-- **Mercado Pago (Fase 6):** executar cobranças e webhooks apenas em Supabase Edge Functions com validação de assinatura HMAC (`x-signature`), consulta à API oficial antes de atualizar `public.subscriptions` e idempotência por identificador externo.
+- **Mercado Pago (preparação inativa — Fase 6):** contratos em `src/services/billing/mercadoPagoContracts.ts`, arquitetura em `docs/MERCADO_PAGO_ARCHITECTURE.md` e placeholder inativo em `supabase/functions/mercadopago-webhook/index.ts` (`export {};`). Cobranças e webhooks devem executar apenas em Supabase Edge Functions com validação HMAC (`x-signature`), consulta à API oficial antes de atualizar `public.subscriptions` e idempotência por identificador externo.
 - Aplicar limites de requisição (*rate limiting*) em fluxos sensíveis (login, recuperação de senha, webhooks).
 
 ## 4. Gestão de Segredos
@@ -78,8 +93,9 @@ Este documento consolida os padrões obrigatórios de segurança técnica, gest�
 ## 5. Monitoramento, Auditoria e Armazenamento
 
 - Registrar operações administrativas relevantes em `public.audit_logs` sem gravar senhas, tokens ou dados pessoais sensíveis desnecessários.
-- Proteger futuros arquivos no Supabase Storage com buckets privados e URLs assinadas de curta duração.
-- Planejar políticas de backup, retenção, exportação e exclusão de dados dos titulares antes da entrada em produção.
+- Proteger futuros arquivos no Supabase Storage com buckets privados e URLs assinadas de curta duração (regras documentadas em `docs/DATA_RETENTION_AND_CONTINUITY.md`).
+- Política de retenção, exclusão, exportação pessoal parcial, expectativas de backups Supabase e procedimento de restauração isolada estão documentados em `docs/DATA_RETENTION_AND_CONTINUITY.md` (sem afirmar backups ativos até contratação/validação real).
+- Plano de resposta a incidentes (severidades P1–P4, contenção, investigação e comunicação LGPD art. 48) está documentado em `docs/INCIDENT_RESPONSE_PLAN.md`.
 
 ## 6. Cookies, Consentimento e Google Analytics 4
 

@@ -1,4 +1,5 @@
 import type { SegmentDefinition } from '@/src/types/domain';
+import { APP_ROUTES } from '@/src/types/routes';
 
 export const RESTAURANT_MANIFEST: SegmentDefinition = {
   slug: 'restaurant',
@@ -12,11 +13,18 @@ export const RESTAURANT_MANIFEST: SegmentDefinition = {
   primaryMetricLabel: 'Mesas abertas',
   secondaryMetricLabel: 'Pedidos em preparo',
   navigation: [
-    { id: 'overview', label: 'Visão geral', path: '/painel', phase: 1 },
-    { id: 'tables', label: 'Mesas e comandas', path: '/painel/mesas', phase: 5 },
-    { id: 'menu', label: 'Cardápio', path: '/painel/produtos', phase: 5 },
-    { id: 'customers', label: 'Clientes', path: '/painel/clientes', phase: 5 },
-    { id: 'reports', label: 'Relatórios', path: '/painel/relatorios', phase: 5 },
+    { id: 'overview', label: 'Visão geral', path: APP_ROUTES.dashboard, phase: 1 },
+    { id: 'orders', label: 'Pedidos e cozinha', path: APP_ROUTES.foodOrders, phase: 5 },
+    { id: 'tables', label: 'Mesas e salão', path: `${APP_ROUTES.foodOrders}?tab=tables`, phase: 5 },
+    { id: 'menu', label: 'Cardápio', path: APP_ROUTES.products, phase: 5 },
+    { id: 'customers', label: 'Clientes', path: APP_ROUTES.customers, phase: 5 },
+    {
+      id: 'reports',
+      label: 'Relatórios',
+      path: APP_ROUTES.reports,
+      phase: 5,
+      requiredPermission: 'canViewReports',
+    },
   ],
 };
 
@@ -32,11 +40,23 @@ export const PIZZERIA_MANIFEST: SegmentDefinition = {
   primaryMetricLabel: 'Pedidos ativos',
   secondaryMetricLabel: 'Entregas em rota',
   navigation: [
-    { id: 'overview', label: 'Visão geral', path: '/painel', phase: 1 },
-    { id: 'orders', label: 'Pedidos', path: '/painel/pedidos', phase: 5 },
-    { id: 'menu', label: 'Sabores e bordas', path: '/painel/produtos', phase: 5 },
-    { id: 'customers', label: 'Clientes', path: '/painel/clientes', phase: 5 },
-    { id: 'reports', label: 'Relatórios', path: '/painel/relatorios', phase: 5 },
+    { id: 'overview', label: 'Visão geral', path: APP_ROUTES.dashboard, phase: 1 },
+    { id: 'orders', label: 'Pedidos e cozinha', path: APP_ROUTES.foodOrders, phase: 5 },
+    {
+      id: 'modifiers',
+      label: 'Sabores e bordas',
+      path: `${APP_ROUTES.foodOrders}?tab=modifiers`,
+      phase: 5,
+    },
+    { id: 'menu', label: 'Cardápio', path: APP_ROUTES.products, phase: 5 },
+    { id: 'customers', label: 'Clientes', path: APP_ROUTES.customers, phase: 5 },
+    {
+      id: 'reports',
+      label: 'Relatórios',
+      path: APP_ROUTES.reports,
+      phase: 5,
+      requiredPermission: 'canViewReports',
+    },
   ],
 };
 
@@ -52,10 +72,16 @@ export const SNACK_BAR_MANIFEST: SegmentDefinition = {
   primaryMetricLabel: 'Senhas em preparo',
   secondaryMetricLabel: 'Combos vendidos',
   navigation: [
-    { id: 'overview', label: 'Visão geral', path: '/painel', phase: 1 },
-    { id: 'orders', label: 'Balcão e pedidos', path: '/painel/pedidos', phase: 5 },
-    { id: 'menu', label: 'Cardápio e combos', path: '/painel/produtos', phase: 5 },
-    { id: 'customers', label: 'Clientes', path: '/painel/clientes', phase: 5 },
-    { id: 'reports', label: 'Relatórios', path: '/painel/relatorios', phase: 5 },
+    { id: 'overview', label: 'Visão geral', path: APP_ROUTES.dashboard, phase: 1 },
+    { id: 'orders', label: 'Balcão e pedidos', path: APP_ROUTES.foodOrders, phase: 5 },
+    { id: 'menu', label: 'Cardápio e combos', path: APP_ROUTES.products, phase: 5 },
+    { id: 'customers', label: 'Clientes', path: APP_ROUTES.customers, phase: 5 },
+    {
+      id: 'reports',
+      label: 'Relatórios',
+      path: APP_ROUTES.reports,
+      phase: 5,
+      requiredPermission: 'canViewReports',
+    },
   ],
 };

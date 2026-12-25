@@ -771,6 +771,7 @@ export interface Database {
           ends_at: string;
           duration_minutes: number;
           total_cents: number;
+          queue_date: string | null;
           queue_number: number | null;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'] | null;
@@ -781,6 +782,17 @@ export interface Database {
           idempotency_key: string | null;
           created_by: string | null;
           created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      appointment_queue_counters: {
+        Row: {
+          business_id: string;
+          queue_date: string;
+          last_number: number;
           updated_at: string;
         };
         Insert: never;
@@ -1329,6 +1341,39 @@ export interface Database {
           p_payment_method?: Database['public']['Enums']['payment_method'] | null;
         };
         Returns: undefined;
+      };
+      create_product_variant_with_initial_stock: {
+        Args: {
+          p_business_id: string;
+          p_product_id: string;
+          p_label: string;
+          p_size?: string | null;
+          p_color?: string | null;
+          p_model?: string | null;
+          p_sku?: string | null;
+          p_barcode?: string | null;
+          p_price_override_cents?: number | null;
+          p_min_stock_quantity?: number;
+          p_initial_stock?: number;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Array<{
+          id: string;
+          business_id: string;
+          product_id: string;
+          label: string;
+          size: string | null;
+          color: string | null;
+          model: string | null;
+          sku: string | null;
+          barcode: string | null;
+          price_override_cents: number | null;
+          stock_quantity: number;
+          min_stock_quantity: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        }>;
       };
       record_variant_inventory_movement: {
         Args: {

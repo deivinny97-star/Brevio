@@ -495,7 +495,13 @@ if (exists('supabase/tests/stage_f6_reports_and_audit_tests.sql')) {
 
 // 9. Complete Supabase TypeScript definitions check
 const dbTypes = read('src/services/supabase/database.types.ts');
-const allTypedTables = [...expectedTables, 'catalog_categories', 'inventory_movements', ...f4f5Tables];
+const allTypedTables = [
+  ...expectedTables,
+  'catalog_categories',
+  'inventory_movements',
+  ...f4f5Tables,
+  'appointment_queue_counters',
+];
 const untypedTables = allTypedTables.filter(
   (table) => !new RegExp(`^\\s{6}${table}:\\s*\\{`, 'm').test(dbTypes)
 );
@@ -503,6 +509,67 @@ if (untypedTables.length === 0) {
   pass(`Todas as ${allTypedTables.length} tabelas estão tipadas em src/services/supabase/database.types.ts.`);
 } else {
   fail(`Tabelas ausentes em database.types.ts: ${untypedTables.join(', ')}`);
+}
+
+// 9b. Stage H1.5-H1.8 integrity migration & test suite checks
+const h15MigrationPath = 'supabase/migrations/20260109000000_stage_h1_5_to_h1_8_appointments_integrity.sql';
+if (!exists(h15MigrationPath)) {
+  fail(`Migration H1.5-H1.8 ausente: ${h15MigrationPath}`);
+} else {
+  const h15Sql = read(h15MigrationPath);
+  const h15Guards = [
+    ['fk_appointments_pet_same_customer', 'FK composta cliente-pet em appointments'],
+    ['fk_appointments_vehicle_same_customer', 'FK composta cliente-veículo em appointments'],
+    ['fk_work_orders_vehicle_same_customer', 'FK composta cliente-veículo em work_orders'],
+    ['appointment_queue_counters', 'Tabela atômica appointment_queue_counters'],
+    ['alter table public.appointment_queue_counters enable row level security;', 'RLS em appointment_queue_counters'],
+    ['uq_appointments_business_queue_date_number', 'Índice único de fila diária'],
+    ['allocate_appointment_queue_number', 'Função interna de alocação atômica de fila'],
+    ['Horário de funcionamento não configurado', 'Fail-closed em assert_appointment_availability'],
+    ['identificadores duplicados', 'Rejeição de serviços duplicados em create_appointment_atomic'],
+  ];
+  const missingH15 = h15Guards
+    .filter(([token]) => !h15Sql.includes(token))
+    .map(([, label]) => label);
+  if (missingH15.length === 0) {
+    pass('Migration H1.5-H1.8 contém FKs compostas, fila atômica, disponibilidade fail-closed e validação completa de serviços.');
+  } else {
+    fail(`Itens ausentes na migration H1.5-H1.8: ${missingH15.join('; ')}`);
+  }
+}
+
+if (exists('supabase/tests/stage_h1_5_to_h1_8_tests.sql')) {
+  const h15Tests = read('supabase/tests/stage_h1_5_to_h1_8_tests.sql');
+  if (h15Tests.includes('begin;') && h15Tests.includes('rollback;')) {
+    pass('Suíte de testes SQL H1.5-H1.8 presente (execução segura em BEGIN...ROLLBACK).');
+  } else {
+    fail('Suíte stage_h1_5_to_h1_8_tests.sql deve executar dentro de BEGIN...ROLLBACK.');
+  }
+} else {
+  fail('Suíte supabase/tests/stage_h1_5_to_h1_8_tests.sql ausente.');
+}
+
+// 9c. HTTP security headers configuration check (Stage H3)
+for (const headerFile of ['public/_headers', 'vercel.json']) {
+  if (!exists(headerFile)) {
+    fail(`Arquivo de cabeçalhos HTTP ausente: ${headerFile}`);
+  } else {
+    const content = read(headerFile);
+    const requiredHeaders = [
+      'Content-Security-Policy',
+      'Strict-Transport-Security',
+      'X-Content-Type-Options',
+      'X-Frame-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+    ];
+    const missingHeaders = requiredHeaders.filter((h) => !content.includes(h));
+    if (missingHeaders.length === 0) {
+      pass(`Cabeçalhos HTTP de segurança completos em ${headerFile}.`);
+    } else {
+      fail(`Cabeçalhos ausentes em ${headerFile}: ${missingHeaders.join(', ')}`);
+    }
+  }
 }
 
 // 10. Stage B route protection & safe redirect checks
@@ -584,6 +651,41 @@ if (
   pass('Camada centralizada de monitoramento de erros instalada em src/App.tsx.');
 } else {
   fail('Monitoramento global de erros ausente em src/App.tsx.');
+}
+
+// 13. Stage H4–H6 docs, sitemap, personal export & inactive Mercado Pago prep
+for (const docPath of [
+  'docs/DATA_RETENTION_AND_CONTINUITY.md',
+  'docs/INCIDENT_RESPONSE_PLAN.md',
+  'docs/MERCADO_PAGO_ARCHITECTURE.md',
+  'src/services/privacy/dataExportService.ts',
+  'src/services/billing/mercadoPagoContracts.ts',
+]) {
+  if (exists(docPath) && read(docPath).trim().length > 200) {
+    pass(`Artefato H4–H6/billing presente: ${docPath}`);
+  } else {
+    fail(`Artefato H4–H6/billing ausente ou incompleto: ${docPath}`);
+  }
+}
+
+if (exists('public/sitemap.xml')) {
+  const sitemap = read('public/sitemap.xml');
+  if (sitemap.includes('<urlset') && !sitemap.includes('/painel') && !sitemap.includes('/configuracoes')) {
+    pass('public/sitemap.xml válido e sem rotas privadas.');
+  } else {
+    fail('public/sitemap.xml inválido ou expõe rotas privadas.');
+  }
+} else {
+  fail('Arquivo public/sitemap.xml ausente.');
+}
+
+if (exists('supabase/functions/mercadopago-webhook/index.ts')) {
+  const webhookFile = read('supabase/functions/mercadopago-webhook/index.ts');
+  if (webhookFile.includes('export {};')) {
+    pass('Webhook Mercado Pago permanece inativo (export {};) até validação HMAC/sandbox.');
+  } else {
+    fail('Webhook Mercado Pago alterado sem checklist de ativação.');
+  }
 }
 
 console.log(`\nResumo: ${checksPassed} verificações aprovadas, ${failures.length} falhas.`);

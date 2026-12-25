@@ -140,18 +140,25 @@ function AppointmentsWorkspace({
     ]);
 
     setLoading(false);
-    if (!aRes.ok) {
-      setError(aRes.error ?? 'Falha ao carregar agenda.');
-      return;
-    }
-    setAppointments(aRes.data ?? []);
-    if (pRes.ok) setProfessionals(pRes.data ?? []);
+    const firstError =
+      (!aRes.ok && aRes.error) ||
+      (!pRes.ok && pRes.error) ||
+      (!cRes.ok && cRes.error) ||
+      (!sRes.ok && sRes.error) ||
+      (!hRes.ok && hRes.error) ||
+      (!uRes.ok && uRes.error) ||
+      (!petRes.ok && petRes.error) ||
+      (!vehRes.ok && vehRes.error) ||
+      null;
+    if (firstError) setError(firstError);
+    if (aRes.ok && aRes.data) setAppointments(aRes.data);
+    if (pRes.ok && pRes.data) setProfessionals(pRes.data);
     if (cRes.ok && cRes.data) setCustomers(cRes.data.items);
     if (sRes.ok && sRes.data) setServices(sRes.data.items);
-    if (hRes.ok) setHours(hRes.data ?? []);
-    if (uRes.ok) setUnavailableDates(uRes.data ?? []);
-    if (petRes.ok) setPets(petRes.data ?? []);
-    if (vehRes.ok) setVehicles(vehRes.data ?? []);
+    if (hRes.ok && hRes.data) setHours(hRes.data);
+    if (uRes.ok && uRes.data) setUnavailableDates(uRes.data);
+    if (petRes.ok && petRes.data) setPets(petRes.data);
+    if (vehRes.ok && vehRes.data) setVehicles(vehRes.data);
   }, [businessId, dateFilter, isPetShop, isCarWash]);
 
   useEffect(() => {

@@ -11,6 +11,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { getSupabaseClient, isSupabaseConfigured } from '@/src/services/supabase/client';
 import { getSupabaseEnvStatus, type SupabaseEnvStatus } from '@/src/services/supabase/env';
 import { normalizeAppError } from '@/src/lib/errors';
+import { isValidEmail } from '@/src/lib/validation';
 import { readStoredConsent } from '@/src/services/privacy/consent';
 import { APP_ROUTES } from '@/src/types/routes';
 import type { SegmentSlug } from '@/src/types/domain';
@@ -20,6 +21,7 @@ export interface AuthResult {
   error?: string;
   message?: string;
   requiresEmailConfirmation?: boolean;
+  requiresMfa?: boolean;
 }
 
 interface AuthContextValue {
@@ -28,21 +30,41 @@ interface AuthContextValue {
   loading: boolean;
   authError: string | null;
   isPasswordRecovery: boolean;
+  mfaRequired: boolean;
+  mfaAssuranceLevel: 'aal1' | 'aal2' | null;
   supabaseStatus: SupabaseEnvStatus;
   selectedSegmentSlug: SegmentSlug | null;
   setSelectedSegmentSlug: (slug: SegmentSlug) => void;
   clearAuthError: () => void;
   clearPasswordRecovery: () => void;
+  refreshMfaState: () => Promise<boolean>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (fullName: string, email: string, password: string) => Promise<AuthResult>;
   sendPasswordReset: (email: string) => Promise<AuthResult>;
   updatePassword: (newPassword: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
+  signOutOtherSessions: () => Promise<AuthResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const SEGMENT_DRAFT_KEY = 'brevio_selected_segment_draft';
+
+const GENERIC_SIGNUP_CONFIRMATION_MESSAGE =
+  'Se este e-mail puder ser cadastrado, enviaremos um link de confirmação. Caso já possua conta, acesse a opção de entrar ou recuperar senha.';
+
+function isExistingAccountSignUpError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code = 'code' in error && typeof error.code === 'string' ? error.code.toLowerCase() : '';
+  const message =
+    'message' in error && typeof error.message === 'string' ? error.message.toLowerCase() : '';
+  return (
+    code === 'user_already_exists' ||
+    code === 'email_exists' ||
+    message.includes('already registered') ||
+    message.includes('already been registered')
+  );
+}
 
 function isSessionValid(candidate: Session | null | undefined): candidate is Session {
   if (!candidate || !candidate.user) {
@@ -57,12 +79,36 @@ function isSessionValid(candidate: Session | null | undefined): candidate is Ses
   return true;
 }
 
+async function resolveMfaRequirement(
+  client: ReturnType<typeof getSupabaseClient>
+): Promise<{ requiresMfa: boolean; currentLevel: 'aal1' | 'aal2' | null }> {
+  if (!client || !client.auth.mfa || typeof client.auth.mfa.getAuthenticatorAssuranceLevel !== 'function') {
+    return { requiresMfa: false, currentLevel: null };
+  }
+  try {
+    const { data, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || !data) {
+      return { requiresMfa: false, currentLevel: null };
+    }
+    const currentLevel = (data.currentLevel ?? null) as 'aal1' | 'aal2' | null;
+    const nextLevel = (data.nextLevel ?? null) as 'aal1' | 'aal2' | null;
+    return {
+      requiresMfa: nextLevel === 'aal2' && currentLevel !== 'aal2',
+      currentLevel,
+    };
+  } catch {
+    return { requiresMfa: false, currentLevel: null };
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const supabaseStatus = useMemo(() => getSupabaseEnvStatus(), []);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState<boolean>(() => isSupabaseConfigured());
   const [authError, setAuthError] = useState<string | null>(null);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(false);
+  const [mfaRequired, setMfaRequired] = useState<boolean>(false);
+  const [mfaAssuranceLevel, setMfaAssuranceLevel] = useState<'aal1' | 'aal2' | null>(null);
   const [selectedSegmentSlug, setSelectedSegmentSlugState] = useState<SegmentSlug | null>(() => {
     try {
       const consent = readStoredConsent();
@@ -78,12 +124,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = getSupabaseClient();
     if (!client) {
       setSession(null);
+      setMfaRequired(false);
+      setMfaAssuranceLevel(null);
       setLoading(false);
       return;
     }
 
     let mounted = true;
     let authEventReceived = false;
+
+    const applySessionMfaState = async (activeSession: Session | null) => {
+      if (!activeSession) {
+        if (!mounted) return;
+        setMfaRequired(false);
+        setMfaAssuranceLevel(null);
+        return;
+      }
+      const mfa = await resolveMfaRequirement(client);
+      if (!mounted) return;
+      setMfaRequired(mfa.requiresMfa);
+      setMfaAssuranceLevel(mfa.currentLevel);
+    };
 
     const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
@@ -98,15 +159,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (isSessionValid(nextSession)) {
         setSession(nextSession);
         setAuthError(null);
+        void applySessionMfaState(nextSession).finally(() => {
+          if (mounted) setLoading(false);
+        });
       } else {
         setSession(null);
+        setMfaRequired(false);
+        setMfaAssuranceLevel(null);
+        setLoading(false);
       }
-      setLoading(false);
     });
+
+    // Sincronização explícita entre abas: se outra aba encerrar a sessão
+    // ou remover a chave de autenticação do localStorage, revalida imediatamente.
+    const handleStorageChange = (event: StorageEvent) => {
+      if (!mounted) return;
+      if (event.key && !event.key.includes('auth-token') && !event.key.startsWith('sb-')) {
+        return;
+      }
+      void client.auth.getSession().then(({ data }) => {
+        if (!mounted) return;
+        const candidate = data?.session ?? null;
+        if (isSessionValid(candidate)) {
+          setSession(candidate);
+          void applySessionMfaState(candidate);
+        } else {
+          setSession(null);
+          setMfaRequired(false);
+          setMfaAssuranceLevel(null);
+        }
+      });
+    };
+    window.addEventListener('storage', handleStorageChange);
 
     client.auth
       .getSession()
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (!mounted || authEventReceived) {
           if (mounted) setLoading(false);
           return;
@@ -114,6 +202,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (error) {
           setSession(null);
+          setMfaRequired(false);
+          setMfaAssuranceLevel(null);
           setAuthError(
             normalizeAppError(error, 'Não foi possível validar sua sessão. Faça login novamente.')
               .message
@@ -125,6 +215,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const currentSession = data?.session ?? null;
         if (currentSession && !isSessionValid(currentSession)) {
           setSession(null);
+          setMfaRequired(false);
+          setMfaAssuranceLevel(null);
           setAuthError('Sua sessão expirou. Faça login novamente para continuar.');
           setLoading(false);
           return;
@@ -132,7 +224,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setSession(currentSession);
         setAuthError(null);
-        setLoading(false);
+        await applySessionMfaState(currentSession);
+        if (mounted) setLoading(false);
       })
       .catch((error) => {
         if (!mounted || authEventReceived) {
@@ -140,6 +233,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         setSession(null);
+        setMfaRequired(false);
+        setMfaAssuranceLevel(null);
         setAuthError(
           normalizeAppError(error, 'Não foi possível verificar sua sessão agora.').message
         );
@@ -148,8 +243,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false;
+      window.removeEventListener('storage', handleStorageChange);
       listener.subscription.unsubscribe();
     };
+  }, []);
+
+  const refreshMfaState = useCallback(async (): Promise<boolean> => {
+    const client = getSupabaseClient();
+    if (!client) {
+      setMfaRequired(false);
+      setMfaAssuranceLevel(null);
+      return false;
+    }
+    const mfa = await resolveMfaRequirement(client);
+    setMfaRequired(mfa.requiresMfa);
+    setMfaAssuranceLevel(mfa.currentLevel);
+    return mfa.requiresMfa;
   }, []);
 
   const clearAuthError = useCallback(() => {
@@ -203,9 +312,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
 
+      const mfa = await resolveMfaRequirement(client);
       setSession(data.session);
+      setMfaRequired(mfa.requiresMfa);
+      setMfaAssuranceLevel(mfa.currentLevel);
       setAuthError(null);
-      return { ok: true };
+      return { ok: true, requiresMfa: mfa.requiresMfa };
     } catch (error) {
       return { ok: false, error: normalizeAppError(error).message };
     }
@@ -222,10 +334,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
 
+      const normalizedEmail = email.trim();
+      if (!isValidEmail(normalizedEmail)) {
+        return { ok: false, error: 'Informe um endereço de e-mail válido.' };
+      }
+
       try {
         const emailRedirectTo = `${window.location.origin}${APP_ROUTES.login}`;
         const { data, error } = await client.auth.signUp({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           options: {
             emailRedirectTo,
@@ -235,19 +352,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           },
         });
         if (error) {
+          // Resposta indistinguível para evitar enumeração de e-mails já cadastrados
+          if (isExistingAccountSignUpError(error)) {
+            return {
+              ok: true,
+              requiresEmailConfirmation: true,
+              message: GENERIC_SIGNUP_CONFIRMATION_MESSAGE,
+            };
+          }
           return { ok: false, error: normalizeAppError(error).message };
         }
 
         // Com proteção contra enumeração, o Supabase retorna identities vazio quando o e-mail já existe
         if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
           return {
-            ok: false,
-            error: 'Este e-mail já está cadastrado. Tente entrar ou recuperar sua senha.',
+            ok: true,
+            requiresEmailConfirmation: true,
+            message: GENERIC_SIGNUP_CONFIRMATION_MESSAGE,
           };
         }
 
         if (isSessionValid(data?.session)) {
           setSession(data.session);
+          setMfaRequired(false);
+          setMfaAssuranceLevel('aal1');
           setAuthError(null);
           return {
             ok: true,
@@ -259,7 +387,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return {
           ok: true,
           requiresEmailConfirmation: true,
-          message: 'Conta criada. Verifique seu e-mail para confirmar o cadastro antes de entrar.',
+          message: GENERIC_SIGNUP_CONFIRMATION_MESSAGE,
         };
       } catch (error) {
         return { ok: false, error: normalizeAppError(error).message };
@@ -326,6 +454,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = getSupabaseClient();
     if (!client) {
       setSession(null);
+      setMfaRequired(false);
+      setMfaAssuranceLevel(null);
       setIsPasswordRecovery(false);
       setAuthError(null);
       return { ok: true };
@@ -335,6 +465,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await client.auth.signOut();
       // Sempre encerra o estado local para impedir permanência visual em áreas privadas
       setSession(null);
+      setMfaRequired(false);
+      setMfaAssuranceLevel(null);
       setIsPasswordRecovery(false);
       if (error) {
         const message = normalizeAppError(
@@ -348,6 +480,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { ok: true };
     } catch (error) {
       setSession(null);
+      setMfaRequired(false);
+      setMfaAssuranceLevel(null);
       setIsPasswordRecovery(false);
       const message = normalizeAppError(
         error,
@@ -358,6 +492,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const signOutOtherSessions = useCallback(async (): Promise<AuthResult> => {
+    const client = getSupabaseClient();
+    if (!client) {
+      return {
+        ok: false,
+        error: 'Encerramento de outras sessões indisponível sem conexão ativa com o Supabase Auth.',
+      };
+    }
+
+    try {
+      const { error } = await client.auth.signOut({ scope: 'others' });
+      if (error) {
+        return {
+          ok: false,
+          error: normalizeAppError(error, 'Não foi possível encerrar as outras sessões agora.').message,
+        };
+      }
+      return {
+        ok: true,
+        message: 'As outras sessões conectadas à sua conta foram encerradas.',
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: normalizeAppError(error, 'Não foi possível encerrar as outras sessões agora.').message,
+      };
+    }
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session?.user ?? null,
@@ -365,32 +528,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       authError,
       isPasswordRecovery,
+      mfaRequired,
+      mfaAssuranceLevel,
       supabaseStatus,
       selectedSegmentSlug,
       setSelectedSegmentSlug,
       clearAuthError,
       clearPasswordRecovery,
+      refreshMfaState,
       signIn,
       signUp,
       sendPasswordReset,
       updatePassword,
       signOut,
+      signOutOtherSessions,
     }),
     [
       session,
       loading,
       authError,
       isPasswordRecovery,
+      mfaRequired,
+      mfaAssuranceLevel,
       supabaseStatus,
       selectedSegmentSlug,
       setSelectedSegmentSlug,
       clearAuthError,
       clearPasswordRecovery,
+      refreshMfaState,
       signIn,
       signUp,
       sendPasswordReset,
       updatePassword,
       signOut,
+      signOutOtherSessions,
     ]
   );
 

@@ -15,7 +15,7 @@ interface ProtectedRouteProps {
  * Não substitui Row Level Security (RLS) no banco de dados.
  */
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { user, session, loading } = useAuth();
+  const { user, session, loading, mfaRequired } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -29,7 +29,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     );
   }
 
-  if (!user || !session) {
+  if (!user || !session || mfaRequired) {
     const requestedPath = sanitizeRedirectPath(
       `${location.pathname}${location.search}`,
       APP_ROUTES.dashboard

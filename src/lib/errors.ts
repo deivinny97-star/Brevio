@@ -7,7 +7,8 @@ export interface AppError {
 const KNOWN_AUTH_MESSAGES: Record<string, string> = {
   'Invalid login credentials': 'E-mail ou senha incorretos. Confira seus dados e tente novamente.',
   'Email not confirmed': 'Confirme seu e-mail antes de acessar a plataforma.',
-  'User already registered': 'Este e-mail já está cadastrado. Tente entrar ou recuperar sua senha.',
+  'User already registered':
+    'Se este e-mail puder ser cadastrado, enviaremos um link de confirmação. Caso já possua conta, tente entrar ou recuperar sua senha.',
   'Password should be at least 6 characters': 'A senha precisa ter pelo menos 6 caracteres.',
   'New password should be different from the old password.':
     'A nova senha deve ser diferente da senha atual.',
@@ -129,6 +130,13 @@ export function normalizeAppError(
         code: 'rate_limit',
         message: 'Muitas tentativas em sequência. Aguarde alguns instantes e tente novamente.',
         retryable: true,
+      };
+    }
+    if (lower.includes('invalid format') || lower.includes('invalid email') || pgCode === 'email_address_invalid') {
+      return {
+        code: 'invalid_email',
+        message: 'Informe um endereço de e-mail válido.',
+        retryable: false,
       };
     }
     if (lower.includes('network') || lower.includes('fetch') || lower.includes('failed to fetch')) {

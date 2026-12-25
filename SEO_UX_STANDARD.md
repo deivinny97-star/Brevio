@@ -5,7 +5,7 @@ Este documento consolida as diretrizes dos **requisitos 1–19** (SEO técnico, 
 ## 1. SEO e Estrutura Técnica (Requisitos 1–7)
 
 1. **Página 404 personalizada (`/src/app/routes/NotFoundPage.tsx`):** identidade BREVIO, mensagem clara, link de retorno e `meta robots="noindex, nofollow"`. **Nota de infraestrutura:** em SPAs Vite servidas estaticamente, é necessário configurar o servidor/CDN (ex.: Edge/Express) para retornar **HTTP 404 real** em rotas desconhecidas em vez de HTTP 200.
-2. **`robots.txt` (`/public/robots.txt`):** libera páginas públicas e bloqueia rastreamento desnecessário de rotas privadas (`/entrar`, `/criar-conta`, `/recuperar-senha`, `/redefinir-senha`, `/configuracao/`, `/painel`, `/configuracoes`, `/confirmacao`). Revisar a cada nova rota.
+2. **`robots.txt` (`/public/robots.txt`) e `sitemap.xml` (`/public/sitemap.xml`):** liberam apenas as 5 páginas públicas indexáveis (`/`, `/planos`, `/privacidade`, `/cookies`, `/contato`) e bloqueiam rastreamento desnecessário de rotas privadas (`/entrar`, `/criar-conta`, `/recuperar-senha`, `/redefinir-senha`, `/configuracao/`, `/painel`, `/configuracoes`, `/confirmacao`, `/design-system`). **Atenção:** substituir o domínio placeholder `https://SEU-DOMINIO-OFICIAL.com.br` em `public/sitemap.xml` e descomentar `Sitemap:` em `public/robots.txt` antes do envio ao Search Console.
 3. **Título único por página:** definido via `PageMeta` em toda rota (30–60 caracteres sempre que possível, sem duplicidades).
 4. **Meta description única:** definida via `PageMeta` em toda página pública (120–160 caracteres, descrição fiel sem excesso de palavras-chave).
 5. **Links internos:** textos descritivos, sem links quebrados e atualizados quando rotas forem alteradas.
@@ -39,3 +39,5 @@ Este documento consolida as diretrizes dos **requisitos 1–19** (SEO técnico, 
 - Tipografia: `Manrope` (display), `DM Sans` (interface), `JetBrains Mono` (dados/código com `tabular-nums`).
 - Contraste mínimo WCAG AA, foco visível (`focus-visible`), suporte a `prefers-reduced-motion` e alvos de toque confortáveis no celular.
 - Proibido usar categorias internas (`A/B/C/D`), etiquetas de status decorativas ou métricas fictícias.
+- **Páginas institucionais ainda pendentes:** `/termos` (Termos de Uso) e página pública de status **não** existem nesta versão e não devem ser linkadas ou inventadas até definição jurídica e operacional. O link público para `/design-system` deve ser reavaliado antes do lançamento comercial.
+- **Referência de bundle de produção (`bun run build`, Vite 8.4.6 Rolldown):** chunks iniciais `index` **113,33 kB** (`29,59 kB` gzip), `vendor-supabase` **218,68 kB** (`56,64 kB` gzip) e `vendor-react` **463,77 kB** (`142,48 kB` gzip), totalizando **795,78 kB bruto / 228,71 kB gzip**, com páginas secundárias carregadas via `React.lazy`. Medições Lighthouse/Core Web Vitals em rede real permanecem pendentes.

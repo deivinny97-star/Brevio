@@ -42,11 +42,14 @@ export type SegmentSlug =
   | 'pizzeria'
   | 'snack-bar';
 
+export type SegmentNavPermission = 'canViewReports' | 'canViewAuditLogs';
+
 export interface SegmentNavItem {
   id: string;
   label: string;
   path: string;
   phase: 1 | 4 | 5;
+  requiredPermission?: SegmentNavPermission;
 }
 
 export interface SegmentDefinition {

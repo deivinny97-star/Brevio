@@ -522,15 +522,36 @@ export async function listAppointments(params: {
             .select('id, name')
             .eq('business_id', businessId)
             .in('id', [...new Set(appts.map((a) => a.pet_id).filter(Boolean) as string[])])
-        : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
+        : Promise.resolve({ data: [] as Array<{ id: string; name: string }>, error: null }),
       appts.some((a) => a.vehicle_id)
         ? client
             .from('customer_vehicles')
             .select('id, brand, model, plate')
             .eq('business_id', businessId)
             .in('id', [...new Set(appts.map((a) => a.vehicle_id).filter(Boolean) as string[])])
-        : Promise.resolve({ data: [] as Array<{ id: string; brand: string; model: string; plate: string | null }> }),
+        : Promise.resolve({ data: [] as Array<{ id: string; brand: string; model: string; plate: string | null }>, error: null }),
     ]);
+
+    if (itemsRes.error) {
+      const n = normalizeAppError(itemsRes.error, 'Não foi possível carregar os serviços dos agendamentos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (customersRes.error) {
+      const n = normalizeAppError(customersRes.error, 'Não foi possível carregar os clientes dos agendamentos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (profsRes.error) {
+      const n = normalizeAppError(profsRes.error, 'Não foi possível carregar os profissionais dos agendamentos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (petsRes.error) {
+      const n = normalizeAppError(petsRes.error, 'Não foi possível carregar os pets dos agendamentos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
+    if (vehiclesRes.error) {
+      const n = normalizeAppError(vehiclesRes.error, 'Não foi possível carregar os veículos dos agendamentos.');
+      return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
+    }
 
     const itemsByAppt = new Map<string, AppointmentItemRecord[]>();
     for (const it of itemsRes.data ?? []) {
