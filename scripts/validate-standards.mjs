@@ -688,8 +688,109 @@ if (exists('supabase/functions/mercadopago-webhook/index.ts')) {
   }
 }
 
+// 14. Profile email sync corrective migration & honest psql test runner checks
+const emailFixPath = 'supabase/migrations/20260110000000_fix_profile_email_sync_trigger.sql';
+if (!exists(emailFixPath)) {
+  fail(`Migration corretiva de sincronização de e-mail ausente: ${emailFixPath}`);
+} else {
+  const emailFixSql = read(emailFixPath);
+  const codeOnly = emailFixSql
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('--'))
+    .join('\n');
+  const hasAntiPatterns =
+    /\bsession_user\b/i.test(codeOnly) ||
+    /auth\.uid\(\)\s+is\s+null/i.test(codeOnly) ||
+    /current_setting\(/i.test(codeOnly) ||
+    /\bdrop\s+trigger\b/i.test(codeOnly);
+  const hasRequiredGuards =
+    codeOnly.includes('pg_catalog.pg_get_userbyid') &&
+    codeOnly.includes('current_user in') &&
+    codeOnly.includes('from auth.users u') &&
+    codeOnly.includes('revoke all on function public.handle_auth_user_email_updated()') &&
+    codeOnly.includes('revoke all on function public.protect_profile_identity_fields()');
+
+  if (!hasAntiPatterns && hasRequiredGuards) {
+    pass('Migration corretiva 20260110000000 protege profiles.email sem session_user, auth.uid() is null, GUCs ou DROP TRIGGER.');
+  } else {
+    fail('Migration corretiva 20260110000000 contém padrão inseguro ou perdeu proteções obrigatórias.');
+  }
+}
+
+if (exists('supabase/tests/README.md') && exists('supabase/tests/run_psql_tests.sh')) {
+  pass('Documentação e runner psql (supabase/tests/README.md + run_psql_tests.sh) presentes.');
+} else {
+  fail('supabase/tests/README.md ou run_psql_tests.sh ausente.');
+}
+
+// 15. Strict pgTAP structural validation for all 8 SQL test suites
+const pgTapSuites = [
+  { file: 'supabase/tests/rls_security_tests.sql', expectedPlan: 21 },
+  { file: 'supabase/tests/stage_f1_multi_tenant_tests.sql', expectedPlan: 13 },
+  { file: 'supabase/tests/stage_f2_customers_tests.sql', expectedPlan: 15 },
+  { file: 'supabase/tests/stage_f3_catalog_inventory_tests.sql', expectedPlan: 21 },
+  { file: 'supabase/tests/stage_f4_f5_operations_tests.sql', expectedPlan: 18 },
+  { file: 'supabase/tests/stage_f6_reports_and_audit_tests.sql', expectedPlan: 9 },
+  { file: 'supabase/tests/stage_h1_integrity_tests.sql', expectedPlan: 13 },
+  { file: 'supabase/tests/stage_h1_5_to_h1_8_tests.sql', expectedPlan: 21 },
+];
+
+let totalPlannedAssertions = 0;
+let pgTapFailures = 0;
+for (const suite of pgTapSuites) {
+  if (!exists(suite.file)) {
+    fail(`Suíte pgTAP ausente: ${suite.file}`);
+    pgTapFailures += 1;
+    continue;
+  }
+  const raw = read(suite.file);
+  const code = raw
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('--'))
+    .join('\n');
+  const lower = code.toLowerCase();
+
+  const planMatch = lower.match(/select\s+plan\(\s*(\d+)\s*\)\s*;/);
+  const actualPlan = planMatch ? Number(planMatch[1]) : null;
+  const tapEntries = (code.match(/v_tap\s*:=\s*v_tap\s*\|\|\s*jsonb_build_array\(/g) || []).length;
+  const emitIdx = lower.indexOf('return next ok(');
+  const lastResetBeforeEmit = emitIdx >= 0 ? lower.lastIndexOf('reset role;', emitIdx) : -1;
+  const hasAntiGuard =
+    /\bdisable\s+trigger\b/i.test(code) ||
+    /\bdisable\s+row\s+level\s+security\b/i.test(code);
+  const hasBroadCatch = /\bexception\s+when\s+others\b/i.test(code);
+  const hasFixedUuidOrDoNothing =
+    /00000000-0000|aaaaaaaa-aaaa|bbbbbbbb-bbbb/i.test(code) ||
+    /\bon\s+conflict\s*\(\s*id\s*\)\s+do\s+nothing\b/i.test(code);
+
+  const issues = [];
+  if (!lower.includes('begin;')) issues.push('sem begin;');
+  if (!/set\s+local\s+search_path\s*=\s*extensions,\s*public,\s*pg_temp\s*;/.test(lower)) {
+    issues.push('sem set local search_path = extensions, public, pg_temp;');
+  }
+  if (actualPlan === null) issues.push('sem select plan(N);');
+  else if (actualPlan !== suite.expectedPlan) issues.push(`plan(${actualPlan}) != esperado(${suite.expectedPlan})`);
+  if (tapEntries !== actualPlan) issues.push(`contagem v_tap (${tapEntries}) != plan(${actualPlan})`);
+  if (emitIdx < 0) issues.push('sem return next ok(');
+  if (lastResetBeforeEmit < 0) issues.push('sem reset role; antes de return next ok(');
+  if (!/select\s+\*\s+from\s+finish\(\)\s*;/.test(lower)) issues.push('sem select * from finish();');
+  if (!lower.includes('rollback;')) issues.push('sem rollback;');
+  if (hasAntiGuard) issues.push('desativa trigger ou RLS');
+  if (hasBroadCatch) issues.push('usa exception when others (risco de falso positivo)');
+  if (hasFixedUuidOrDoNothing) issues.push('usa UUID fixo ou on conflict (id) do nothing');
+
+  if (issues.length === 0) {
+    totalPlannedAssertions += actualPlan;
+  } else {
+    pgTapFailures += 1;
+    fail(`Suíte pgTAP inválida (${suite.file}): ${issues.join(', ')}`);
+  }
+}
+if (pgTapFailures === 0) {
+  pass(`Todas as ${pgTapSuites.length} suítes SQL estão em formato pgTAP válido (${totalPlannedAssertions} assertions planejadas; execução real em PostgreSQL pendente).`);
+}
+
 console.log(`\nResumo: ${checksPassed} verificações aprovadas, ${failures.length} falhas.`);
 if (failures.length > 0) {
   process.exit(1);
 }
-

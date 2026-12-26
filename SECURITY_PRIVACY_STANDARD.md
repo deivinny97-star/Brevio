@@ -23,7 +23,7 @@ Este documento consolida os padrões obrigatórios de segurança técnica, gest�
   - Somente `owner` pode alterar `owner_id`, `segment_id` ou `is_active` em `businesses`.
   - Vínculo inicial de `owner` em `business_members` criado atomicamente por trigger `AFTER INSERT` em `businesses`.
   - Proteção concorrente (`SELECT ... FOR UPDATE`) impedindo remoção ou rebaixamento do último `owner` ativo.
-  - `profiles.email` protegido contra edição direta pela API e sincronizado exclusivamente via trigger a partir de `auth.users.email`.
+  - `profiles.email` protegido contra edição direta pela API e sincronizado exclusivamente via trigger a partir de `auth.users.email` (reforçado em `20260110000000_fix_profile_email_sync_trigger.sql`: exige `current_user` privilegiado real + correspondência exata com `auth.users.email`, sem `session_user`, `auth.uid() is null` ou variáveis de sessão manipuláveis).
 - **Endurecimento complementar da Etapa F1 (`20260103000000_stage_f1_businesses_core.sql`):**
   - Colunas opcionais `description`, `address` e `postal_code` em `public.businesses` com constraints de formato (`chk_businesses_state_uf` e `chk_businesses_postal_code_digits`).
   - `set search_path = public` explicitado também nas funções `SECURITY INVOKER` (`set_updated_at`, `prevent_business_id_change`, `prevent_business_member_reassignment`, `protect_profile_identity_fields`).

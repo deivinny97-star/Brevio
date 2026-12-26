@@ -39,18 +39,22 @@ Execute no **SQL Editor** do Supabase (ou via `supabase db push`):
    - RPC transacional `create_product_variant_with_initial_stock` garantindo atomicidade entre cadastro de variação e estoque inicial (Etapa H1.1).
 9. `supabase/migrations/20260109000000_stage_h1_5_to_h1_8_appointments_integrity.sql`
    - Validação completa de serviços em `create_appointment_atomic()` (H1.5), FKs compostas `(id, business_id, customer_id)` entre pets/veículos/clientes (H1.6), disponibilidade fail-closed em `assert_appointment_availability()` (H1.7) e contador atômico diário de fila (`appointment_queue_counters` + índice único, H1.8).
+10. `supabase/migrations/20260110000000_fix_profile_email_sync_trigger.sql`
+   - Corrige a sincronização confiável `auth.users.email` → `public.profiles.email` (`protect_profile_identity_fields()` + `handle_auth_user_email_updated()`), removendo a dependência incorreta de `session_user` / `auth.uid() is null` e exigindo `current_user` privilegiado + correspondência exata com `auth.users.email` (sem GUCs manipuláveis).
 
-## Passo 4 — Executar as suítes de testes SQL (ambiente de testes)
-Com as 9 migrations aplicadas em um projeto Supabase de testes ou PostgreSQL local, execute todas as 8 suítes (cada uma roda dentro de `BEGIN ... ROLLBACK`, sem deixar dados residuais):
+## Passo 4 — Executar as suítes de testes SQL (pgTAP — ambiente de testes)
+Com as **10 migrations** aplicadas em um projeto Supabase de testes ou PostgreSQL local (com extensão `pgtap` habilitada em `extensions`), execute todas as 8 suítes via `supabase test db` ou `bash supabase/tests/run_psql_tests.sh` (`psql -v ON_ERROR_STOP=1` — veja `supabase/tests/README.md`).
 
-1. `supabase/tests/rls_security_tests.sql`
-2. `supabase/tests/stage_f1_multi_tenant_tests.sql`
-3. `supabase/tests/stage_f2_customers_tests.sql`
-4. `supabase/tests/stage_f3_catalog_inventory_tests.sql`
-5. `supabase/tests/stage_f4_f5_operations_tests.sql`
-6. `supabase/tests/stage_f6_reports_and_audit_tests.sql`
-7. `supabase/tests/stage_h1_integrity_tests.sql`
-8. `supabase/tests/stage_h1_5_to_h1_8_tests.sql`
+> **Formato pgTAP:** todas as 8 suítes agora emitem `BEGIN; SELECT plan(N); ... SELECT * FROM finish(); ROLLBACK;` (com `RESET ROLE` antes de `ok(...)`), totalizando **131 assertions planejadas**. A execução real em PostgreSQL/Supabase permanece pendente.
+
+1. `supabase/tests/rls_security_tests.sql` (`plan(21)`)
+2. `supabase/tests/stage_f1_multi_tenant_tests.sql` (`plan(13)`)
+3. `supabase/tests/stage_f2_customers_tests.sql` (`plan(15)`)
+4. `supabase/tests/stage_f3_catalog_inventory_tests.sql` (`plan(21)`)
+5. `supabase/tests/stage_f4_f5_operations_tests.sql` (`plan(18)`)
+6. `supabase/tests/stage_f6_reports_and_audit_tests.sql` (`plan(9)`)
+7. `supabase/tests/stage_h1_integrity_tests.sql` (`plan(13)`)
+8. `supabase/tests/stage_h1_5_to_h1_8_tests.sql` (`plan(21)`)
 
 ## Passo 5 — Autenticação, MFA, Proteção contra Abuso e Redirect URLs
 Em **Authentication → URL Configuration** no painel do Supabase:

@@ -1,14 +1,21 @@
 -- ============================================================================
--- BREVIO — SUÍTE DE TESTES SQL DA ETAPA F2 (CLIENTES, RLS, BUSCA E ARQUIVAMENTO)
+-- BREVIO — SUÍTE pgTAP: ETAPA F2 (CLIENTES, RLS, BUSCA E ARQUIVAMENTO)
 -- ============================================================================
--- Execute em um projeto Supabase de TESTES (ou PostgreSQL 15+ local) após
--- aplicar as 4 migrations (Etapas A, F1 e F2).
--- Execução segura em BEGIN ... ROLLBACK (não deixa dados no banco).
+-- Pré-requisito: pgTAP habilitado no banco de TESTES.
+-- Execução: supabase test db OU psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/stage_f2_customers_tests.sql
+-- Execução segura em BEGIN ... ROLLBACK (zero dados residuais).
 -- ============================================================================
 
 begin;
 
-do $$
+set local search_path = extensions, public, pg_temp;
+
+select plan(15);
+
+create or replace function pg_temp.run_stage_f2_tests()
+returns setof text
+language plpgsql
+as $$
 declare
   v_owner_a uuid := gen_random_uuid();
   v_manager_a uuid := gen_random_uuid();
@@ -26,6 +33,8 @@ declare
   v_blocked boolean;
   v_archived_at timestamptz;
   v_audit_count integer;
+  v_tap jsonb := '[]'::jsonb;
+  v_item jsonb;
 begin
   insert into auth.users (id, email, raw_user_meta_data, aud, role)
   values
@@ -34,7 +43,6 @@ begin
     (v_staff_a,   'f2-staff-a@example.invalid',   '{"full_name":"Staff A"}',   'authenticated', 'authenticated'),
     (v_owner_b,   'f2-owner-b@example.invalid',   '{"full_name":"Owner B"}',   'authenticated', 'authenticated');
 
-  -- Owner A cria estabelecimento A e vincula gerente + funcionário
   perform set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
   set local role authenticated;
 
@@ -46,7 +54,6 @@ begin
     (v_biz_a, v_manager_a, 'manager', true),
     (v_biz_a, v_staff_a,   'staff',   true);
 
-  -- Owner A cadastra clientes em A
   insert into public.customers (business_id, full_name, phone, email, notes)
   values
     (v_biz_a, 'Marina Souza', '(11) 98888-1234', 'marina@example.invalid', 'Preferência manhã')
@@ -57,22 +64,27 @@ begin
     (v_biz_a, 'João Oliveira', '(21) 97777-5678')
   returning id into v_cust_a2;
 
-  -- Busca por telefone sem máscara via RPC parametrizada
   select count(*) into v_count
   from public.search_business_customers(v_biz_a, '11988881234', 'active', 1, 20);
-  assert v_count = 1, 'FALHA F2-1: busca por dígitos do telefone não encontrou Marina Souza.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 1,
+    'msg', format('F2-1: busca por dígitos do telefone encontra Marina Souza (obtido=%s)', v_count)
+  ));
 
-  -- Busca por e-mail
   select count(*) into v_count
   from public.search_business_customers(v_biz_a, 'marina@example', 'active', 1, 20);
-  assert v_count = 1, 'FALHA F2-2: busca por e-mail não encontrou Marina Souza.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 1,
+    'msg', format('F2-2: busca por e-mail encontra Marina Souza (obtido=%s)', v_count)
+  ));
 
-  -- Tentativa de injeção LIKE (% deve ser tratado como literal)
   select count(*) into v_count
   from public.search_business_customers(v_biz_a, '%', 'active', 1, 20);
-  assert v_count = 0, 'FALHA F2-3: caractere % não foi escapado na busca.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 0,
+    'msg', format('F2-3: caractere %% é escapado na busca (obtido=%s)', v_count)
+  ));
 
-  -- Owner B cria estabelecimento B e cliente B
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub', v_owner_b, 'role', 'authenticated')::text, true);
   set local role authenticated;
@@ -84,9 +96,11 @@ begin
   values (v_biz_b, 'Cliente Externo B', '(31) 96666-0000')
   returning id into v_cust_b1;
 
-  -- Owner B NÃO consegue ler nem pesquisar clientes de A
   select count(*) into v_count from public.customers where id = v_cust_a1;
-  assert v_count = 0, 'FALHA F2-4: Owner B acessou cliente de A via SELECT!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 0,
+    'msg', format('F2-4: Owner B não acessa cliente de A via SELECT (obtido=%s)', v_count)
+  ));
 
   v_blocked := false;
   begin
@@ -94,9 +108,11 @@ begin
   exception when insufficient_privilege then
     v_blocked := true;
   end;
-  assert v_blocked, 'FALHA F2-5: Owner B pesquisou clientes de A via RPC!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_blocked,
+    'msg', 'F2-5: Owner B bloqueado ao pesquisar clientes de A via RPC'
+  ));
 
-  -- Staff A pode cadastrar e visualizar, mas NÃO pode editar/arquivar/excluir
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub', v_staff_a, 'role', 'authenticated')::text, true);
   set local role authenticated;
@@ -106,20 +122,28 @@ begin
 
   update public.customers set full_name = 'Alterado por Staff' where id = v_cust_a1;
   get diagnostics v_count = row_count;
-  assert v_count = 0, 'FALHA F2-6: staff conseguiu editar cliente!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 0,
+    'msg', format('F2-6: staff não edita cliente (linhas=%s)', v_count)
+  ));
 
   delete from public.customers where id = v_cust_a1;
   get diagnostics v_count = row_count;
-  assert v_count = 0, 'FALHA F2-7: staff conseguiu excluir cliente!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 0,
+    'msg', format('F2-7: staff não exclui cliente (linhas=%s)', v_count)
+  ));
 
-  -- Manager A pode editar e arquivar, mas NÃO transferir business_id nem excluir fisicamente
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub', v_manager_a, 'role', 'authenticated')::text, true);
   set local role authenticated;
 
   update public.customers set notes = 'Atualizado por gerente' where id = v_cust_a1;
   get diagnostics v_count = row_count;
-  assert v_count = 1, 'FALHA F2-8: gerente não conseguiu editar cliente permitido.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 1,
+    'msg', 'F2-8: gerente edita cliente permitido'
+  ));
 
   v_blocked := false;
   begin
@@ -127,30 +151,45 @@ begin
   exception when insufficient_privilege then
     v_blocked := true;
   end;
-  assert v_blocked, 'FALHA F2-9: gerente conseguiu transferir business_id do cliente!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_blocked,
+    'msg', 'F2-9: gerente bloqueado ao transferir business_id do cliente'
+  ));
 
   delete from public.customers where id = v_cust_a1;
   get diagnostics v_count = row_count;
-  assert v_count = 0, 'FALHA F2-10: gerente conseguiu excluir cliente fisicamente (exclusão restrita a owner)!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 0,
+    'msg', format('F2-10: gerente não exclui cliente fisicamente (linhas=%s)', v_count)
+  ));
 
-  -- Arquivamento lógico preenche archived_at e audita sem PII
   update public.customers set is_active = false where id = v_cust_a1;
   select archived_at into v_archived_at from public.customers where id = v_cust_a1;
-  assert v_archived_at is not null, 'FALHA F2-11: archived_at não foi preenchido ao arquivar.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_archived_at is not null,
+    'msg', 'F2-11: archived_at preenchido ao arquivar'
+  ));
 
-  -- Cliente arquivado não aparece na listagem de ativos, aparece em arquivados
   select count(*) into v_count
   from public.search_business_customers(v_biz_a, 'Marina', 'active', 1, 20);
-  assert v_count = 0, 'FALHA F2-12: cliente arquivado apareceu no filtro active!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 0,
+    'msg', format('F2-12: cliente arquivado ausente no filtro active (obtido=%s)', v_count)
+  ));
 
   select count(*) into v_count
   from public.search_business_customers(v_biz_a, 'Marina', 'archived', 1, 20);
-  assert v_count = 1, 'FALHA F2-13: cliente arquivado não apareceu no filtro archived!';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_count = 1,
+    'msg', format('F2-13: cliente arquivado presente no filtro archived (obtido=%s)', v_count)
+  ));
 
-  -- Reativação limpa archived_at
   update public.customers set is_active = true where id = v_cust_a1;
   select archived_at into v_archived_at from public.customers where id = v_cust_a1;
-  assert v_archived_at is null, 'FALHA F2-14: archived_at não foi limpo ao reativar.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_archived_at is null,
+    'msg', 'F2-14: archived_at limpo ao reativar'
+  ));
 
   select count(*) into v_audit_count
   from public.audit_logs
@@ -158,9 +197,21 @@ begin
     and entity_type = 'customers'
     and entity_id = v_cust_a1
     and action in ('customer_archived', 'customer_reactivated');
-  assert v_audit_count = 2, 'FALHA F2-15: auditoria de arquivamento/reativação ausente.';
+  v_tap := v_tap || jsonb_build_array(jsonb_build_object(
+    'ok', v_audit_count = 2,
+    'msg', format('F2-15: auditoria de arquivamento/reativação registrada (obtido=%s)', v_audit_count)
+  ));
 
-  raise notice 'SUCESSO: Todos os 15 cenários SQL da Etapa F2 passaram.';
-end $$;
+  reset role;
+
+  for v_item in select value from jsonb_array_elements(v_tap) loop
+    return next ok((v_item ->> 'ok')::boolean, v_item ->> 'msg');
+  end loop;
+end;
+$$;
+
+select * from pg_temp.run_stage_f2_tests();
+
+select * from finish();
 
 rollback;
