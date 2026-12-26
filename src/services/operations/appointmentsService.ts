@@ -608,6 +608,17 @@ export async function listAppointments(params: {
   }
 }
 
+function isAppointmentIdempotencyConflict(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const record = error as { code?: unknown; message?: unknown; details?: unknown; constraint?: unknown };
+  if (record.code !== '23505') return false;
+  const haystack = [record.message, record.details, record.constraint]
+    .filter((v): v is string => typeof v === 'string')
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes('uq_appointments_business_idempotency');
+}
+
 export async function createAppointment(params: {
   businessId: string;
   customerId: string;
@@ -625,25 +636,30 @@ export async function createAppointment(params: {
     return { ok: false, code: 'validation_error', error: 'Selecione cliente, profissional e pelo menos um serviço.', retryable: false };
   }
 
-  try {
-    const { data, error } = await client.rpc('create_appointment_atomic', {
-      p_business_id: params.businessId,
-      p_customer_id: params.customerId,
-      p_professional_id: params.professionalId,
-      p_service_ids: params.serviceIds,
-      p_starts_at: params.startsAtIso,
-      p_duration_override: null,
-      p_pet_id: params.petId || null,
-      p_vehicle_id: params.vehicleId || null,
-      p_notes: params.notes?.trim() || null,
-      p_idempotency_key: generateIdempotencyKey('appt'),
-    });
+  const rpcArgs = {
+    p_business_id: params.businessId,
+    p_customer_id: params.customerId,
+    p_professional_id: params.professionalId,
+    p_service_ids: params.serviceIds,
+    p_starts_at: params.startsAtIso,
+    p_duration_override: null,
+    p_pet_id: params.petId || null,
+    p_vehicle_id: params.vehicleId || null,
+    p_notes: params.notes?.trim() || null,
+    p_idempotency_key: generateIdempotencyKey('appt'),
+  };
 
-    if (error) {
-      const n = normalizeAppError(error, 'Não foi possível criar o agendamento.');
+  try {
+    let result = await client.rpc('create_appointment_atomic', rpcArgs);
+    if (result.error && isAppointmentIdempotencyConflict(result.error)) {
+      result = await client.rpc('create_appointment_atomic', rpcArgs);
+    }
+
+    if (result.error) {
+      const n = normalizeAppError(result.error, 'Não foi possível criar o agendamento.');
       return { ok: false, code: n.code, error: n.message, retryable: n.retryable };
     }
-    return { ok: true, data: String(data) };
+    return { ok: true, data: String(result.data) };
   } catch (error) {
     const n = normalizeAppError(error, 'Não foi possível criar o agendamento.');
     return { ok: false, code: n.code, error: n.message, retryable: n.retryable };

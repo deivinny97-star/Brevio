@@ -19,6 +19,9 @@ import {
   buildPersonalDataExport,
   triggerJsonDownload,
 } from '@/src/services/privacy/dataExportService';
+import { normalizeAppError } from '@/src/lib/errors';
+import { isValidEmail } from '@/src/lib/validation';
+import { getSupabaseClient } from '@/src/services/supabase/client';
 import { BUSINESS_ROLE_LABELS } from '@/src/types/domain';
 import { APP_ROUTES } from '@/src/types/routes';
 
@@ -63,6 +66,11 @@ export function SettingsPage() {
   const [exportBusy, setExportBusy] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
+
+  const [newEmail, setNewEmail] = useState('');
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailFeedback, setEmailFeedback] = useState<string | null>(null);
 
   const loadMfa = useCallback(async () => {
     if (!supabaseStatus.configured || !user) {
@@ -196,6 +204,53 @@ export function SettingsPage() {
     setExportFeedback('Arquivo JSON com seus dados de perfil e vínculos gerado com sucesso.');
   };
 
+  const handleUpdateEmail = async (event: FormEvent) => {
+    event.preventDefault();
+    if (emailBusy) return;
+
+    setEmailError(null);
+    setEmailFeedback(null);
+
+    const normalizedEmail = newEmail.trim().toLowerCase();
+    if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
+      setEmailError('Informe um endereço de e-mail válido.');
+      return;
+    }
+
+    if (user?.email && normalizedEmail === user.email.trim().toLowerCase()) {
+      setEmailError('O novo e-mail deve ser diferente do e-mail atual.');
+      return;
+    }
+
+    const client = getSupabaseClient();
+    if (!client) {
+      setEmailError('Alteração de e-mail indisponível sem conexão ativa com o Supabase Auth.');
+      return;
+    }
+
+    setEmailBusy(true);
+    try {
+      // Atualiza exclusivamente pelo fluxo seguro do Supabase Auth; nunca grava em public.profiles.email.
+      const { error } = await client.auth.updateUser({ email: normalizedEmail });
+      if (error) {
+        setEmailError(
+          normalizeAppError(error, 'Não foi possível solicitar a alteração de e-mail agora.').message
+        );
+        return;
+      }
+      setNewEmail('');
+      setEmailFeedback(
+        'Solicitação enviada. A alteração só será concluída após você confirmar pelo link enviado para o e-mail informado.'
+      );
+    } catch (error) {
+      setEmailError(
+        normalizeAppError(error, 'Não foi possível solicitar a alteração de e-mail agora.').message
+      );
+    } finally {
+      setEmailBusy(false);
+    }
+  };
+
   const verifiedCount = mfaStatus?.verifiedFactors.length ?? 0;
 
   return (
@@ -222,6 +277,46 @@ export function SettingsPage() {
               <p className="mt-1 font-mono text-xs text-[#B5BAC4]">{user?.id ?? '—'}</p>
             </div>
           </div>
+
+          <form
+            onSubmit={handleUpdateEmail}
+            className="mt-6 space-y-4 border-t border-[#292E38] pt-6"
+            noValidate
+          >
+            <div>
+              <p className="text-sm font-medium text-[#F4F4F5]">Alterar e-mail de acesso</p>
+              <p className="mt-1 text-xs text-[#8E95A2]">
+                A troca é processada pelo Supabase Auth e só entra em vigor após a confirmação pelo
+                link enviado por e-mail.
+              </p>
+            </div>
+
+            {emailError && <Alert tone="danger">{emailError}</Alert>}
+            {emailFeedback && <Alert tone="success">{emailFeedback}</Alert>}
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <Input
+                  label="Novo e-mail"
+                  type="email"
+                  autoComplete="email"
+                  value={newEmail}
+                  maxLength={160}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder="novo-email@exemplo.com"
+                  disabled={!supabaseStatus.configured || !user || emailBusy}
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={!supabaseStatus.configured || !user || emailBusy}
+                loading={emailBusy}
+              >
+                Solicitar troca de e-mail
+              </Button>
+            </div>
+          </form>
         </Card>
 
         <Card>

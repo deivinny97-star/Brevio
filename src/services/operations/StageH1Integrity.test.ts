@@ -13,7 +13,7 @@ vi.mock('@/src/services/supabase/client', () => ({
 import { createProductVariant, listProductVariants, listSales } from './salesService';
 import { listWorkOrders } from './workOrdersService';
 import { listFoodOrders } from './foodOrdersService';
-import { listAppointments } from './appointmentsService';
+import { createAppointment, listAppointments } from './appointmentsService';
 
 const BIZ_A = '10000000-0000-0000-0000-0000000000a1';
 const BIZ_B = '20000000-0000-0000-0000-0000000000b1';
@@ -363,5 +363,85 @@ describe('Etapa H1 — Atomicidade de variações (H1.1) e erros em consultas au
       const res = await listAppointments({ businessId: BIZ_A });
       expect(res.ok).toBe(false);
     }
+  });
+
+  // --------------------------------------------------------------------------
+  // Retry único de idempotência em createAppointment (23505)
+  // --------------------------------------------------------------------------
+  it('createAppointment repete a chamada uma vez com a mesma p_idempotency_key ao receber 23505 de uq_appointments_business_idempotency', async () => {
+    mockRpc
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: '23505',
+          message: 'duplicate key value violates unique constraint "uq_appointments_business_idempotency"',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: REC_A,
+        error: null,
+      });
+
+    const res = await createAppointment({
+      businessId: BIZ_A,
+      customerId: CUST_A,
+      professionalId: PROF_A,
+      serviceIds: [PROD_A],
+      startsAtIso: '2026-12-27T14:00:00Z',
+    });
+
+    expect(res).toEqual({ ok: true, data: REC_A });
+    expect(mockRpc).toHaveBeenCalledTimes(2);
+    const firstArgs = mockRpc.mock.calls[0][1] as { p_idempotency_key: string };
+    const secondArgs = mockRpc.mock.calls[1][1] as { p_idempotency_key: string };
+    expect(mockRpc.mock.calls[0][0]).toBe('create_appointment_atomic');
+    expect(mockRpc.mock.calls[1][0]).toBe('create_appointment_atomic');
+    expect(firstArgs.p_idempotency_key).toBeTruthy();
+    expect(secondArgs.p_idempotency_key).toBe(firstArgs.p_idempotency_key);
+  });
+
+  it('createAppointment faz no máximo um retry se o conflito 23505 de uq_appointments_business_idempotency persistir', async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: {
+        code: '23505',
+        details: 'Key (business_id, idempotency_key) violates uq_appointments_business_idempotency',
+      },
+    });
+
+    const res = await createAppointment({
+      businessId: BIZ_A,
+      customerId: CUST_A,
+      professionalId: PROF_A,
+      serviceIds: [PROD_A],
+      startsAtIso: '2026-12-27T14:00:00Z',
+    });
+
+    expect(res.ok).toBe(false);
+    expect(res.code).toBe('conflict');
+    expect(mockRpc).toHaveBeenCalledTimes(2);
+  });
+
+  it('createAppointment não repete a chamada quando 23505 vem de outra constraint', async () => {
+    mockRpc.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: '23505',
+        constraint: 'uq_appointments_other_constraint',
+        message: 'duplicate key value violates unique constraint "uq_appointments_other_constraint"',
+      },
+    });
+
+    const res = await createAppointment({
+      businessId: BIZ_A,
+      customerId: CUST_A,
+      professionalId: PROF_A,
+      serviceIds: [PROD_A],
+      startsAtIso: '2026-12-27T14:00:00Z',
+    });
+
+    expect(res.ok).toBe(false);
+    expect(res.code).toBe('conflict');
+    expect(mockRpc).toHaveBeenCalledTimes(1);
   });
 });
