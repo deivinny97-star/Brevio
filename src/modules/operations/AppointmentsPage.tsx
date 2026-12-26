@@ -103,12 +103,14 @@ function AppointmentsWorkspace({
   const [formTime, setFormTime] = useState('09:00');
   const [formNotes, setFormNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // Modal: Reagendar
   const [rescheduleTarget, setRescheduleTarget] = useState<AppointmentRecord | null>(null);
   const [rsDate, setRsDate] = useState('');
   const [rsTime, setRsTime] = useState('');
   const [rsProfId, setRsProfId] = useState('');
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
 
   // Modal: Concluir com pagamento registrado
   const [completeTarget, setCompleteTarget] = useState<AppointmentRecord | null>(null);
@@ -172,29 +174,36 @@ function AppointmentsWorkspace({
   const handleCreateAppointment = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
+    setCreateError(null);
     setFeedback(null);
     setSubmitting(true);
-    const startsAtIso = new Date(`${formDate}T${formTime}:00`).toISOString();
-    const res = await createAppointment({
-      businessId,
-      customerId: formCustomerId,
-      professionalId: formProfId,
-      serviceIds: formServiceIds,
-      startsAtIso,
-      petId: isPetShop && formPetId ? formPetId : null,
-      vehicleId: isCarWash && formVehicleId ? formVehicleId : null,
-      notes: formNotes,
-    });
-    setSubmitting(false);
-    if (!res.ok) {
-      setFeedback({ tone: 'danger', message: res.error ?? 'Não foi possível criar o agendamento.' });
-      return;
+    try {
+      const startsAtIso = new Date(`${formDate}T${formTime}:00`).toISOString();
+      const res = await createAppointment({
+        businessId,
+        customerId: formCustomerId,
+        professionalId: formProfId,
+        serviceIds: formServiceIds,
+        startsAtIso,
+        petId: isPetShop && formPetId ? formPetId : null,
+        vehicleId: isCarWash && formVehicleId ? formVehicleId : null,
+        notes: formNotes,
+      });
+      if (!res.ok) {
+        setCreateError(res.error ?? 'Não foi possível criar o agendamento.');
+        return;
+      }
+      setCreateOpen(false);
+      setCreateError(null);
+      setFormServiceIds([]);
+      setFormNotes('');
+      setFeedback({ tone: 'success', message: 'Agendamento criado com validação de conflito e disponibilidade no banco.' });
+      await loadAll();
+    } catch {
+      setCreateError('Não foi possível criar o agendamento. Verifique a data e o horário informados.');
+    } finally {
+      setSubmitting(false);
     }
-    setCreateOpen(false);
-    setFormServiceIds([]);
-    setFormNotes('');
-    setFeedback({ tone: 'success', message: 'Agendamento criado com validação de conflito e disponibilidade no banco.' });
-    await loadAll();
   };
 
   const handleStatusChange = async (appt: AppointmentRecord, newStatus: AppointmentStatus, paymentMethod?: PaymentMethod) => {
@@ -217,22 +226,29 @@ function AppointmentsWorkspace({
   const handleReschedule = async (e: FormEvent) => {
     e.preventDefault();
     if (!rescheduleTarget || submitting) return;
+    setRescheduleError(null);
     setSubmitting(true);
-    const startsAtIso = new Date(`${rsDate}T${rsTime}:00`).toISOString();
-    const res = await rescheduleAppointment({
-      businessId,
-      appointmentId: rescheduleTarget.id,
-      professionalId: rsProfId,
-      startsAtIso,
-    });
-    setSubmitting(false);
-    if (!res.ok) {
-      setFeedback({ tone: 'danger', message: res.error ?? 'Não foi possível reagendar.' });
-      return;
+    try {
+      const startsAtIso = new Date(`${rsDate}T${rsTime}:00`).toISOString();
+      const res = await rescheduleAppointment({
+        businessId,
+        appointmentId: rescheduleTarget.id,
+        professionalId: rsProfId,
+        startsAtIso,
+      });
+      if (!res.ok) {
+        setRescheduleError(res.error ?? 'Não foi possível reagendar.');
+        return;
+      }
+      setRescheduleTarget(null);
+      setRescheduleError(null);
+      setFeedback({ tone: 'success', message: 'Agendamento reagendado com segurança.' });
+      await loadAll();
+    } catch {
+      setRescheduleError('Não foi possível reagendar. Verifique a data e o horário informados.');
+    } finally {
+      setSubmitting(false);
     }
-    setRescheduleTarget(null);
-    setFeedback({ tone: 'success', message: 'Agendamento reagendado com segurança.' });
-    await loadAll();
   };
 
   const handleAddProf = async (e: FormEvent) => {
@@ -322,6 +338,7 @@ function AppointmentsWorkspace({
             size="sm"
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => {
+              setCreateError(null);
               setFormDate(dateFilter);
               setCreateOpen(true);
             }}
@@ -414,6 +431,7 @@ function AppointmentsWorkspace({
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => {
+                                  setRescheduleError(null);
                                   setRescheduleTarget(appt);
                                   setRsProfId(appt.professionalId);
                                   setRsDate(appt.startsAt.slice(0, 10));
@@ -631,8 +649,16 @@ function AppointmentsWorkspace({
       )}
 
       {/* Modal: Novo Agendamento */}
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Novo agendamento">
+      <Modal
+        open={createOpen}
+        onClose={() => {
+          setCreateOpen(false);
+          setCreateError(null);
+        }}
+        title="Novo agendamento"
+      >
         <form onSubmit={handleCreateAppointment} className="flex flex-col gap-4">
+          {createError && <Alert tone="danger">{createError}</Alert>}
           <Select
             label="Cliente"
             options={[{ value: '', label: 'Selecione um cliente' }, ...customers.map((c) => ({ value: c.id, label: c.fullName }))]}
@@ -687,15 +713,31 @@ function AppointmentsWorkspace({
           </div>
           <Input label="Observações operacionais" value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setCreateOpen(false)}>Cancelar</Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setCreateOpen(false);
+                setCreateError(null);
+              }}
+            >
+              Cancelar
+            </Button>
             <Button type="submit" disabled={submitting}>{submitting ? 'Salvando...' : 'Agendar'}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Modal: Reagendar */}
-      <Modal open={Boolean(rescheduleTarget)} onClose={() => setRescheduleTarget(null)} title="Reagendar atendimento">
+      <Modal
+        open={Boolean(rescheduleTarget)}
+        onClose={() => {
+          setRescheduleTarget(null);
+          setRescheduleError(null);
+        }}
+        title="Reagendar atendimento"
+      >
         <form onSubmit={handleReschedule} className="flex flex-col gap-4">
+          {rescheduleError && <Alert tone="danger">{rescheduleError}</Alert>}
           <Select
             label="Profissional"
             options={professionals.filter((p) => p.isActive).map((p) => ({ value: p.id, label: p.name }))}
@@ -707,7 +749,15 @@ function AppointmentsWorkspace({
             <Input type="time" label="Novo horário" value={rsTime} onChange={(e) => setRsTime(e.target.value)} required />
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setRescheduleTarget(null)}>Cancelar</Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setRescheduleTarget(null);
+                setRescheduleError(null);
+              }}
+            >
+              Cancelar
+            </Button>
             <Button type="submit" disabled={submitting}>Confirmar reagendamento</Button>
           </div>
         </form>

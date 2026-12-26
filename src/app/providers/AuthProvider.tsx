@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -120,35 +121,75 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  const mountedRef = useRef(true);
+  const authSequenceRef = useRef(0);
+
   useEffect(() => {
+    mountedRef.current = true;
     const client = getSupabaseClient();
     if (!client) {
       setSession(null);
       setMfaRequired(false);
       setMfaAssuranceLevel(null);
       setLoading(false);
-      return;
+      return () => {
+        mountedRef.current = false;
+      };
     }
 
     let mounted = true;
     let authEventReceived = false;
+    let pendingMfaTimer: number | null = null;
 
-    const applySessionMfaState = async (activeSession: Session | null) => {
+    const clearPendingMfaTimer = () => {
+      if (pendingMfaTimer !== null) {
+        window.clearTimeout(pendingMfaTimer);
+        pendingMfaTimer = null;
+      }
+    };
+
+    const isCurrentRequest = (requestId: number) =>
+      mounted && mountedRef.current && requestId === authSequenceRef.current;
+
+    const applySessionMfaState = async (activeSession: Session | null, requestId: number) => {
       if (!activeSession) {
-        if (!mounted) return;
+        if (!isCurrentRequest(requestId)) return;
         setMfaRequired(false);
         setMfaAssuranceLevel(null);
         return;
       }
       const mfa = await resolveMfaRequirement(client);
-      if (!mounted) return;
+      if (!isCurrentRequest(requestId)) return;
       setMfaRequired(mfa.requiresMfa);
       setMfaAssuranceLevel(mfa.currentLevel);
     };
 
+    // Agenda chamadas à API do Supabase fora do callback síncrono de onAuthStateChange
+    // para evitar deadlock com o lock interno do Supabase Auth (GoTrueClient).
+    const scheduleMfaCheck = (activeSession: Session, requestId: number) => {
+      clearPendingMfaTimer();
+      pendingMfaTimer = window.setTimeout(() => {
+        pendingMfaTimer = null;
+        if (!isCurrentRequest(requestId)) return;
+        void applySessionMfaState(activeSession, requestId)
+          .catch(() => {
+            if (!isCurrentRequest(requestId)) return;
+            setMfaRequired(false);
+            setMfaAssuranceLevel(null);
+          })
+          .finally(() => {
+            if (isCurrentRequest(requestId)) {
+              setLoading(false);
+            }
+          });
+      }, 0);
+    };
+
     const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
-      if (!mounted) return;
+      if (!mounted || !mountedRef.current) return;
       authEventReceived = true;
+      const requestId = ++authSequenceRef.current;
+      clearPendingMfaTimer();
 
       if (event === 'PASSWORD_RECOVERY') {
         setIsPasswordRecovery(true);
@@ -159,9 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (isSessionValid(nextSession)) {
         setSession(nextSession);
         setAuthError(null);
-        void applySessionMfaState(nextSession).finally(() => {
-          if (mounted) setLoading(false);
-        });
+        scheduleMfaCheck(nextSession, requestId);
       } else {
         setSession(null);
         setMfaRequired(false);
@@ -173,32 +212,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Sincronização explícita entre abas: se outra aba encerrar a sessão
     // ou remover a chave de autenticação do localStorage, revalida imediatamente.
     const handleStorageChange = (event: StorageEvent) => {
-      if (!mounted) return;
+      if (!mounted || !mountedRef.current) return;
       if (event.key && !event.key.includes('auth-token') && !event.key.startsWith('sb-')) {
         return;
       }
-      void client.auth.getSession().then(({ data }) => {
-        if (!mounted) return;
-        const candidate = data?.session ?? null;
-        if (isSessionValid(candidate)) {
-          setSession(candidate);
-          void applySessionMfaState(candidate);
-        } else {
-          setSession(null);
-          setMfaRequired(false);
-          setMfaAssuranceLevel(null);
-        }
-      });
+      const snapshotSeq = authSequenceRef.current;
+      void client.auth
+        .getSession()
+        .then(({ data }) => {
+          if (!isCurrentRequest(snapshotSeq)) return;
+          const nextRequestId = ++authSequenceRef.current;
+          clearPendingMfaTimer();
+          const candidate = data?.session ?? null;
+          if (isSessionValid(candidate)) {
+            setSession(candidate);
+            scheduleMfaCheck(candidate, nextRequestId);
+          } else {
+            setSession(null);
+            setMfaRequired(false);
+            setMfaAssuranceLevel(null);
+            setLoading(false);
+          }
+        })
+        .catch(() => {
+          // Mantém o estado atual se a revalidação entre abas falhar por erro transitório.
+        });
     };
     window.addEventListener('storage', handleStorageChange);
 
+    const initSnapshotSeq = authSequenceRef.current;
     client.auth
       .getSession()
       .then(async ({ data, error }) => {
-        if (!mounted || authEventReceived) {
-          if (mounted) setLoading(false);
+        if (!mounted || !mountedRef.current || authEventReceived || initSnapshotSeq !== authSequenceRef.current) {
+          if (mounted && mountedRef.current && pendingMfaTimer === null) {
+            setLoading(false);
+          }
           return;
         }
+
+        const requestId = ++authSequenceRef.current;
 
         if (error) {
           setSession(null);
@@ -224,14 +277,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setSession(currentSession);
         setAuthError(null);
-        await applySessionMfaState(currentSession);
-        if (mounted) setLoading(false);
+        await applySessionMfaState(currentSession, requestId);
+        if (isCurrentRequest(requestId)) {
+          setLoading(false);
+        }
       })
       .catch((error) => {
-        if (!mounted || authEventReceived) {
-          if (mounted) setLoading(false);
+        if (!mounted || !mountedRef.current || authEventReceived || initSnapshotSeq !== authSequenceRef.current) {
+          if (mounted && mountedRef.current && pendingMfaTimer === null) {
+            setLoading(false);
+          }
           return;
         }
+        ++authSequenceRef.current;
         setSession(null);
         setMfaRequired(false);
         setMfaAssuranceLevel(null);
@@ -243,6 +301,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false;
+      mountedRef.current = false;
+      clearPendingMfaTimer();
+      authSequenceRef.current += 1;
       window.removeEventListener('storage', handleStorageChange);
       listener.subscription.unsubscribe();
     };
@@ -250,14 +311,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshMfaState = useCallback(async (): Promise<boolean> => {
     const client = getSupabaseClient();
+    const requestId = ++authSequenceRef.current;
     if (!client) {
-      setMfaRequired(false);
-      setMfaAssuranceLevel(null);
+      if (mountedRef.current && requestId === authSequenceRef.current) {
+        setMfaRequired(false);
+        setMfaAssuranceLevel(null);
+      }
       return false;
     }
     const mfa = await resolveMfaRequirement(client);
-    setMfaRequired(mfa.requiresMfa);
-    setMfaAssuranceLevel(mfa.currentLevel);
+    if (mountedRef.current && requestId === authSequenceRef.current) {
+      setMfaRequired(mfa.requiresMfa);
+      setMfaAssuranceLevel(mfa.currentLevel);
+    }
     return mfa.requiresMfa;
   }, []);
 
@@ -312,11 +378,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
 
+      const requestId = ++authSequenceRef.current;
       const mfa = await resolveMfaRequirement(client);
-      setSession(data.session);
-      setMfaRequired(mfa.requiresMfa);
-      setMfaAssuranceLevel(mfa.currentLevel);
-      setAuthError(null);
+      if (mountedRef.current && requestId === authSequenceRef.current) {
+        setSession(data.session);
+        setMfaRequired(mfa.requiresMfa);
+        setMfaAssuranceLevel(mfa.currentLevel);
+        setAuthError(null);
+        setLoading(false);
+      }
       return { ok: true, requiresMfa: mfa.requiresMfa };
     } catch (error) {
       return { ok: false, error: normalizeAppError(error).message };
@@ -373,10 +443,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (isSessionValid(data?.session)) {
+          ++authSequenceRef.current;
           setSession(data.session);
           setMfaRequired(false);
           setMfaAssuranceLevel('aal1');
           setAuthError(null);
+          setLoading(false);
           return {
             ok: true,
             requiresEmailConfirmation: false,
@@ -453,21 +525,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async (): Promise<AuthResult> => {
     const client = getSupabaseClient();
     if (!client) {
+      ++authSequenceRef.current;
       setSession(null);
       setMfaRequired(false);
       setMfaAssuranceLevel(null);
       setIsPasswordRecovery(false);
       setAuthError(null);
+      setLoading(false);
       return { ok: true };
     }
 
     try {
       const { error } = await client.auth.signOut();
       // Sempre encerra o estado local para impedir permanência visual em áreas privadas
+      ++authSequenceRef.current;
       setSession(null);
       setMfaRequired(false);
       setMfaAssuranceLevel(null);
       setIsPasswordRecovery(false);
+      setLoading(false);
       if (error) {
         const message = normalizeAppError(
           error,
@@ -479,10 +555,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthError(null);
       return { ok: true };
     } catch (error) {
+      ++authSequenceRef.current;
       setSession(null);
       setMfaRequired(false);
       setMfaAssuranceLevel(null);
       setIsPasswordRecovery(false);
+      setLoading(false);
       const message = normalizeAppError(
         error,
         'Sua sessão local foi encerrada, mas houve falha ao confirmar o logout no servidor.'

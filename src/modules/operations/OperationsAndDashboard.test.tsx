@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBusinessPermissions } from '@/src/lib/permissions';
@@ -26,6 +26,7 @@ const mockUseActiveBusiness = vi.fn();
 const mockFetchDashboard = vi.fn();
 const mockListAppointments = vi.fn();
 const mockCreateAppointment = vi.fn();
+const mockRescheduleAppointment = vi.fn();
 const mockListProfessionals = vi.fn();
 const mockListBusinessHours = vi.fn();
 const mockListUnavailableDates = vi.fn();
@@ -40,6 +41,7 @@ const mockListWorkOrders = vi.fn();
 const mockListFoodOrders = vi.fn();
 const mockListDiningTables = vi.fn();
 const mockListProductModifiers = vi.fn();
+const mockCreateFoodOrder = vi.fn();
 const mockChangeFoodOrderStatus = vi.fn();
 
 vi.mock('@/src/hooks/useAuth', () => ({
@@ -69,7 +71,7 @@ vi.mock('@/src/services/catalog/servicesService', () => ({
 vi.mock('@/src/services/operations/appointmentsService', () => ({
   listAppointments: (...args: unknown[]) => mockListAppointments(...args),
   createAppointment: (...args: unknown[]) => mockCreateAppointment(...args),
-  rescheduleAppointment: vi.fn(),
+  rescheduleAppointment: (...args: unknown[]) => mockRescheduleAppointment(...args),
   changeAppointmentStatus: vi.fn(),
   listProfessionals: (...args: unknown[]) => mockListProfessionals(...args),
   createProfessional: vi.fn(),
@@ -109,7 +111,7 @@ vi.mock('@/src/services/operations/foodOrdersService', () => ({
   createDiningTable: vi.fn(),
   updateDiningTableStatus: vi.fn(),
   createProductModifier: vi.fn(),
-  createFoodOrder: vi.fn(),
+  createFoodOrder: (...args: unknown[]) => mockCreateFoodOrder(...args),
   changeFoodOrderStatus: (...args: unknown[]) => mockChangeFoodOrderStatus(...args),
 }));
 
@@ -262,6 +264,8 @@ describe('Etapas F4 e F5 — Helpers, Dashboard e Módulos Operacionais (mocked)
     mockListFoodOrders.mockResolvedValue({ ok: true, data: [] });
     mockListDiningTables.mockResolvedValue({ ok: true, data: [] });
     mockListProductModifiers.mockResolvedValue({ ok: true, data: [] });
+    mockCreateFoodOrder.mockResolvedValue({ ok: true, data: 'fo-new' });
+    mockRescheduleAppointment.mockResolvedValue({ ok: true, data: undefined });
     mockChangeFoodOrderStatus.mockResolvedValue({ ok: true, data: undefined });
   });
 
@@ -520,5 +524,254 @@ describe('Etapas F4 e F5 — Helpers, Dashboard e Módulos Operacionais (mocked)
         newStatus: 'ready',
       });
     });
+  });
+
+  it('AppointmentsPage exibe erro dentro do modal de novo agendamento preservando campos e permite tentar novamente', async () => {
+    setupContext('barbershop', 'owner', true);
+    mockListCustomers.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          {
+            id: 'cust-1',
+            businessId: BIZ_ID,
+            fullName: 'Maria Souza',
+            phone: null,
+            email: null,
+            document: null,
+            birthDate: null,
+            notes: null,
+            isActive: true,
+            archivedAt: null,
+            createdAt: '2026-01-01T10:00:00Z',
+            updatedAt: '2026-01-01T10:00:00Z',
+          },
+        ],
+        totalCount: 1,
+        page: 1,
+        pageSize: 50,
+      },
+    });
+    mockListProfessionals.mockResolvedValue({
+      ok: true,
+      data: [{ id: 'prof-1', businessId: BIZ_ID, name: 'João Barbeiro', roleLabel: 'Barbeiro', isActive: true }],
+    });
+    mockListServices.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          {
+            id: 'svc-1',
+            businessId: BIZ_ID,
+            categoryId: null,
+            categoryName: null,
+            name: 'Corte',
+            description: null,
+            durationMinutes: 30,
+            priceCents: 4500,
+            isActive: true,
+            archivedAt: null,
+            createdAt: '2026-01-01T10:00:00Z',
+            updatedAt: '2026-01-01T10:00:00Z',
+          },
+        ],
+        totalCount: 1,
+        page: 1,
+        pageSize: 50,
+      },
+    });
+    mockCreateAppointment
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'validation_error',
+        error: 'Horário fora do expediente do estabelecimento.',
+        retryable: false,
+      })
+      .mockResolvedValueOnce({ ok: true, data: 'appt-1' });
+
+    render(
+      <MemoryRouter>
+        <AppointmentsPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Novo agendamento/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Novo agendamento/i }));
+    const dialog = screen.getByRole('dialog', { name: 'Novo agendamento' });
+
+    fireEvent.change(within(dialog).getByLabelText('Cliente'), { target: { value: 'cust-1' } });
+    fireEvent.change(within(dialog).getByLabelText('Profissional / responsável'), { target: { value: 'prof-1' } });
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /Corte/i }));
+    fireEvent.change(within(dialog).getByLabelText('Data'), { target: { value: '2026-12-27' } });
+    fireEvent.change(within(dialog).getByLabelText('Horário'), { target: { value: '23:00' } });
+    fireEvent.change(within(dialog).getByLabelText('Observações operacionais'), { target: { value: 'Cliente preferencial' } });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Agendar' }));
+
+    await waitFor(() => {
+      expect(within(dialog).getByText('Horário fora do expediente do estabelecimento.')).toBeInTheDocument();
+    });
+
+    // Modal segue aberto, campos preservados e botão reabilitado
+    expect(within(dialog).getByLabelText('Cliente')).toHaveValue('cust-1');
+    expect(within(dialog).getByLabelText('Profissional / responsável')).toHaveValue('prof-1');
+    expect(within(dialog).getByRole('checkbox', { name: /Corte/i })).toBeChecked();
+    expect(within(dialog).getByLabelText('Data')).toHaveValue('2026-12-27');
+    expect(within(dialog).getByLabelText('Horário')).toHaveValue('23:00');
+    expect(within(dialog).getByLabelText('Observações operacionais')).toHaveValue('Cliente preferencial');
+    expect(within(dialog).getByRole('button', { name: 'Agendar' })).not.toBeDisabled();
+
+    // Tenta novamente com horário válido -> fecha modal e exibe sucesso
+    fireEvent.change(within(dialog).getByLabelText('Horário'), { target: { value: '10:00' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Agendar' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Novo agendamento' })).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/Agendamento criado com validação/i)).toBeInTheDocument();
+  });
+
+  it('AppointmentsPage exibe erro dentro do modal de reagendamento preservando campos', async () => {
+    setupContext('barbershop', 'owner', true);
+    mockListProfessionals.mockResolvedValue({
+      ok: true,
+      data: [{ id: 'prof-1', businessId: BIZ_ID, name: 'João Barbeiro', roleLabel: 'Barbeiro', isActive: true }],
+    });
+    mockListAppointments.mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          id: 'appt-1',
+          businessId: BIZ_ID,
+          customerId: 'cust-1',
+          customerName: 'Maria Souza',
+          professionalId: 'prof-1',
+          professionalName: 'João Barbeiro',
+          petId: null,
+          petName: null,
+          vehicleId: null,
+          vehicleLabel: null,
+          status: 'scheduled',
+          startsAt: '2026-12-27T13:00:00.000Z',
+          endsAt: '2026-12-27T13:30:00.000Z',
+          durationMinutes: 30,
+          totalCents: 4500,
+          queueNumber: null,
+          notes: null,
+          paymentMethod: null,
+          canceledReason: null,
+          items: [],
+          createdAt: '2026-12-26T10:00:00.000Z',
+        },
+      ],
+    });
+    mockRescheduleAppointment.mockResolvedValueOnce({
+      ok: false,
+      code: 'schedule_conflict',
+      error: 'Já existe um agendamento conflitante para este profissional nesse horário.',
+      retryable: false,
+    });
+
+    render(
+      <MemoryRouter>
+        <AppointmentsPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Reagendar' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reagendar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Reagendar atendimento' });
+    fireEvent.change(within(dialog).getByLabelText('Novo horário'), { target: { value: '14:00' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar reagendamento' }));
+
+    await waitFor(() => {
+      expect(
+        within(dialog).getByText('Já existe um agendamento conflitante para este profissional nesse horário.')
+      ).toBeInTheDocument();
+    });
+    expect(within(dialog).getByLabelText('Novo horário')).toHaveValue('14:00');
+    expect(within(dialog).getByRole('button', { name: 'Confirmar reagendamento' })).not.toBeDisabled();
+  });
+
+  it('FoodOrdersPage (restaurante) responde ao clicar em Confirmar pedido, encerra carregamento e evita duplicidade', async () => {
+    setupContext('restaurant', 'owner', true);
+    mockListDiningTables.mockResolvedValue({
+      ok: true,
+      data: [{ id: 'table-1', businessId: BIZ_ID, label: 'Mesa 01', capacity: 4, status: 'available', isActive: true }],
+    });
+    mockListProducts.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          {
+            id: 'prod-1',
+            businessId: BIZ_ID,
+            categoryId: null,
+            categoryName: null,
+            sku: null,
+            barcode: null,
+            name: 'Prato Executivo',
+            description: null,
+            priceCents: 3500,
+            costCents: null,
+            trackInventory: false,
+            stockQuantity: 0,
+            minStockQuantity: 0,
+            isActive: true,
+            archivedAt: null,
+            createdAt: '2026-01-01T10:00:00Z',
+            updatedAt: '2026-01-01T10:00:00Z',
+          },
+        ],
+        totalCount: 1,
+        page: 1,
+        pageSize: 50,
+      },
+    });
+
+    let resolveCreate: ((value: { ok: true; data: string }) => void) | undefined;
+    mockCreateFoodOrder.mockImplementationOnce(
+      () =>
+        new Promise<{ ok: true; data: string }>((resolve) => {
+          resolveCreate = resolve;
+        })
+    );
+
+    render(
+      <MemoryRouter>
+        <FoodOrdersPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Novo pedido/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Novo pedido/i }));
+    const dialog = screen.getByRole('dialog', { name: 'Novo pedido' });
+
+    fireEvent.change(within(dialog).getByLabelText('Mesa'), { target: { value: 'table-1' } });
+    fireEvent.change(within(dialog).getByLabelText('Produto'), { target: { value: 'prod-1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /Incluir item/i }));
+
+    const confirmBtn = within(dialog).getByRole('button', { name: 'Confirmar pedido' });
+    fireEvent.click(confirmBtn);
+    fireEvent.click(confirmBtn);
+
+    expect(mockCreateFoodOrder).toHaveBeenCalledTimes(1);
+    expect(confirmBtn).toBeDisabled();
+
+    resolveCreate?.({ ok: true, data: 'fo-new' });
+
+    await waitFor(() => {
+      expect(screen.getByText('Pedido registrado com sucesso.')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('dialog', { name: 'Novo pedido' })).not.toBeInTheDocument();
   });
 });

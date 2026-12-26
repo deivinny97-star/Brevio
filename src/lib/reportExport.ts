@@ -5,6 +5,7 @@ import {
   AUDIT_ENTITY_LABELS,
   PAYMENT_METHOD_LABELS,
   STATUS_LABELS,
+  SUMMARY_METRIC_LABELS,
   type ReportDefinition,
 } from '@/src/lib/reportCatalog';
 import type { ReportPayload, ReportRow } from '@/src/types/domain';
@@ -43,67 +44,113 @@ function formatRowDetail(report: ReportPayload, row: ReportRow): string {
   return row.detail;
 }
 
+function formatSummaryMetricValue(
+  value: number,
+  format: 'currency' | 'number' | 'decimal' | 'hours' | 'minutes'
+): string {
+  switch (format) {
+    case 'currency':
+      return formatCentsToBrl(value);
+    case 'decimal':
+      return formatQuantityBr(value);
+    case 'hours':
+      return `${String(value).replace('.', ',')} h`;
+    case 'minutes':
+      return `${String(value).replace('.', ',')} min`;
+    default:
+      return String(Math.round(value));
+  }
+}
+
 export function buildReportCsv(report: ReportPayload, definition: ReportDefinition): string {
-  const cols = definition.columns;
-  const headers: string[] = ['Nome'];
-  if (cols.detail) headers.push(cols.detail);
-  if (cols.category) headers.push('Categoria');
-  if (cols.status) headers.push('Status');
-  if (cols.paymentMethod) headers.push('Pagamento');
-  if (cols.actorName) headers.push('Responsável');
-  if (cols.operationsCount) headers.push('Operações');
-  if (cols.quantity) headers.push(cols.quantity);
-  if (cols.minQuantity) headers.push(cols.minQuantity);
-  if (cols.outQty) headers.push('Saídas no período');
-  if (cols.valueCents) headers.push(cols.valueCents);
-  if (cols.date) headers.push('Data');
+  const lines: string[] = [];
 
-  const lines: string[] = [headers.map((h) => sanitizeCsvCell(h)).join(';')];
+  const summaryEntries = report.summary
+    ? Object.entries(report.summary).filter(([key, value]) => {
+        if (!Object.prototype.hasOwnProperty.call(SUMMARY_METRIC_LABELS, key)) return false;
+        return typeof value === 'number' && Number.isFinite(value);
+      })
+    : [];
 
-  for (const row of report.rows) {
-    const cells: string[] = [sanitizeCsvCell(formatRowName(report, row))];
-    if (cols.detail) cells.push(sanitizeCsvCell(formatRowDetail(report, row)));
-    if (cols.category) cells.push(sanitizeCsvCell(row.category ?? ''));
-    if (cols.status) {
-      cells.push(sanitizeCsvCell(row.status ? (STATUS_LABELS[row.status] ?? row.status) : ''));
-    }
-    if (cols.paymentMethod) {
-      cells.push(
-        sanitizeCsvCell(
-          row.paymentMethod ? (PAYMENT_METHOD_LABELS[row.paymentMethod] ?? row.paymentMethod) : ''
-        )
+  if (summaryEntries.length > 0) {
+    lines.push([sanitizeCsvCell('Indicador'), sanitizeCsvCell('Valor')].join(';'));
+    for (const [key, value] of summaryEntries) {
+      const meta = SUMMARY_METRIC_LABELS[key];
+      lines.push(
+        [
+          sanitizeCsvCell(meta.label),
+          sanitizeCsvCell(formatSummaryMetricValue(value as number, meta.format)),
+        ].join(';')
       );
     }
-    if (cols.actorName) cells.push(sanitizeCsvCell(row.actorName ?? ''));
-    if (cols.operationsCount) cells.push(sanitizeCsvCell(row.operationsCount ?? 0));
-    if (cols.quantity) {
-      cells.push(
-        sanitizeCsvCell(row.quantity !== null && row.quantity !== undefined ? formatQuantityBr(row.quantity) : '')
-      );
+  }
+
+  if (report.rows.length > 0 || summaryEntries.length === 0) {
+    if (lines.length > 0) {
+      lines.push('');
     }
-    if (cols.minQuantity) {
-      cells.push(
-        sanitizeCsvCell(
-          row.minQuantity !== null && row.minQuantity !== undefined ? formatQuantityBr(row.minQuantity) : ''
-        )
-      );
+
+    const cols = definition.columns;
+    const headers: string[] = ['Nome'];
+    if (cols.detail) headers.push(cols.detail);
+    if (cols.category) headers.push('Categoria');
+    if (cols.status) headers.push('Status');
+    if (cols.paymentMethod) headers.push('Pagamento');
+    if (cols.actorName) headers.push('Responsável');
+    if (cols.operationsCount) headers.push('Operações');
+    if (cols.quantity) headers.push(cols.quantity);
+    if (cols.minQuantity) headers.push(cols.minQuantity);
+    if (cols.outQty) headers.push('Saídas no período');
+    if (cols.valueCents) headers.push(cols.valueCents);
+    if (cols.date) headers.push('Data');
+
+    lines.push(headers.map((h) => sanitizeCsvCell(h)).join(';'));
+
+    for (const row of report.rows) {
+      const cells: string[] = [sanitizeCsvCell(formatRowName(report, row))];
+      if (cols.detail) cells.push(sanitizeCsvCell(formatRowDetail(report, row)));
+      if (cols.category) cells.push(sanitizeCsvCell(row.category ?? ''));
+      if (cols.status) {
+        cells.push(sanitizeCsvCell(row.status ? (STATUS_LABELS[row.status] ?? row.status) : ''));
+      }
+      if (cols.paymentMethod) {
+        cells.push(
+          sanitizeCsvCell(
+            row.paymentMethod ? (PAYMENT_METHOD_LABELS[row.paymentMethod] ?? row.paymentMethod) : ''
+          )
+        );
+      }
+      if (cols.actorName) cells.push(sanitizeCsvCell(row.actorName ?? ''));
+      if (cols.operationsCount) cells.push(sanitizeCsvCell(row.operationsCount ?? 0));
+      if (cols.quantity) {
+        cells.push(
+          sanitizeCsvCell(row.quantity !== null && row.quantity !== undefined ? formatQuantityBr(row.quantity) : '')
+        );
+      }
+      if (cols.minQuantity) {
+        cells.push(
+          sanitizeCsvCell(
+            row.minQuantity !== null && row.minQuantity !== undefined ? formatQuantityBr(row.minQuantity) : ''
+          )
+        );
+      }
+      if (cols.outQty) {
+        cells.push(
+          sanitizeCsvCell(row.outQty !== null && row.outQty !== undefined ? formatQuantityBr(row.outQty) : '')
+        );
+      }
+      if (cols.valueCents) {
+        cells.push(
+          sanitizeCsvCell(
+            row.valueCents !== null && row.valueCents !== undefined ? formatCentsToBrl(row.valueCents) : ''
+          )
+        );
+      }
+      if (cols.date) {
+        cells.push(sanitizeCsvCell(row.date ? formatDateTimeBr(row.date) : ''));
+      }
+      lines.push(cells.join(';'));
     }
-    if (cols.outQty) {
-      cells.push(
-        sanitizeCsvCell(row.outQty !== null && row.outQty !== undefined ? formatQuantityBr(row.outQty) : '')
-      );
-    }
-    if (cols.valueCents) {
-      cells.push(
-        sanitizeCsvCell(
-          row.valueCents !== null && row.valueCents !== undefined ? formatCentsToBrl(row.valueCents) : ''
-        )
-      );
-    }
-    if (cols.date) {
-      cells.push(sanitizeCsvCell(row.date ? formatDateTimeBr(row.date) : ''));
-    }
-    lines.push(cells.join(';'));
   }
 
   // Prefixo UTF-8 BOM (\uFEFF) garante acentuação correta em Excel pt-BR

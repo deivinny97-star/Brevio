@@ -8,6 +8,7 @@ import { ActiveBusinessProvider } from '@/src/app/providers/ActiveBusinessProvid
 import { useActiveBusiness } from '@/src/hooks/useActiveBusiness';
 import { ServicesPage } from './ServicesPage';
 import { ProductsPage } from './ProductsPage';
+import { ProductFormModal } from './ProductFormModal';
 import { CategoriesPage } from './CategoriesPage';
 import { InventoryPage } from '@/src/modules/inventory/InventoryPage';
 import {
@@ -628,6 +629,93 @@ describe('Etapa F3 — Serviços, produtos, categorias e estoque (Supabase simul
     renderCatalogRoute(APP_ROUTES.categories);
     await waitFor(() => {
       expect(screen.getByText(/Falha de conexão com o servidor/i)).toBeInTheDocument();
+    });
+  });
+
+  it('ProductFormModal ativa rolagem interna com botões no rodapé nos modos criar e editar', async () => {
+    const onSubmit = vi.fn().mockResolvedValue({ ok: true });
+    const { rerender } = render(
+      <ProductFormModal
+        open={true}
+        mode="create"
+        categories={[]}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />
+    );
+
+    const createDialog = screen.getByRole('dialog', { name: 'Cadastrar produto' });
+    const createPanel = createDialog.firstElementChild as HTMLElement;
+    expect(createPanel.className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(createPanel.className).toContain('flex-col');
+
+    const createBody = createPanel.children[1] as HTMLElement;
+    expect(createBody.className).toContain('overflow-y-auto');
+
+    const createSubmit = screen.getByRole('button', { name: 'Cadastrar produto' });
+    const createForm = createBody.querySelector('form') as HTMLFormElement;
+    expect(createForm.id).toBeTruthy();
+    expect(createSubmit.getAttribute('form')).toBe(createForm.id);
+
+    fireEvent.change(screen.getByLabelText(/Nome do produto/i), { target: { value: 'Sabonete Teste' } });
+    fireEvent.change(screen.getByLabelText(/Preço de venda/i), { target: { value: '19,90' } });
+    fireEvent.change(screen.getByLabelText(/Descrição/i), { target: { value: 'Descrição no fim do modal' } });
+    fireEvent.click(createSubmit);
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Sabonete Teste',
+          price: '19,90',
+          description: 'Descrição no fim do modal',
+        }),
+        expect.any(String)
+      );
+    });
+
+    onSubmit.mockClear();
+    rerender(
+      <ProductFormModal
+        open={true}
+        mode="edit"
+        initialProduct={{
+          id: PROD_1,
+          businessId: BIZ_A,
+          categoryId: null,
+          categoryName: null,
+          sku: 'SKU-1',
+          barcode: null,
+          name: 'Produto Editável',
+          description: 'Desc antiga',
+          priceCents: 2500,
+          costCents: null,
+          trackInventory: true,
+          stockQuantity: 4,
+          minStockQuantity: 1,
+          isActive: true,
+          archivedAt: null,
+          createdAt: '2026-02-01T10:00:00Z',
+          updatedAt: '2026-02-01T10:00:00Z',
+        }}
+        categories={[]}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />
+    );
+
+    const editDialog = screen.getByRole('dialog', { name: 'Editar produto' });
+    const editPanel = editDialog.firstElementChild as HTMLElement;
+    expect(editPanel.className).toContain('max-h-[calc(100dvh-2rem)]');
+    const editSubmit = screen.getByRole('button', { name: 'Salvar alterações' });
+    const editForm = editPanel.querySelector('form') as HTMLFormElement;
+    expect(editSubmit.getAttribute('form')).toBe(editForm.id);
+
+    fireEvent.click(editSubmit);
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Produto Editável', price: '25,00' }),
+        undefined
+      );
     });
   });
 });

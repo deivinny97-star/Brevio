@@ -176,6 +176,50 @@ describe('Etapa F6 — Catálogo de relatórios e exportação CSV segura', () =
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('"\'=ClienteMalicioso()"');
     expect(csv).toContain(';');
+    expect(csv).toContain('"Indicador";"Valor"');
+    expect(csv).toContain('"Receita registrada";"R$\u00a0150,00"');
+    expect(csv).toContain('"Ticket médio";"R$\u00a0150,00"');
+    expect(csv).toContain('"Vendas concluídas";"1"');
+    expect(csv).toContain('"Vendas canceladas";"0"');
+  });
+
+  it('exporta indicadores válidos do resumo mesmo com rows vazio e ignora nulos ou chaves desconhecidas', () => {
+    const def = getReportsForSegment('clothing-store').find((r) => r.key === 'operations_summary')!;
+    const payload: ReportPayload = {
+      reportKey: 'operations_summary',
+      segmentSlug: 'clothing-store',
+      timezone: 'America/Sao_Paulo',
+      period: { startDate: '2026-12-01', endDate: '2026-12-31', days: 31 },
+      comparisonPeriod: { startDate: '2026-11-01', endDate: '2026-11-30', days: 30 },
+      formulaNotes: [],
+      summary: {
+        recordedRevenueCents: 6050,
+        unitsSoldOrUsed: 2.5,
+        avgExecutionHours: 1.5,
+        avgPrepMinutes: 18.5,
+        recordedExpensesCents: null,
+        unknownMetricCents: 999999,
+      },
+      comparison: {},
+      series: [],
+      breakdowns: [],
+      rows: [],
+      totalRows: 0,
+      limit: 25,
+      offset: 0,
+      generatedAt: '2026-12-31T18:00:00.000Z',
+    };
+
+    const csv = buildReportCsv(payload, def);
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(csv).toContain('"Receita registrada";"R$\u00a060,50"');
+    expect(csv).toContain('"Unidades vendidas/usadas";"2,5"');
+    expect(csv).toContain('"Tempo médio de execução";"1,5 h"');
+    expect(csv).toContain('"Tempo médio de preparo";"18,5 min"');
+    expect(csv).not.toContain('Saídas registradas');
+    expect(csv).not.toContain('unknownMetricCents');
+    expect(csv).not.toContain('999999');
+    expect(csv).not.toContain('"Nome";"Data"');
   });
 });
 

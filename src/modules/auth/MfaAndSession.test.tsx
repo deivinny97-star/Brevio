@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import type { Session } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/src/app/providers/AuthProvider';
 import { ConsentProvider } from '@/src/app/providers/ConsentProvider';
 import { ProtectedRoute } from '@/src/app/routes/ProtectedRoute';
+import { useAuth } from '@/src/hooks/useAuth';
 import { LoginPage } from './LoginPage';
 import {
   enrollTotpFactor,
@@ -214,5 +215,172 @@ describe('MFA (TOTP) e segurança de sessão (Etapa H3 — mocks locais)', () =>
     await waitFor(() => {
       expect(screen.getByText('Área Privada')).toBeTruthy();
     });
+  });
+
+  it('não chama getAuthenticatorAssuranceLevel sincronamente dentro de onAuthStateChange', async () => {
+    let listenerCb!: (event: AuthChangeEvent, session: Session | null) => void;
+    mockOnAuthStateChange.mockImplementation((cb) => {
+      listenerCb = cb;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
+    mockGetSession.mockResolvedValue({ data: { session: null }, error: null });
+    mockGetAal.mockResolvedValue({ data: { currentLevel: 'aal1', nextLevel: 'aal2' }, error: null });
+
+    function Inspector() {
+      const { loading, mfaRequired, mfaAssuranceLevel, user } = useAuth();
+      return (
+        <div data-testid="auth-state">
+          {String(loading)}|{user?.email ?? 'none'}|{String(mfaRequired)}|{mfaAssuranceLevel ?? 'null'}
+        </div>
+      );
+    }
+
+    render(
+      <ConsentProvider>
+        <AuthProvider>
+          <Inspector />
+        </AuthProvider>
+      </ConsentProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-state').textContent).toBe('false|none|false|null');
+    });
+
+    mockGetAal.mockClear();
+    act(() => {
+      listenerCb('SIGNED_IN', buildSession());
+    });
+    // Dentro do callback síncrono não pode haver chamada à API MFA do Supabase.
+    expect(mockGetAal).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(mockGetAal).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('auth-state').textContent).toBe('false|admin@brevio.app|true|aal1');
+    });
+  });
+
+  it('descarta resposta MFA obsoleta entre eventos consecutivos e preserva PASSWORD_RECOVERY/SIGNED_OUT', async () => {
+    let listenerCb!: (event: AuthChangeEvent, session: Session | null) => void;
+    mockOnAuthStateChange.mockImplementation((cb) => {
+      listenerCb = cb;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
+    mockGetSession.mockReturnValue(new Promise(() => undefined));
+
+    const resolvers: Array<(v: { data: { currentLevel: 'aal1' | 'aal2'; nextLevel: 'aal2' }; error: null }) => void> = [];
+    mockGetAal.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolvers.push(resolve);
+        })
+    );
+
+    function Inspector() {
+      const { loading, mfaRequired, mfaAssuranceLevel, isPasswordRecovery, user } = useAuth();
+      return (
+        <div data-testid="auth-state">
+          {String(loading)}|{user?.email ?? 'none'}|{String(mfaRequired)}|{mfaAssuranceLevel ?? 'null'}|{String(isPasswordRecovery)}
+        </div>
+      );
+    }
+
+    render(
+      <ConsentProvider>
+        <AuthProvider>
+          <Inspector />
+        </AuthProvider>
+      </ConsentProvider>
+    );
+
+    act(() => {
+      listenerCb('SIGNED_IN', buildSession());
+    });
+    // Aguarda primeiro setTimeout(0) disparar primeira consulta MFA (lenta)
+    await waitFor(() => {
+      expect(resolvers.length).toBe(1);
+    });
+
+    // Evento mais recente TOKEN_REFRESHED dispara nova consulta MFA
+    act(() => {
+      listenerCb('TOKEN_REFRESHED', buildSession());
+    });
+    await waitFor(() => {
+      expect(resolvers.length).toBe(2);
+    });
+
+    // Evento mais recente resolve como aal2; depois o antigo resolve como aal1 (deve ser descartado!)
+    act(() => {
+      resolvers[1]({ data: { currentLevel: 'aal2', nextLevel: 'aal2' }, error: null });
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-state').textContent).toBe('false|admin@brevio.app|false|aal2|false');
+    });
+    act(() => {
+      resolvers[0]({ data: { currentLevel: 'aal1', nextLevel: 'aal2' }, error: null });
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-state').textContent).toBe('false|admin@brevio.app|false|aal2|false');
+    });
+
+    // PASSWORD_RECOVERY marca flag e SIGNED_OUT limpa tudo (inclusive loading=false)
+    act(() => {
+      listenerCb('PASSWORD_RECOVERY', buildSession());
+    });
+    expect(screen.getByTestId('auth-state').textContent).toContain('|true');
+
+    act(() => {
+      listenerCb('SIGNED_OUT', null);
+    });
+    expect(screen.getByTestId('auth-state').textContent).toBe('false|none|false|null|false');
+  });
+
+  it('trata rejeição de getAuthenticatorAssuranceLevel e desmonta com timer pendente sem atualizar estado', async () => {
+    let listenerCb!: (event: AuthChangeEvent, session: Session | null) => void;
+    mockOnAuthStateChange.mockImplementation((cb) => {
+      listenerCb = cb;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
+    mockGetSession.mockResolvedValue({ data: { session: null }, error: null });
+    mockGetAal.mockRejectedValueOnce(new Error('network failure'));
+
+    function Inspector() {
+      const { loading, user, mfaRequired } = useAuth();
+      return (
+        <div data-testid="auth-state">
+          {String(loading)}|{user?.email ?? 'none'}|{String(mfaRequired)}
+        </div>
+      );
+    }
+
+    const { unmount } = render(
+      <ConsentProvider>
+        <AuthProvider>
+          <Inspector />
+        </AuthProvider>
+      </ConsentProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-state').textContent).toBe('false|none|false');
+    });
+
+    act(() => {
+      listenerCb('SIGNED_IN', buildSession());
+    });
+    await waitFor(() => {
+      expect(mockGetAal).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('auth-state').textContent).toBe('false|admin@brevio.app|false');
+    });
+
+    // Dispara novo evento e desmonta antes do timer executar
+    mockGetAal.mockClear();
+    act(() => {
+      listenerCb('TOKEN_REFRESHED', buildSession());
+    });
+    unmount();
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockGetAal).not.toHaveBeenCalled();
   });
 });

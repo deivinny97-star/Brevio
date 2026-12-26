@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, Input, Modal, Select, type SelectOption } from '@/src/components/ui';
 import {
   formatCentsToInput,
@@ -47,6 +47,7 @@ export function ProductFormModal({
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const idempotencyKeyRef = useRef('');
+  const formId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -137,14 +138,25 @@ export function ProductFormModal({
       open={open}
       onClose={handleClose}
       maxWidthClassName="max-w-xl"
+      scrollable
       title={mode === 'create' ? 'Cadastrar produto' : 'Editar produto'}
       description={
         mode === 'create'
           ? 'SKU, código de barras e custo são opcionais. Se informar estoque inicial, ele será gravado como entrada rastreável.'
           : 'Para alterar o saldo atual de estoque, registre uma entrada, saída ou ajuste na tela de Estoque.'
       }
+      footer={
+        <>
+          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form={formId} loading={submitting} disabled={submitting}>
+            {mode === 'create' ? 'Cadastrar produto' : 'Salvar alterações'}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {formError && <Alert tone="danger">{formError}</Alert>}
 
         <Input
@@ -305,15 +317,6 @@ export function ProductFormModal({
               {fieldErrors.description}
             </p>
           )}
-        </div>
-
-        <div className="flex items-center justify-end gap-3 border-t border-[#292E38] pt-4">
-          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" loading={submitting} disabled={submitting}>
-            {mode === 'create' ? 'Cadastrar produto' : 'Salvar alterações'}
-          </Button>
         </div>
       </form>
     </Modal>

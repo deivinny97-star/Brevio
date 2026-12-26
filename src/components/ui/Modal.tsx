@@ -10,6 +10,7 @@ export interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   maxWidthClassName?: string;
+  scrollable?: boolean;
 }
 
 export function Modal({
@@ -20,6 +21,7 @@ export function Modal({
   children,
   footer,
   maxWidthClassName = 'max-w-lg',
+  scrollable = false,
 }: ModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -36,7 +38,10 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs',
+        scrollable && 'overflow-y-auto'
+      )}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -45,11 +50,17 @@ export function Modal({
       <div
         className={cn(
           'w-full rounded-lg bg-[#191C22] border border-[#292E38] shadow-2xl',
+          scrollable && 'flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden',
           maxWidthClassName
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#292E38] px-6 py-5">
+        <div
+          className={cn(
+            'flex items-start justify-between gap-4 border-b border-[#292E38] px-6 py-5',
+            scrollable && 'shrink-0'
+          )}
+        >
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-[#F4F4F5] tracking-tight">{title}</h2>
             {description && <p className="mt-1 text-sm text-[#B5BAC4]">{description}</p>}
@@ -64,10 +75,22 @@ export function Modal({
           </button>
         </div>
 
-        <div className="px-6 py-5">{children}</div>
+        <div
+          className={cn(
+            'px-6 py-5',
+            scrollable && 'min-h-0 flex-1 overflow-y-auto overscroll-contain'
+          )}
+        >
+          {children}
+        </div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-[#292E38] px-6 py-4">
+          <div
+            className={cn(
+              'flex items-center justify-end gap-3 border-t border-[#292E38] px-6 py-4',
+              scrollable && 'shrink-0 flex-wrap'
+            )}
+          >
             {footer}
           </div>
         )}
