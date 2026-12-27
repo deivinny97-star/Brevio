@@ -278,16 +278,13 @@ export function HomePage() {
             <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-[#292E38] pt-12 sm:flex-row sm:items-center">
               <div>
                 <h3 className="font-display text-lg font-semibold text-[#F4F4F5]">
-                  Explore a base visual e técnica
+                  Pronto para organizar seu negócio?
                 </h3>
                 <p className="mt-1 text-sm text-[#B5BAC4]">
-                  Consulte os componentes reutilizáveis do Design System BREVIO.
+                  Crie sua conta e configure seu estabelecimento.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <Button variant="secondary" onClick={() => navigate(APP_ROUTES.designSystem)}>
-                  Abrir Design System
-                </Button>
                 <Button
                   onClick={() => {
                     trackClickSignup(APP_ROUTES.home, 'bottom_cta');

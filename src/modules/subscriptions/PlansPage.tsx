@@ -82,16 +82,12 @@ export function PlansPage() {
             Estrutura de planos
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#B5BAC4]">
-            Limites claros por número de estabelecimentos e usuários. A cobrança real via Mercado
-            Pago será integrada apenas em uma etapa futura por meio de webhooks validados no
-            servidor.
+            Limites claros por número de estabelecimentos e usuários. A cobrança ainda não está disponível.
           </p>
         </div>
 
         <Alert tone="info" title="Sem cobrança nesta etapa" className="mt-8">
-          Os valores abaixo refletem a modelagem inicial da tabela{' '}
-          <span className="font-mono text-xs text-[#F4F4F5]">public.plans</span>. Nenhum dado de
-          cartão ou pagamento é solicitado agora.
+          Os valores abaixo são uma prévia. Nenhum dado de cartão ou pagamento é solicitado agora.
         </Alert>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -181,8 +177,7 @@ export function PlansPage() {
               ({formatCurrencyBRL(selectedPlan.priceMonthlyCents)}/mês previstos).
             </p>
             <p>
-              Nenhuma cobrança será efetuada agora. A assinatura real será vinculada ao backend
-              seguro (Supabase Edge Function + Mercado Pago) na Fase 6.
+              Nenhuma cobrança será efetuada agora. A assinatura ainda não está disponível.
             </p>
           </div>
         )}

@@ -29,6 +29,15 @@ function extractErrorCode(error: unknown): string | null {
   return null;
 }
 
+/**
+ * As funções do banco lançam mensagens em português escritas para o usuário.
+ * Erros técnicos do Postgres (em inglês, citando tabelas/constraints) não são exibidos.
+ */
+function databaseBusinessMessage(raw: string): string | null {
+  if (!raw || /violates|relation|constraint|column|function|syntax|invalid input/i.test(raw)) return null;
+  return raw.replace(/\b(\d{2}:\d{2}):00\b/g, '$1');
+}
+
 export function normalizeAppError(
   error: unknown,
   fallbackMessage = 'Não foi possível concluir a solicitação agora.'
@@ -65,9 +74,14 @@ export function normalizeAppError(
     }
     return {
       code: 'validation_error',
-      message: 'Os dados enviados não atendem às regras do estabelecimento.',
+      message: databaseBusinessMessage(rawMessage) ?? 'Os dados enviados não atendem às regras do estabelecimento.',
       retryable: false,
     };
+  }
+
+  if (pgCode === '22023' || pgCode === 'P0001') {
+    const business = databaseBusinessMessage(rawMessage);
+    if (business) return { code: 'invalid_input', message: business, retryable: false };
   }
 
   if (pgCode === '22023') {

@@ -14,6 +14,7 @@ import {
   Spinner,
   type TabItem,
 } from '@/src/components/ui';
+import { FloatingError } from '@/src/components/ui/FloatingError';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useActiveBusiness } from '@/src/hooks/useActiveBusiness';
 import { formatCentsToBrl } from '@/src/lib/catalogValidation';
@@ -191,10 +192,11 @@ function AppointmentsWorkspace({
       return;
     }
     setCreateOpen(false);
+    setDateFilter(formDate);
     setFormServiceIds([]);
     setFormNotes('');
     setFeedback({ tone: 'success', message: 'Agendamento criado com validação de conflito e disponibilidade no banco.' });
-    await loadAll();
+    if (formDate === dateFilter) await loadAll();
   };
 
   const handleStatusChange = async (appt: AppointmentRecord, newStatus: AppointmentStatus, paymentMethod?: PaymentMethod) => {
@@ -231,8 +233,9 @@ function AppointmentsWorkspace({
       return;
     }
     setRescheduleTarget(null);
+    setDateFilter(rsDate);
     setFeedback({ tone: 'success', message: 'Agendamento reagendado com segurança.' });
-    await loadAll();
+    if (rsDate === dateFilter) await loadAll();
   };
 
   const handleAddProf = async (e: FormEvent) => {
@@ -310,7 +313,11 @@ function AppointmentsWorkspace({
 
   return (
     <div className="flex flex-col gap-6">
-      {feedback && <Alert tone={feedback.tone}>{feedback.message}</Alert>}
+      {feedback?.tone === 'success' && <Alert tone="success">{feedback.message}</Alert>}
+      <FloatingError
+        message={feedback?.tone === 'danger' ? feedback.message : null}
+        onClose={() => setFeedback(null)}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs items={tabs} value={tab} onChange={setTab} />
@@ -482,7 +489,7 @@ function AppointmentsWorkspace({
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
                 <h3 className="text-sm font-semibold text-[#F4F4F5]">Horário de funcionamento</h3>
-                <p className="mt-1 text-xs text-[#8E95A2]">O banco impede agendamentos fora dos horários ou durante pausas.</p>
+                <p className="mt-1 text-xs text-[#8E95A2]">Agendamentos fora destes horários são recusados.</p>
                 <div className="mt-4 flex flex-col gap-3">
                   {DAY_OF_WEEK_LABELS.map((label, dow) => {
                     const row = hours.find((h) => h.dayOfWeek === dow) ?? {
@@ -651,7 +658,7 @@ function AppointmentsWorkspace({
             <p className="mb-2 text-xs font-medium text-[#B5BAC4]">Serviços (selecione um ou mais)</p>
             <div className="grid max-h-40 gap-2 overflow-y-auto rounded-md border border-[#292E38] bg-[#14171C] p-3">
               {services.length === 0 ? (
-                <p className="text-xs text-[#8E95A2]">Cadastre serviços em /painel/servicos primeiro.</p>
+                <p className="text-xs text-[#8E95A2]">Primeiro cadastre um serviço no menu Serviços.</p>
               ) : (
                 services.map((s) => (
                   <label key={s.id} className="flex items-center justify-between gap-2 text-xs text-[#F4F4F5] cursor-pointer">

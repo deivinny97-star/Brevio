@@ -312,7 +312,7 @@ export function DashboardPage() {
         {supabaseStatus.configured && !loading && !error && !activeBusiness && (
           <EmptyState
             title="Sua conta ainda não possui estabelecimentos"
-            description="Cadastre seu primeiro estabelecimento escolhendo um dos 12 segmentos disponíveis. O vínculo de proprietário é criado atomicamente no banco de dados."
+            description="Cadastre seu primeiro estabelecimento escolhendo um dos 12 segmentos disponíveis."
             action={
               <Button
                 rightIcon={<ArrowRight className="h-4 w-4" />}

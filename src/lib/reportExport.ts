@@ -106,6 +106,26 @@ export function buildReportCsv(report: ReportPayload, definition: ReportDefiniti
     lines.push(cells.join(';'));
   }
 
+  // Relatórios de resumo não têm linhas: os dados vêm em série diária e distribuição.
+  if (report.rows.length === 0 && (report.series.length > 0 || report.breakdowns.length > 0)) {
+    const row = (...cells: (string | number)[]) => cells.map(sanitizeCsvCell).join(';');
+    lines.length = 0;
+    lines.push(row('Data', 'Entradas', 'Saídas'));
+    for (const point of report.series) {
+      lines.push(
+        row(
+          point.date.split('-').reverse().join('/'),
+          formatCentsToBrl(point.valueCents),
+          formatCentsToBrl(point.secondaryCents ?? 0)
+        )
+      );
+    }
+    lines.push('', row('Grupo', 'Registros', 'Valor'));
+    for (const item of report.breakdowns) {
+      lines.push(row(item.label, item.count, formatCentsToBrl(item.valueCents)));
+    }
+  }
+
   // Prefixo UTF-8 BOM (\uFEFF) garante acentuação correta em Excel pt-BR
   return `\uFEFF${lines.join('\r\n')}`;
 }
