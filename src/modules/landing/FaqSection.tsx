@@ -16,12 +16,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: 'Preciso escolher o segmento logo no início?',
     answer:
-      'Sim. Ao selecionar o segmento do seu estabelecimento, a plataforma adapta a navegação e a estrutura de módulos ao tipo da sua operação. No futuro, uma mesma conta poderá administrar estabelecimentos de segmentos diferentes.',
-  },
-  {
-    question: 'O que já está disponível nesta primeira fase?',
-    answer:
-      'A Fase 1 entrega a fundação do produto: identidade visual, Design System reutilizável, rotas principais, telas de autenticação conectáveis ao Supabase, estrutura de planos, políticas de privacidade e cookies e o schema SQL com Row Level Security (RLS).',
+      'Sim. Ao selecionar o segmento do seu estabelecimento, a plataforma adapta a navegação e a estrutura de módulos ao tipo da sua operação. Uma mesma conta pode administrar estabelecimentos de segmentos diferentes.',
   },
   {
     question: 'Como os dados de cada estabelecimento ficam separados?',
@@ -31,7 +26,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: 'Existe cobrança ou solicitação de cartão agora?',
     answer:
-      'Não. Os planos exibidos representam a estrutura comercial inicial do banco de dados. A integração de pagamentos recorrentes via Mercado Pago será implementada em uma etapa futura por meio de webhooks validados no backend.',
+      'Não. Os valores dos planos são uma prévia e nenhum dado de pagamento é solicitado.',
   },
   {
     question: 'Como funciona o controle de cookies e privacidade?',

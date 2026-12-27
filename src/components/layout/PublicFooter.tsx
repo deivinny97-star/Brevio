@@ -40,9 +40,6 @@ export function PublicFooter() {
           >
             Preferências de cookies
           </button>
-          <Link to={APP_ROUTES.designSystem} className="hover:text-[#F4F4F5] transition-colors">
-            Design System
-          </Link>
         </nav>
       </div>
     </footer>

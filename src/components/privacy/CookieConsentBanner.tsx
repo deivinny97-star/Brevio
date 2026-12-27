@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Modal } from '@/src/components/ui';
 import { useConsent } from '@/src/app/providers/ConsentProvider';
@@ -72,10 +72,27 @@ export function CookieConsentBanner() {
     }
   }, [modalOpen, preferences]);
 
+  // Reserva espaço no fim da página para o aviso não cobrir botões.
+  const bannerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!bannerOpen || !banner) return;
+    const apply = () => {
+      document.body.style.paddingBottom = `${banner.offsetHeight}px`;
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    return () => {
+      window.removeEventListener('resize', apply);
+      document.body.style.paddingBottom = '';
+    };
+  }, [bannerOpen]);
+
   return (
     <>
       {bannerOpen && (
         <aside
+          ref={bannerRef}
           aria-label="Preferências de cookies"
           className="fixed inset-x-0 bottom-0 z-50 border-t border-[#292E38] bg-[#191C22]/98 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
         >
