@@ -302,7 +302,7 @@ function SalesWorkspace({
     setDiscountInput('');
     setSaleNotes('');
     setProductSearch('');
-    setFeedback('Venda registrada com sucesso. Valores finais e estoque foram validados no banco de dados.');
+    setFeedback('Venda registrada com sucesso. Valores finais e estoque foram atualizados.');
     await loadAll();
   };
 
@@ -526,7 +526,7 @@ function SalesWorkspace({
                                 type="button"
                                 onClick={() => addToCart(product, variant)}
                                 disabled={!permissions.canCreateSales}
-                                className="rounded-md border border-[#262A33] bg-[#0B0C0F] px-2.5 py-1.5 text-left text-xs text-[#F4F4F5] transition-colors hover:border-[#9BA2B0] disabled:opacity-50 cursor-pointer"
+                                className="inline-flex min-h-[44px] items-center rounded-md border border-[#262A33] bg-[#0B0C0F] px-2.5 py-2 text-left text-xs text-[#F4F4F5] transition-colors hover:border-[#9BA2B0] disabled:opacity-50 cursor-pointer"
                               >
                                 <span className="font-medium">{variant.label}</span>
                                 <span className="ml-1.5 text-[#9BA2B0]">

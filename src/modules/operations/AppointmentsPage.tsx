@@ -197,7 +197,7 @@ function AppointmentsWorkspace({
       setCreateError(null);
       setFormServiceIds([]);
       setFormNotes('');
-      setFeedback({ tone: 'success', message: 'Agendamento criado com validação de conflito e disponibilidade no banco.' });
+      setFeedback({ tone: 'success', message: 'Agendamento criado. O sistema impede horários em conflito.' });
       await loadAll();
     } catch {
       setCreateError('Não foi possível criar o agendamento. Verifique a data e o horário informados.');
@@ -376,7 +376,7 @@ function AppointmentsWorkspace({
               {appointments.length === 0 ? (
                 <EmptyState
                   title="Nenhum agendamento para esta data"
-                  description="Clique em Novo agendamento para reservar horário com validação automática de disponibilidade e conflitos no banco."
+                  description="Clique em Novo agendamento para reservar horário. O sistema impede horários em conflito."
                 />
               ) : (
                 <div className="flex flex-col gap-3">
@@ -514,9 +514,10 @@ function AppointmentsWorkspace({
                     };
                     return (
                       <div key={dow} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262A33] pb-3 text-xs">
-                        <label className="flex items-center gap-2 font-medium text-[#F4F4F5]">
+                        <label className="flex min-h-[44px] items-center gap-2 font-medium text-[#F4F4F5] cursor-pointer">
                           <input
                             type="checkbox"
+                            className="h-5 w-5"
                             checked={row.isOpen}
                             disabled={!permissions.canManageScheduleConfig}
                             onChange={() => void handleToggleDay(dow)}
@@ -528,7 +529,7 @@ function AppointmentsWorkspace({
                             <input
                               type="time"
                               aria-label={`Abertura ${label}`}
-                              className="rounded border border-[#262A33] bg-[#14161B] px-2 py-1 text-[#F4F4F5]"
+                              className="min-h-[44px] h-11 sm:h-9 sm:min-h-0 rounded-[10px] border border-[#262A33] bg-[#0B0C0F] px-2.5 py-1 text-base sm:text-xs tabular-nums text-[#F4F4F5]"
                               defaultValue={row.openTime}
                               disabled={!permissions.canManageScheduleConfig}
                               onBlur={(e) => void handleSaveHourRow({ ...row, openTime: e.target.value })}
@@ -537,7 +538,7 @@ function AppointmentsWorkspace({
                             <input
                               type="time"
                               aria-label={`Fechamento ${label}`}
-                              className="rounded border border-[#262A33] bg-[#14161B] px-2 py-1 text-[#F4F4F5]"
+                              className="min-h-[44px] h-11 sm:h-9 sm:min-h-0 rounded-[10px] border border-[#262A33] bg-[#0B0C0F] px-2.5 py-1 text-base sm:text-xs tabular-nums text-[#F4F4F5]"
                               defaultValue={row.closeTime}
                               disabled={!permissions.canManageScheduleConfig}
                               onBlur={(e) => void handleSaveHourRow({ ...row, closeTime: e.target.value })}

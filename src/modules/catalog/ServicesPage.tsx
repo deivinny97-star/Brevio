@@ -185,7 +185,7 @@ function ServicesWorkspace({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={APP_ROUTES.categories}
-                className="inline-flex h-10 items-center rounded-md border border-[#262A33] bg-[#14161B] px-3.5 text-sm font-medium text-[#F4F4F5] hover:border-[#363C49] transition-colors whitespace-nowrap"
+                className="inline-flex min-h-[44px] h-11 sm:h-10 sm:min-h-0 items-center rounded-md border border-[#262A33] bg-[#14161B] px-3.5 text-sm font-medium text-[#F4F4F5] hover:border-[#363C49] transition-colors whitespace-nowrap"
               >
                 Gerenciar categorias
               </Link>

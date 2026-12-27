@@ -43,7 +43,7 @@ export function SegmentSelectionPage() {
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-16">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
-            <p className="text-xs font-medium text-[#9BA2B0]">Etapa 1 de 2 · Configuração inicial</p>
+            <p className="text-xs font-medium text-[#9BA2B0]">Passo 1 de 2 · Configuração inicial</p>
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#F4F4F5]">
               Qual é o segmento do seu estabelecimento?
             </h1>

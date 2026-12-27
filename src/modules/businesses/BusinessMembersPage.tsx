@@ -196,7 +196,7 @@ function BusinessMembersContent({ businessId }: { businessId: string }) {
     <div className="flex flex-col gap-6">
       {feedback && <Alert tone={feedback.tone}>{feedback.message}</Alert>}
 
-      <Alert tone="info" title="Convites por e-mail previstos para próxima etapa">
+      <Alert tone="info" title="Convites por e-mail em breve">
         Por enquanto é possível gerenciar quem já tem acesso. O convite de novas pessoas por e-mail ainda não está disponível.
       </Alert>
 
@@ -210,7 +210,7 @@ function BusinessMembersContent({ businessId }: { businessId: string }) {
       <Card>
         <CardHeader
           title={`Equipe · ${activeBusiness?.name ?? ''}`}
-          description="Dados retornados via RPC get_business_members com controle de acesso e privacidade no banco."
+          description="Membros com acesso a este estabelecimento e suas permissões."
         />
 
         {members.length === 0 ? (

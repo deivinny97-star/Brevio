@@ -224,7 +224,7 @@ export function SettingsPage() {
 
     const client = getSupabaseClient();
     if (!client) {
-      setEmailError('Alteração de e-mail indisponível sem conexão ativa com o Supabase Auth.');
+      setEmailError('Alteração de e-mail indisponível sem conexão ativa com o serviço de acesso.');
       return;
     }
 
@@ -286,8 +286,7 @@ export function SettingsPage() {
             <div>
               <p className="text-sm font-medium text-[#F4F4F5]">Alterar e-mail de acesso</p>
               <p className="mt-1 text-xs text-[#9BA2B0]">
-                A troca é processada pelo Supabase Auth e só entra em vigor após a confirmação pelo
-                link enviado por e-mail.
+                A troca só entra em vigor após a confirmação pelo link enviado por e-mail.
               </p>
             </div>
 
@@ -322,7 +321,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader
             title="Autenticação em duas etapas (MFA)"
-            description="Proteção adicional via aplicativo autenticador (TOTP) gerenciada diretamente pelo Supabase Auth."
+            description="Proteção adicional via aplicativo autenticador (TOTP) configurada na sua conta."
           />
           <div className="mt-6 space-y-4 border-t border-[#262A33] pt-6">
             {!supabaseStatus.configured ? (
@@ -485,7 +484,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader
             title="Sessão e dispositivos"
-            description="A sessão é sincronizada entre abas e renovada automaticamente pelo Supabase Auth."
+            description="A sessão é sincronizada entre abas e renovada automaticamente."
           />
           <div className="mt-6 space-y-4 border-t border-[#262A33] pt-6 text-sm">
             {sessionError && <Alert tone="danger">{sessionError}</Alert>}
@@ -524,7 +523,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader
             title="Contexto multiestabelecimento"
-            description="A seleção ativa organiza apenas a navegação; toda operação continua validada no banco via RLS."
+            description="A seleção ativa organiza a navegação; cada estabelecimento mantém seus dados separados."
           />
           <div className="mt-6 grid gap-4 border-t border-[#262A33] pt-6 sm:grid-cols-3 text-sm">
             <div>
@@ -549,7 +548,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader
             title="Meus dados e privacidade"
-            description="Exportação parcial dos dados do titular autenticado (perfil e vínculos autorizados), respeitando o isolamento via RLS."
+            description="Exportação parcial dos dados do titular autenticado (perfil e vínculos autorizados), mostrando apenas os seus próprios dados."
           />
           <div className="mt-6 space-y-4 border-t border-[#262A33] pt-6 text-sm">
             {exportError && <Alert tone="danger">{exportError}</Alert>}
@@ -583,8 +582,8 @@ export function SettingsPage() {
           />
           <div className="mt-6 border-t border-[#262A33] pt-6">
             {supabaseStatus.configured ? (
-              <Alert tone="success" title="Variáveis públicas detectadas">
-                O cliente Supabase está configurado utilizando apenas a chave pública anônima.
+              <Alert tone="success" title="Conexão ativa">
+                O sistema está conectado com segurança.
               </Alert>
             ) : (
               <Alert tone="warning" title="Variáveis públicas pendentes">

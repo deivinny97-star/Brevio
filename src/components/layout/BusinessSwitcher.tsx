@@ -25,7 +25,7 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
     return (
       <div className="mb-5 rounded-[10px] border border-[#262A33] bg-[#14161B] px-3 py-2.5">
         <p className="text-xs text-[#9BA2B0]">Estabelecimento ativo</p>
-        <p className="mt-1 text-xs font-medium text-[#B5BAC4]">Aguardando conexão Supabase</p>
+        <p className="mt-1 text-xs font-medium text-[#B5BAC4]">Aguardando conexão</p>
       </div>
     );
   }

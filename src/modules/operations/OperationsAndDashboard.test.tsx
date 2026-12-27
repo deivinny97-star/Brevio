@@ -631,7 +631,7 @@ describe('Etapas F4 e F5 — Helpers, Dashboard e Módulos Operacionais (mocked)
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'Novo agendamento' })).not.toBeInTheDocument();
     });
-    expect(screen.getByText(/Agendamento criado com validação/i)).toBeInTheDocument();
+    expect(screen.getByText(/Agendamento criado\. O sistema impede horários em conflito\./i)).toBeInTheDocument();
   });
 
   it('AppointmentsPage exibe erro dentro do modal de reagendamento preservando campos', async () => {

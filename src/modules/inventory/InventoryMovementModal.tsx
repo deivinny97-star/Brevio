@@ -218,7 +218,7 @@ export function InventoryMovementModal({
         </div>
 
         <p className="text-xs text-[#9BA2B0]">
-          O histórico é imutável e registra automaticamente data, responsável, saldo anterior e saldo posterior no banco de dados.
+          O histórico não pode ser apagado e registra automaticamente data, responsável, saldo anterior e saldo posterior.
         </p>
 
         <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">

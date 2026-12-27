@@ -146,7 +146,7 @@ export function ActivityLogPage() {
         permissions.canViewReports ? (
           <Link
             to={APP_ROUTES.reports}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors whitespace-nowrap"
+            className="inline-flex min-h-[44px] h-11 sm:h-9 sm:min-h-0 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors whitespace-nowrap"
           >
             <span>Abrir relatórios</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -233,7 +233,7 @@ export function ActivityLogPage() {
                       </div>
                       <Link
                         to={item.actionPath}
-                        className="shrink-0 text-xs font-medium text-[#F4F4F5] underline underline-offset-4 hover:text-[#D4D4D8]"
+                        className="inline-flex min-h-[44px] shrink-0 items-center px-2 -my-2 text-xs font-medium text-[#F4F4F5] underline underline-offset-4 hover:text-[#D4D4D8]"
                       >
                         Abrir
                       </Link>

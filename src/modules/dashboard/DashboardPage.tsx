@@ -337,7 +337,7 @@ export function DashboardPage() {
                   <p className="mt-1 text-sm font-medium text-[#F4F4F5]">
                     Período: {range.label}{' '}
                     <span className="text-xs font-normal text-[#9BA2B0]">
-                      ({formatIsoDateBr(range.startDate)} – {formatIsoDateBr(range.endDate)} · {tz})
+                      ({formatIsoDateBr(range.startDate)} a {formatIsoDateBr(range.endDate)})
                     </span>
                   </p>
                 </div>
@@ -397,7 +397,7 @@ export function DashboardPage() {
 
             {dashLoading && !summary && (
               <div className="flex justify-center py-10">
-                <Spinner label="Calculando indicadores reais no banco de dados..." />
+                <Spinner label="Calculando indicadores do período..." />
               </div>
             )}
 
@@ -412,7 +412,7 @@ export function DashboardPage() {
                           key={al.label}
                           type="button"
                           onClick={() => navigate(al.to)}
-                          className="inline-flex items-center gap-2 rounded-md border border-[#FBBF24]/30 bg-[#191C22] px-3 py-1.5 text-left text-xs text-[#F4F4F5] hover:border-[#FBBF24]/60 cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#FBBF24]/30 bg-[#191C22] px-3 py-2 text-left text-xs text-[#F4F4F5] hover:border-[#FBBF24]/60 cursor-pointer"
                         >
                           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FBBF24]" aria-hidden="true" />
                           <span>{al.label}</span>
@@ -724,7 +724,7 @@ export function DashboardPage() {
             })}
           </div>
           <p className="mt-5 text-xs text-[#9BA2B0]">
-            Relatórios avançados, exportações completas e cobrança recorrente pertencem à próxima etapa (F6) e não estão ativos aqui.
+            Relatórios estão disponíveis no menu lateral. A cobrança recorrente ainda não está ativa.
           </p>
         </Card>
       </div>

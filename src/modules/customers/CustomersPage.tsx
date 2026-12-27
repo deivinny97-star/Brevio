@@ -263,7 +263,7 @@ function CustomersWorkspace({
                   <div className="min-w-0">
                     <Link
                       to={getCustomerDetailPath(customer.id)}
-                      className="block truncate text-base font-semibold text-[#F4F4F5] hover:underline"
+                      className="inline-flex min-h-[44px] max-w-full items-center truncate text-base font-semibold text-[#F4F4F5] hover:underline"
                     >
                       {customer.fullName}
                     </Link>
@@ -290,7 +290,7 @@ function CustomersWorkspace({
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#262A33] pt-3">
                   <Link
                     to={getCustomerDetailPath(customer.id)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#262A33] bg-[#14161B] px-3 text-xs font-medium text-[#F4F4F5] hover:border-[#363C49]"
+                    className="inline-flex min-h-[44px] h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-md border border-[#262A33] bg-[#14161B] px-3 text-xs font-medium text-[#F4F4F5] hover:border-[#363C49]"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     Detalhes
@@ -373,7 +373,7 @@ function CustomersWorkspace({
                           <Link
                             to={getCustomerDetailPath(customer.id)}
                             aria-label={`Ver detalhes de ${customer.fullName}`}
-                            className="inline-flex h-8 items-center gap-1 rounded px-2.5 text-xs text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5]"
+                            className="inline-flex min-h-[44px] h-11 md:h-9 md:min-h-0 items-center gap-1 rounded px-2.5 text-xs text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5]"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             Detalhes

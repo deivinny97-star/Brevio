@@ -135,7 +135,7 @@ export function BusinessSetupPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             to={APP_ROUTES.onboardingSegment}
-            className="inline-flex items-center gap-2 text-sm text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Alterar segmento
@@ -144,7 +144,7 @@ export function BusinessSetupPage() {
           {businesses.length > 0 && (
             <Link
               to={APP_ROUTES.businesses}
-              className="text-sm text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors"
+              className="inline-flex min-h-[44px] items-center text-sm text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors"
             >
               Ver meus estabelecimentos ({businesses.length})
             </Link>
@@ -152,7 +152,7 @@ export function BusinessSetupPage() {
         </div>
 
         <div className="mt-6">
-          <p className="text-xs font-medium text-[#9BA2B0]">Etapa 2 de 2 · Dados do estabelecimento</p>
+          <p className="text-xs font-medium text-[#9BA2B0]">Passo 2 de 2 · Dados do estabelecimento</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#F4F4F5]">
             Cadastrar estabelecimento
           </h1>
@@ -161,7 +161,7 @@ export function BusinessSetupPage() {
               <>
                 Segmento selecionado:{' '}
                 <span className="font-medium text-[#F4F4F5]">{activeSegment.name}</span>. A criação
-                vincula automaticamente sua conta como proprietária na mesma transação do banco.
+                vincula automaticamente sua conta como proprietária.
               </>
             ) : (
               'Escolha o segmento e preencha as informações básicas para registrar seu estabelecimento.'

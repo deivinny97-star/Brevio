@@ -127,7 +127,7 @@ function CustomerDetailContent({
         <div className="mt-4">
           <Link
             to={APP_ROUTES.customers}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3.5 text-xs font-medium text-[#F4F4F5] hover:border-[#363C49]"
+            className="inline-flex min-h-[44px] h-11 sm:h-9 sm:min-h-0 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3.5 text-xs font-medium text-[#F4F4F5] hover:border-[#363C49]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Voltar para clientes
@@ -142,7 +142,7 @@ function CustomerDetailContent({
       <div>
         <Link
           to={APP_ROUTES.customers}
-          className="inline-flex items-center gap-2 text-sm text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Voltar para clientes

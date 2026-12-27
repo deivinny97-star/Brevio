@@ -800,7 +800,7 @@ function FoodOrdersWorkspace({
                         key={mod.id}
                         type="button"
                         onClick={() => toggleModifier(mod.id)}
-                        className={`rounded-md border px-2.5 py-1 text-xs cursor-pointer transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center rounded-md border px-2.5 py-2 text-xs cursor-pointer transition-colors ${
                           checked
                             ? 'border-[#F4F4F5] bg-[#191C22] text-[#F4F4F5]'
                             : 'border-[#262A33] bg-[#14161B] text-[#B5BAC4]'

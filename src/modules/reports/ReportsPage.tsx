@@ -406,7 +406,7 @@ export function ReportsPage() {
         permissions.canViewAuditLogs ? (
           <Link
             to={APP_ROUTES.activity}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors whitespace-nowrap print:hidden"
+            className="inline-flex min-h-[44px] h-11 sm:h-9 sm:min-h-0 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors whitespace-nowrap print:hidden"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Alertas e atividades</span>
@@ -432,7 +432,7 @@ export function ReportsPage() {
           action={
             <Link
               to={APP_ROUTES.businesses}
-              className="inline-flex h-10 items-center justify-center rounded-md bg-[#F4F4F5] px-4 text-sm font-medium text-[#0B0C0F] hover:bg-[#E4E4E7] transition-colors"
+              className="inline-flex min-h-[44px] h-11 sm:h-10 sm:min-h-0 items-center justify-center rounded-md bg-[#F4F4F5] px-4 text-sm font-medium text-[#0B0C0F] hover:bg-[#E4E4E7] transition-colors"
             >
               Gerenciar estabelecimentos
             </Link>
@@ -441,7 +441,7 @@ export function ReportsPage() {
       ) : !permissions.canViewReports ? (
         <Alert tone="warning" title="Acesso restrito">
           A consulta de relatórios gerenciais e exportações é reservada a proprietários e gerentes
-          deste estabelecimento. A restrição também é imposta no banco de dados.
+          deste estabelecimento. O acesso é controlado automaticamente pela sua permissão.
         </Alert>
       ) : (
         <div className="space-y-6">
@@ -467,8 +467,8 @@ export function ReportsPage() {
                     onClick={() => handleSelectReport(item.key)}
                     className={
                       selected
-                        ? 'rounded-md border border-[#F4F4F5] bg-[#F4F4F5] px-3 py-2 text-xs font-medium text-[#0B0C0F] cursor-pointer whitespace-nowrap'
-                        : 'rounded-md border border-[#262A33] bg-[#0B0C0F] px-3 py-2 text-xs font-medium text-[#B5BAC4] hover:border-[#363C49] hover:text-[#F4F4F5] cursor-pointer whitespace-nowrap'
+                        ? 'inline-flex min-h-[44px] items-center rounded-md border border-[#F4F4F5] bg-[#F4F4F5] px-3 py-2 text-xs font-medium text-[#0B0C0F] cursor-pointer whitespace-nowrap sm:min-h-[38px]'
+                        : 'inline-flex min-h-[44px] items-center rounded-md border border-[#262A33] bg-[#0B0C0F] px-3 py-2 text-xs font-medium text-[#B5BAC4] hover:border-[#363C49] hover:text-[#F4F4F5] cursor-pointer whitespace-nowrap sm:min-h-[38px]'
                     }
                   >
                     {item.label}
@@ -692,8 +692,7 @@ export function ReportsPage() {
                 <p className="mt-1 text-xs text-[#B5BAC4]">{activeDefinition.description}</p>
                 <p className="mt-2 text-xs text-[#9BA2B0]">
                   Período: {formatIsoDateBr(report.period.startDate)} a{' '}
-                  {formatIsoDateBr(report.period.endDate)} ({report.period.days} dia(s)) · Fuso:{' '}
-                  {report.timezone}
+                  {formatIsoDateBr(report.period.endDate)} ({report.period.days} dia(s))
                   {activeDefinition.supportsComparison &&
                     ` · Comparado com ${formatIsoDateBr(report.comparisonPeriod.startDate)} a ${formatIsoDateBr(report.comparisonPeriod.endDate)}`}
                 </p>
@@ -786,7 +785,7 @@ export function ReportsPage() {
                 <Card>
                   <CardHeader
                     title="Distribuição consolidada"
-                    description="Agrupamento calculado no banco de dados para o período selecionado."
+                    description="Agrupamento do período selecionado."
                   />
                   <ul className="mt-4 divide-y divide-[#262A33]">
                     {report.breakdowns.map((item, index) => (
