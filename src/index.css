@@ -61,3 +61,267 @@ h1, h2, h3, h4, .font-display {
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================================
+   BREVIO — Site público (paleta fixa e utilitários isolados do painel)
+   ========================================================================= */
+.brevio-public {
+  --pub-bg: #0B0C0F;
+  --pub-surface: #14161B;
+  --pub-border: #262A33;
+  --pub-text: #F4F4F5;
+  --pub-muted: #B5BAC4;
+  --pub-ink: #101114;
+  --pub-accent: #9DB38F;
+  --pub-font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --pub-font-serif: "Instrument Serif", Georgia, serif;
+
+  background-color: var(--pub-bg);
+  color: var(--pub-text);
+  font-family: var(--pub-font-sans);
+  overflow-x: clip;
+}
+
+.brevio-public h1,
+.brevio-public h2,
+.brevio-public h3,
+.brevio-public h4,
+.brevio-public .pub-display {
+  font-family: var(--pub-font-sans);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.brevio-public .pub-serif {
+  font-family: var(--pub-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Único degradê permitido: branco (#F4F4F5) -> cinza claro (#B5BAC4) em títulos grandes */
+.pub-title-gradient {
+  background: linear-gradient(180deg, #F4F4F5 18%, #B5BAC4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Grade arquitetural sutil de fundo */
+.pub-grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgba(38, 42, 51, 0.36) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 42, 51, 0.36) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 62% at 50% 24%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 62% at 50% 24%, #000 18%, transparent 78%);
+}
+
+/* Vidro fosco APENAS em cabeçalho, cartão de destaque e planos.
+   Abaixo de 768px usa fundo sólido semitransparente sem blur pesado. */
+.pub-glass {
+  background-color: rgba(20, 22, 27, 0.94);
+  border: 1px solid #262A33;
+}
+
+@media (min-width: 768px) {
+  .pub-glass {
+    background-color: rgba(20, 22, 27, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+/* Superfície escura espelhada (sem backdrop-filter) para cartões internos */
+.pub-surface-card {
+  background:
+    linear-gradient(180deg, rgba(244, 244, 245, 0.045) 0%, rgba(20, 22, 27, 0.96) 28%, #14161B 100%);
+  border: 1px solid #262A33;
+}
+
+/* Brilho suave que acompanha o cursor (apenas dispositivos com mouse) */
+.pub-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.pub-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pub-spotlight::before {
+    background: radial-gradient(
+      340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(244, 244, 245, 0.09),
+      transparent 65%
+    );
+  }
+  .pub-spotlight-light::before {
+    background: radial-gradient(
+      340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(16, 17, 20, 0.07),
+      transparent 65%
+    );
+  }
+  .pub-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Faixa contínua dos 12 negócios */
+@keyframes pub-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.pub-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pub-marquee-scroll 42s linear infinite;
+  will-change: transform;
+}
+
+.pub-marquee:hover .pub-marquee-track,
+.pub-marquee:focus-within .pub-marquee-track,
+.pub-marquee:active .pub-marquee-track,
+.pub-marquee[data-paused='true'] .pub-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+}
+
+/* Animação de texto linha por linha (desfocado -> nítido) */
+.pub-reveal-line {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.pub-reveal-line.is-visible,
+[data-motion='reduced'] .pub-reveal-line {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-reveal-line {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Flutuação muito sutil dos objetos de vidro decorativos */
+@keyframes pub-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2deg);
+  }
+}
+
+.pub-float-1 {
+  animation: pub-float-slow 9s ease-in-out infinite;
+}
+
+.pub-float-2 {
+  animation: pub-float-slow 12s ease-in-out infinite reverse;
+}
+
+/* Campos grandes (>= 48px) nas telas de autenticação sem alterar src/components/ui/ */
+.brevio-auth-form input,
+.brevio-auth-form select {
+  min-height: 48px;
+  height: 48px;
+  font-size: 16px;
+  background-color: #0B0C0F;
+  border-color: #262A33;
+  color: #F4F4F5;
+}
+
+.brevio-auth-form input:focus,
+.brevio-auth-form select:focus {
+  border-color: #B5BAC4;
+}
+
+.brevio-auth-form button[type='submit'] {
+  min-height: 48px;
+  height: 48px;
+  background-color: #F4F4F5;
+  color: #101114;
+  font-weight: 600;
+}
+
+.brevio-auth-form button[type='submit']:hover:not(:disabled) {
+  background-color: #E4E4E7;
+}
+
+/* Botões e controles públicos com alvo de toque confortável */
+.brevio-public button:focus-visible,
+.brevio-public a:focus-visible {
+  outline: 2px solid #F4F4F5;
+  outline-offset: 2px;
+}
+
+/* Transição suave das telas dentro da maquete do celular */
+@keyframes pub-screen-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pub-screen-enter {
+  animation: pub-screen-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Cartões inclinados de fatos verdadeiros em desktop */
+@media (min-width: 1024px) {
+  .pub-tilt-stage {
+    perspective: 1100px;
+  }
+  .pub-tilt-card-1 {
+    transform: rotateY(-12deg) rotateX(6deg) rotateZ(-4deg);
+  }
+  .pub-tilt-card-2 {
+    transform: rotateY(-12deg) rotateX(6deg) rotateZ(-4deg) translateX(26px);
+  }
+  .pub-tilt-card-3 {
+    transform: rotateY(-12deg) rotateX(6deg) rotateZ(-4deg) translateX(10px);
+  }
+  .pub-tilt-card-1:hover,
+  .pub-tilt-card-2:hover,
+  .pub-tilt-card-3:hover {
+    transform: rotateY(-4deg) rotateX(2deg) rotateZ(-1deg) translateY(-4px);
+  }
+}
+

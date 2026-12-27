@@ -5,9 +5,8 @@ import { APP_ROUTES } from '@/src/types/routes';
 import { cn } from '@/src/lib/cn';
 
 const NAV_LINKS = [
-  { label: 'Segmentos', to: '/#segmentos' },
   { label: 'Planos', to: APP_ROUTES.plans },
-  { label: 'Entrar', to: APP_ROUTES.login },
+  { label: 'Contato', to: APP_ROUTES.contact },
 ] as const;
 
 export function PublicHeader() {
@@ -15,21 +14,21 @@ export function PublicHeader() {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 h-16 w-full border-b border-[#292E38]/80 bg-[#101114]/92 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-8 px-6">
-        {/* Zone 1: Single text element wordmark */}
+    <header className="sticky top-0 z-40 w-full px-4 pt-3 sm:px-6">
+      <div className="pub-glass mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-4 rounded-2xl px-4 sm:h-15 sm:px-5 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        {/* Marca */}
         <Link
           to={APP_ROUTES.home}
-          className="font-display text-lg font-bold tracking-[0.06em] text-[#F4F4F5] whitespace-nowrap shrink-0"
+          className="text-base font-semibold tracking-[0.08em] text-[#F4F4F5] whitespace-nowrap shrink-0 sm:text-[17px]"
           onClick={() => setMobileOpen(false)}
         >
           BREVIO
         </Link>
 
-        {/* Zone 2: 4 concise single-line nav links */}
+        {/* Links centrais */}
         <nav
           aria-label="Navegação principal"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#B5BAC4]"
+          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#B5BAC4]"
         >
           {NAV_LINKS.map((item) => {
             const isActive = location.pathname === item.to;
@@ -38,7 +37,7 @@ export function PublicHeader() {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  'whitespace-nowrap shrink-0 transition-colors hover:text-[#F4F4F5] hover:underline underline-offset-8 decoration-[#3A414E]',
+                  'whitespace-nowrap shrink-0 transition-colors hover:text-[#F4F4F5]',
                   isActive && 'text-[#F4F4F5]'
                 )}
               >
@@ -48,18 +47,24 @@ export function PublicHeader() {
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Ações */}
+        <div className="flex items-center gap-2 shrink-0 sm:gap-3">
+          <Link
+            to={APP_ROUTES.login}
+            className="hidden md:inline-flex h-10 items-center justify-center rounded-lg px-3.5 text-sm font-medium text-[#B5BAC4] transition-colors hover:text-[#F4F4F5] whitespace-nowrap shrink-0"
+          >
+            Entrar
+          </Link>
           <Link
             to={APP_ROUTES.register}
-            className="hidden md:inline-flex h-10 items-center justify-center rounded-md bg-[#F4F4F5] px-5 text-sm font-medium text-[#101114] whitespace-nowrap shrink-0 transition-colors hover:bg-[#E4E4E7]"
+            className="hidden md:inline-flex h-10 items-center justify-center rounded-lg bg-[#F4F4F5] px-4 text-sm font-semibold text-[#101114] transition-colors hover:bg-[#E4E4E7] whitespace-nowrap shrink-0"
           >
             Criar conta
           </Link>
 
           <button
             type="button"
-            className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-md border border-[#292E38] bg-[#191C22] text-[#F4F4F5] cursor-pointer"
+            className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-lg border border-[#262A33] bg-[#0B0C0F] text-[#F4F4F5] cursor-pointer"
             aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -69,24 +74,31 @@ export function PublicHeader() {
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Menu móvel */}
       {mobileOpen && (
-        <div className="md:hidden border-b border-[#292E38] bg-[#101114] px-6 py-5">
-          <nav aria-label="Menu móvel" className="flex flex-col gap-4">
+        <div className="md:hidden mx-auto mt-2 max-w-[1160px] rounded-2xl border border-[#262A33] bg-[#14161B] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+          <nav aria-label="Menu móvel" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-[#B5BAC4] hover:text-[#F4F4F5] py-1"
+                className="flex h-11 items-center rounded-lg px-3 text-base font-medium text-[#B5BAC4] transition-colors hover:bg-[#0B0C0F] hover:text-[#F4F4F5]"
               >
                 {item.label}
               </Link>
             ))}
             <Link
+              to={APP_ROUTES.login}
+              onClick={() => setMobileOpen(false)}
+              className="flex h-11 items-center rounded-lg px-3 text-base font-medium text-[#B5BAC4] transition-colors hover:bg-[#0B0C0F] hover:text-[#F4F4F5]"
+            >
+              Entrar
+            </Link>
+            <Link
               to={APP_ROUTES.register}
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex h-11 items-center justify-center rounded-md bg-[#F4F4F5] px-5 text-sm font-medium text-[#101114]"
+              className="mt-2 inline-flex h-12 items-center justify-center rounded-lg bg-[#F4F4F5] px-5 text-base font-semibold text-[#101114]"
             >
               Criar conta
             </Link>

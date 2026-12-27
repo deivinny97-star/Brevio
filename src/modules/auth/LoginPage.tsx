@@ -176,7 +176,7 @@ export function LoginPage() {
                 id="mfa-factor"
                 value={selectedFactorId}
                 onChange={(e) => setSelectedFactorId(e.target.value)}
-                className="h-10 rounded-md border border-[#292E38] bg-[#191C22] px-3 text-sm text-[#F4F4F5]"
+                className="h-12 rounded-md border border-[#262A33] bg-[#0B0C0F] px-3 text-base text-[#F4F4F5]"
               >
                 {mfaFactors.map((factor) => (
                   <option key={factor.id} value={factor.id}>

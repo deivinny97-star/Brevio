@@ -1,29 +1,70 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Layers, Lock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { PublicHeader } from '@/src/components/layout/PublicHeader';
 import { PublicFooter } from '@/src/components/layout/PublicFooter';
 import { MobileStickyCta } from '@/src/components/layout/MobileStickyCta';
-import { SegmentIcon } from '@/src/components/layout/SegmentIcon';
 import { PageMeta } from '@/src/components/seo/PageMeta';
-import { Button } from '@/src/components/ui';
+import {
+  FeaturesBentoSection,
+  HeroGlassObjects,
+  HowItWorksSection,
+  PhoneMockup3D,
+  PricingSection,
+  SegmentsMarquee,
+  TrueFactsSection,
+} from '@/src/components/public';
 import { FaqSection } from './FaqSection';
-import { SEGMENT_REGISTRY } from '@/src/segments/registry';
 import { useAuth } from '@/src/hooks/useAuth';
 import { trackClickCta, trackClickSignup } from '@/src/services/analytics/ga4';
 import { APP_ROUTES } from '@/src/types/routes';
 import type { SegmentSlug } from '@/src/types/domain';
 
-const HERO_IMAGE = '/images/hero-brevio-architecture.webp';
-const SERVICES_IMAGE = '/images/showcase-services-studio.webp';
-const COMMERCE_IMAGE = '/images/showcase-commerce-space.webp';
+function computeInitialFlatFallback(): boolean {
+  if (typeof window === 'undefined') return true;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return true;
+  if (window.innerWidth < 480) return true;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  if (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) {
+    return true;
+  }
+  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2) {
+    return true;
+  }
+  return false;
+}
 
 export function HomePage() {
   const navigate = useNavigate();
   const { setSelectedSegmentSlug } = useAuth();
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [servicesImgFailed, setServicesImgFailed] = useState(false);
-  const [commerceImgFailed, setCommerceImgFailed] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [flatPhone, setFlatPhone] = useState<boolean>(computeInitialFlatFallback);
+
+  useEffect(() => {
+    const updateFlat = () => setFlatPhone(computeInitialFlatFallback());
+    updateFlat();
+    window.addEventListener('resize', updateFlat, { passive: true });
+    return () => window.removeEventListener('resize', updateFlat);
+  }, []);
+
+  // Carrega o controlador de animação por importação dinâmica apenas nas rotas públicas.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+
+    void import('@/src/components/public/publicMotion').then(({ initPublicMotion }) => {
+      if (cancelled || !rootRef.current) return;
+      teardown = initPublicMotion({ root: rootRef.current });
+    });
+
+    return () => {
+      cancelled = true;
+      teardown?.();
+    };
+  }, []);
 
   const handleChooseSegment = (slug: SegmentSlug) => {
     setSelectedSegmentSlug(slug);
@@ -31,277 +72,124 @@ export function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101114] text-[#F4F4F5] flex flex-col">
+    <div ref={rootRef} className="brevio-public flex min-h-screen flex-col bg-[#0B0C0F] text-[#F4F4F5]">
       <PageMeta
         title="BREVIO — Gestão Empresarial Multissegmento"
-        description="Plataforma SaaS de gestão empresarial moderna, segura e adaptada ao tipo do seu negócio. Organize clientes, equipe, serviços, produtos e financeiro."
+        description="Agenda, estoque e vendas num só lugar. Plataforma de gestão feita para pequenos negócios pelo celular ou computador."
         canonicalPath={APP_ROUTES.home}
       />
+
       <PublicHeader />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative w-full overflow-hidden border-b border-[#292E38]">
-          <div className="absolute inset-0">
-            {!heroImgFailed ? (
-              <img
-                src={HERO_IMAGE}
-                alt="Arquitetura minimalista em alumínio escovado e vidro escuro representando precisão tecnológica"
-                width={1376}
-                height={768}
-                fetchPriority="high"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="h-full w-full object-cover object-center opacity-70"
-              />
-            ) : (
-              <div className="h-full w-full bg-gradient-to-br from-[#191C22] via-[#101114] to-[#0B0C0E]" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#101114] via-[#101114]/88 to-[#101114]/35" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#101114] via-transparent to-[#101114]/40" />
-          </div>
+        {/* 2. HERO */}
+        <section className="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20">
+          <div className="pub-grid-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(244,244,245,0.08),transparent_72%)]"
+            aria-hidden="true"
+          />
 
-          <div className="relative mx-auto flex min-h-[600px] max-w-[1200px] flex-col justify-center px-6 py-20 lg:min-h-[680px] lg:py-28">
-            <div className="max-w-2xl">
-              <p className="text-sm font-medium text-[#B5BAC4]">
-                Software de gestão por assinatura · Feito para diferentes segmentos
+          <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-10">
+            <div className="relative z-10 lg:col-span-7">
+              <p className="text-sm font-medium text-[#9DB38F]">
+                Feito para pequenos negócios no Brasil
               </p>
 
-              <h1 className="mt-5 font-display text-[clamp(2.35rem,4.5vw,3.9rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F5] [text-wrap:balance]">
-                Gestão clara e precisa para o seu negócio.
+              {/* Título e botão principal ficam visíveis imediatamente (sem esperar animação) */}
+              <h1 className="pub-title-gradient mt-4 text-[clamp(2.45rem,6vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.035em] [text-wrap:balance]">
+                Agenda, estoque e vendas. Num só{' '}
+                <span className="pub-serif text-[1.08em]">lugar</span>.
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-[1.68] text-[#B5BAC4] lg:text-[17px]">
-                Uma única plataforma que identifica o perfil do seu estabelecimento e organiza
-                clientes, equipe, serviços, produtos e financeiro sem complexidade técnica.
+              <p className="mt-6 max-w-xl text-base leading-[1.68] text-[#B5BAC4] sm:text-lg">
+                Gerencie horários, atendimentos, produtos e caixa pelo celular ou computador, com uma tela adaptada ao seu tipo de negócio.
               </p>
 
-              <div className="mt-10 flex flex-wrap items-center gap-4">
-                <Button
-                  size="lg"
-                  rightIcon={<ArrowRight className="h-4 w-4" />}
+              <div className="mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
+                <button
+                  type="button"
                   onClick={() => {
                     trackClickSignup(APP_ROUTES.home, 'hero');
                     navigate(APP_ROUTES.register);
                   }}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#F4F4F5] px-6 text-sm font-semibold text-[#101114] transition-colors hover:bg-[#E4E4E7] whitespace-nowrap cursor-pointer"
                 >
-                  Criar conta
-                </Button>
-                <Link
-                  to={APP_ROUTES.plans}
-                  onClick={() => trackClickCta(APP_ROUTES.home, 'hero_secondary', APP_ROUTES.plans)}
-                  className="inline-flex h-12 items-center px-3 text-sm font-medium text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors whitespace-nowrap"
-                >
-                  Ver estrutura de planos
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* How the platform adapts */}
-        <section className="mx-auto max-w-[1200px] px-6 py-24">
-          <div className="max-w-xl">
-            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F4F4F5] sm:text-3xl [text-wrap:balance]">
-              Uma base sólida. A experiência do seu setor.
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#B5BAC4] sm:text-base">
-              Você escolhe o tipo de estabelecimento no primeiro acesso. A interface se adapta ao seu
-              fluxo diário, preservando simplicidade para quem opera o negócio.
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-6 lg:grid-cols-12 lg:items-stretch">
-            <article className="group flex flex-col overflow-hidden rounded-lg border border-[#292E38] bg-[#191C22] lg:col-span-7">
-              <div className="relative h-64 w-full overflow-hidden bg-[#101114] sm:h-72">
-                {!servicesImgFailed ? (
-                  <img
-                    src={SERVICES_IMAGE}
-                    alt="Ambiente minimalista de atendimento com balcão escuro e tablet de gestão"
-                    width={1200}
-                    height={896}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setServicesImgFailed(true)}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#15181E] text-[#8E95A2]">
-                    Estúdio de atendimento
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#191C22] via-transparent to-transparent" />
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-7">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-[#F4F4F5]">
-                    Atendimento, agenda e relacionamento
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#B5BAC4]">
-                    Organize horários, equipes, clientes recorrentes e fila de execução em telas
-                    objetivas para barbearias, salões, clínicas de estética, pet shops e lava-jatos.
-                  </p>
-                </div>
-                <p className="mt-6 text-xs text-[#8E95A2]">
-                  Serviços · Profissionais · Histórico por cliente
-                </p>
-              </div>
-            </article>
-
-            <article className="group flex flex-col overflow-hidden rounded-lg border border-[#292E38] bg-[#191C22] lg:col-span-5">
-              <div className="relative h-64 w-full overflow-hidden bg-[#101114] sm:h-72">
-                {!commerceImgFailed ? (
-                  <img
-                    src={COMMERCE_IMAGE}
-                    alt="Balcão contemporâneo em pedra escura e aço escovado"
-                    width={1200}
-                    height={896}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setCommerceImgFailed(true)}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#15181E] text-[#8E95A2]">
-                    Operação comercial
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#191C22] via-transparent to-transparent" />
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-7">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-[#F4F4F5]">
-                    Estoque, balcão e ordens de serviço
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#B5BAC4]">
-                    Estruturas preparadas para varejo, oficinas mecânicas, restaurantes, pizzarias e
-                    lanchonetes com foco em rapidez operacional.
-                  </p>
-                </div>
-                <p className="mt-6 text-xs text-[#8E95A2]">
-                  Produtos · Pedidos · Controle financeiro
-                </p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        {/* 12 Segments directory */}
-        <section id="segmentos" className="border-t border-[#292E38] bg-[#101114]">
-          <div className="mx-auto max-w-[1200px] px-6 py-24">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div className="max-w-xl">
-                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F4F4F5] sm:text-3xl">
-                  Escolha o segmento do seu negócio
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#B5BAC4]">
-                  Selecione abaixo para iniciar a configuração do seu estabelecimento.
-                </p>
-              </div>
-              <Link
-                to={APP_ROUTES.onboardingSegment}
-                className="text-sm font-medium text-[#B5BAC4] hover:text-[#F4F4F5] transition-colors whitespace-nowrap"
-              >
-                Abrir seletor completo
-              </Link>
-            </div>
-
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SEGMENT_REGISTRY.map((segment) => (
-                <button
-                  key={segment.slug}
-                  type="button"
-                  onClick={() => handleChooseSegment(segment.slug)}
-                  className="group flex flex-col items-start rounded-lg border border-[#292E38] bg-[#191C22] p-6 text-left transition-colors duration-150 hover:border-[#3A414E] hover:bg-[#1E222A] cursor-pointer"
-                >
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <SegmentIcon
-                      iconKey={segment.iconKey}
-                      className="h-5 w-5 text-[#B5BAC4] group-hover:text-[#F4F4F5] transition-colors"
-                    />
-                    <ArrowRight
-                      className="h-4 w-4 text-[#8E95A2] opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h3 className="mt-5 font-display text-base font-semibold text-[#F4F4F5]">
-                    {segment.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#B5BAC4]">
-                    {segment.description}
-                  </p>
+                  <span>Criar conta</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
-              ))}
-            </div>
-          </div>
-        </section>
 
-        {/* Architecture & Security foundation */}
-        <section className="border-t border-[#292E38] bg-[#101114]">
-          <div className="mx-auto max-w-[1200px] px-6 py-24">
-            <div className="grid gap-10 md:grid-cols-3">
-              <div>
-                <Lock className="h-5 w-5 text-[#B5BAC4]" aria-hidden="true" />
-                <h3 className="mt-4 font-display text-base font-semibold text-[#F4F4F5]">
-                  Isolamento de dados por estabelecimento
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#B5BAC4]">
-                  Regras de segurança aplicadas diretamente no banco de dados (Row Level Security),
-                  garantindo que cada empresa acesse apenas suas próprias informações.
-                </p>
-              </div>
-              <div>
-                <ShieldCheck className="h-5 w-5 text-[#B5BAC4]" aria-hidden="true" />
-                <h3 className="mt-4 font-display text-base font-semibold text-[#F4F4F5]">
-                  Privacidade e auditoria
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#B5BAC4]">
-                  Estrutura alinhada aos princípios da LGPD, com registro de ações administrativas
-                  relevantes e controle de papéis entre proprietário, gerente e equipe.
-                </p>
-              </div>
-              <div>
-                <Layers className="h-5 w-5 text-[#B5BAC4]" aria-hidden="true" />
-                <h3 className="mt-4 font-display text-base font-semibold text-[#F4F4F5]">
-                  Arquitetura preparada para evoluir
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#B5BAC4]">
-                  Núcleo único e modular pronto para receber múltiplos estabelecimentos por conta e
-                  cobrança recorrente segura em etapas futuras.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-[#292E38] pt-12 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="font-display text-lg font-semibold text-[#F4F4F5]">
-                  Pronto para organizar seu negócio?
-                </h3>
-                <p className="mt-1 text-sm text-[#B5BAC4]">
-                  Crie sua conta e configure seu estabelecimento.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  onClick={() => {
-                    trackClickSignup(APP_ROUTES.home, 'bottom_cta');
-                    navigate(APP_ROUTES.register);
-                  }}
+                <a
+                  href="#como-funciona"
+                  onClick={() => trackClickCta(APP_ROUTES.home, 'hero_how_it_works', '#como-funciona')}
+                  className="pub-glass inline-flex h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium text-[#F4F4F5] transition-colors hover:border-[#B5BAC4] whitespace-nowrap"
                 >
-                  Iniciar configuração
-                </Button>
+                  <span>Ver como funciona</span>
+                  <ArrowDown className="h-4 w-4 text-[#B5BAC4]" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Celular em CSS 3D + 3 objetos de vidro decorativos flutuando */}
+            <div className="relative flex items-center justify-center py-4 lg:col-span-5 lg:py-6">
+              <HeroGlassObjects />
+              <div className="relative z-10 w-full">
+                <PhoneMockup3D screen="overview" flat={flatPhone} />
               </div>
             </div>
           </div>
         </section>
 
+        {/* 3. FAIXA DOS 12 NEGÓCIOS */}
+        <SegmentsMarquee onSelectSegment={handleChooseSegment} />
+
+        {/* 4. COMO FUNCIONA (rolagem narrativa) */}
+        <HowItWorksSection flatPhone={flatPhone} />
+
+        {/* 5. RECURSOS */}
+        <FeaturesBentoSection />
+
+        {/* 6. FATOS VERDADEIROS */}
+        <TrueFactsSection />
+
+        {/* 7. PLANOS */}
+        <PricingSection sourcePath={APP_ROUTES.home} />
+
+        {/* 8. PERGUNTAS FREQUENTES */}
         <FaqSection />
+
+        {/* 9. CHAMADA FINAL */}
+        <section className="relative overflow-hidden bg-[#0B0C0F]">
+          <div className="pub-grid-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div className="relative mx-auto max-w-[1000px] px-5 py-24 text-center sm:px-6 lg:py-32">
+            <h2 className="pub-reveal-line pub-title-gradient text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[1.04] [text-wrap:balance]">
+              Organize seu negócio sem perder <span className="pub-serif">tempo</span>.
+            </h2>
+            <p
+              className="pub-reveal-line mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#B5BAC4]"
+              style={{ ['--reveal-delay' as string]: '80ms' }}
+            >
+              Crie sua conta, escolha o tipo do seu estabelecimento e comece a configurar o painel.
+            </p>
+            <div className="mt-9 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  trackClickSignup(APP_ROUTES.home, 'bottom_cta');
+                  navigate(APP_ROUTES.register);
+                }}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#F4F4F5] px-7 text-sm font-semibold text-[#101114] transition-colors hover:bg-[#E4E4E7] whitespace-nowrap cursor-pointer"
+              >
+                <span>Criar conta</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
       </main>
 
       <MobileStickyCta label="Criar conta" to={APP_ROUTES.register} />
+      {/* 10. RODAPÉ */}
       <PublicFooter />
     </div>
   );

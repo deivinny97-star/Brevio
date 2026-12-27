@@ -144,7 +144,7 @@ export function ResetPasswordPage() {
           </Alert>
           <Link
             to={APP_ROUTES.login}
-            className="inline-flex h-11 w-full items-center justify-center rounded-md border border-[#292E38] bg-[#101114] text-sm font-medium text-[#F4F4F5] hover:bg-[#20242C] transition-colors"
+            className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-[#262A33] bg-[#0B0C0F] text-sm font-medium text-[#F4F4F5] hover:bg-[#14161B] transition-colors"
           >
             Voltar ao login
           </Link>
@@ -157,7 +157,7 @@ export function ResetPasswordPage() {
           </Alert>
           <Link
             to={APP_ROUTES.forgotPassword}
-            className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#F4F4F5] text-sm font-medium text-[#101114] hover:bg-[#E4E4E7] transition-colors"
+            className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#F4F4F5] text-sm font-semibold text-[#101114] hover:bg-[#E4E4E7] transition-colors"
           >
             Solicitar novo link
           </Link>
