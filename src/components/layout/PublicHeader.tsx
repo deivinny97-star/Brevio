@@ -7,7 +7,6 @@ import { cn } from '@/src/lib/cn';
 const NAV_LINKS = [
   { label: 'Segmentos', to: '/#segmentos' },
   { label: 'Planos', to: APP_ROUTES.plans },
-  { label: 'Design System', to: APP_ROUTES.designSystem },
   { label: 'Entrar', to: APP_ROUTES.login },
 ] as const;
 

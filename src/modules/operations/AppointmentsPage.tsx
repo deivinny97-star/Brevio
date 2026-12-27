@@ -500,7 +500,7 @@ function AppointmentsWorkspace({
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
                 <h3 className="text-sm font-semibold text-[#F4F4F5]">Horário de funcionamento</h3>
-                <p className="mt-1 text-xs text-[#8E95A2]">O banco impede agendamentos fora dos horários ou durante pausas.</p>
+                <p className="mt-1 text-xs text-[#8E95A2]">Agendamentos fora destes horários são recusados.</p>
                 <div className="mt-4 flex flex-col gap-3">
                   {DAY_OF_WEEK_LABELS.map((label, dow) => {
                     const row = hours.find((h) => h.dayOfWeek === dow) ?? {
@@ -677,7 +677,7 @@ function AppointmentsWorkspace({
             <p className="mb-2 text-xs font-medium text-[#B5BAC4]">Serviços (selecione um ou mais)</p>
             <div className="grid max-h-40 gap-2 overflow-y-auto rounded-md border border-[#292E38] bg-[#14171C] p-3">
               {services.length === 0 ? (
-                <p className="text-xs text-[#8E95A2]">Cadastre serviços em /painel/servicos primeiro.</p>
+                <p className="text-xs text-[#8E95A2]">Primeiro cadastre um serviço no menu Serviços.</p>
               ) : (
                 services.map((s) => (
                   <label key={s.id} className="flex items-center justify-between gap-2 text-xs text-[#F4F4F5] cursor-pointer">

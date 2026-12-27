@@ -197,10 +197,7 @@ function BusinessMembersContent({ businessId }: { businessId: string }) {
       {feedback && <Alert tone={feedback.tone}>{feedback.message}</Alert>}
 
       <Alert tone="info" title="Convites por e-mail previstos para próxima etapa">
-        O gerenciamento de vínculos existentes (papéis, ativação e remoção) já usa a tabela{' '}
-        <span className="font-mono text-xs text-[#F4F4F5]">public.business_members</span> com RLS e
-        proteção do último proprietário. O envio de convites por e-mail exige Edge Function segura,
-        SMTP configurado e tabela de tokens (fora do escopo da Etapa F1).
+        Por enquanto é possível gerenciar quem já tem acesso. O convite de novas pessoas por e-mail ainda não está disponível.
       </Alert>
 
       {!permissions.canManageMembers && (

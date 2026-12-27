@@ -265,7 +265,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader
             title="Perfil do usuário"
-            description="Gerenciado pela tabela public.profiles com acesso restrito ao próprio titular."
+            description="Somente você tem acesso a estes dados."
           />
           <div className="mt-6 grid gap-4 border-t border-[#292E38] pt-6 sm:grid-cols-2 text-sm">
             <div>

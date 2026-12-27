@@ -14,6 +14,7 @@ import {
   Spinner,
   type TabItem,
 } from '@/src/components/ui';
+import { FloatingError } from '@/src/components/ui/FloatingError';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useActiveBusiness } from '@/src/hooks/useActiveBusiness';
 import {
@@ -459,11 +460,7 @@ function SalesWorkspace({
         </Button>
       </div>
 
-      {error && (
-        <Alert tone="danger" title="Não foi possível concluir a ação">
-          {error}
-        </Alert>
-      )}
+      <FloatingError message={error} onClose={() => setError(null)} />
       {feedback && (
         <Alert tone="success" title="Operação realizada">
           {feedback}
