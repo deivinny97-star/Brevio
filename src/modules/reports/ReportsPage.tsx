@@ -452,7 +452,7 @@ export function ReportsPage() {
               description={
                 activeSegment
                   ? `Exibindo apenas os relatórios relevantes para ${activeSegment.name}.`
-                  : 'Selecione um relatório para consultar os dados consolidados no servidor.'
+                  : 'Selecione um relatório para consultar os dados do período.'
               }
             />
             <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Tipos de relatório">
@@ -680,7 +680,7 @@ export function ReportsPage() {
 
           {loading ? (
             <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-[#262A33] bg-[#14161B]">
-              <Spinner label="Consolidando dados no servidor..." />
+              <Spinner label="Calculando relatório..." />
             </div>
           ) : report ? (
             <div className="space-y-6">

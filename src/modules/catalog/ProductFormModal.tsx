@@ -243,13 +243,13 @@ export function ProductFormModal({
         />
 
         <div className="rounded-md border border-[#262A33] bg-[#14161B] p-4">
-          <label className="flex items-start gap-3 cursor-pointer">
+          <label className="flex min-h-[44px] items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={trackInventory}
               onChange={(e) => setTrackInventory(e.target.checked)}
               disabled={submitting}
-              className="mt-0.5 h-4 w-4 rounded border-[#363C49] bg-[#0B0C0F] accent-[#F4F4F5]"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#363C49] bg-[#0B0C0F] accent-[#9DB38F]"
             />
             <span className="text-sm">
               <span className="block font-medium text-[#F4F4F5]">Controlar estoque deste produto</span>

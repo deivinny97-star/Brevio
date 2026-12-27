@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -204,6 +204,14 @@ function InventoryWorkspace({
             <EmptyState
               title="Nenhum produto com controle de estoque encontrado"
               description="Cadastre produtos com controle de estoque ativado ou ajuste os filtros selecionados."
+              action={
+                <Link
+                  to={APP_ROUTES.products}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#262A33] bg-[#14161B] px-5 text-sm font-medium text-[#F4F4F5] hover:border-[#363C49] transition-colors"
+                >
+                  Ir para Produtos
+                </Link>
+              }
             />
           )}
 

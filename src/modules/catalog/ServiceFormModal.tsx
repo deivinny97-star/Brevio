@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, Input, Modal, Select, type SelectOption } from '@/src/components/ui';
 import { formatCentsToInput, validateServiceForm } from '@/src/lib/catalogValidation';
 import type { CatalogCategoryRecord, ServiceFormInput, ServiceRecord } from '@/src/types/domain';
@@ -29,6 +29,7 @@ export function ServiceFormModal({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const formId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -106,10 +107,21 @@ export function ServiceFormModal({
       open={open}
       onClose={handleClose}
       maxWidthClassName="max-w-lg"
+      scrollable
       title={mode === 'create' ? 'Cadastrar serviço' : 'Editar serviço'}
-      description="Serviços não exigem controle de estoque e ficam vinculados ao estabelecimento ativo."
+      description="Defina nome, preço e duração dos serviços oferecidos."
+      footer={
+        <>
+          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form={formId} loading={submitting} disabled={submitting}>
+            {mode === 'create' ? 'Cadastrar serviço' : 'Salvar alterações'}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {formError && <Alert tone="danger">{formError}</Alert>}
 
         <Input
@@ -194,14 +206,6 @@ export function ServiceFormModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">
-          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" loading={submitting} disabled={submitting}>
-            {mode === 'create' ? 'Cadastrar serviço' : 'Salvar alterações'}
-          </Button>
-        </div>
       </form>
     </Modal>
   );

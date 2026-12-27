@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -33,8 +33,12 @@ import { getSegmentOperationalCategory } from '@/src/lib/permissions';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useActiveBusiness } from '@/src/hooks/useActiveBusiness';
 import { fetchBusinessDashboardSummary } from '@/src/services/dashboard/dashboardService';
+import { listAppointments } from '@/src/services/operations/appointmentsService';
+import { APPOINTMENT_STATUS_CHIP_CLASSES, formatTimeBr } from '@/src/modules/operations/appointmentDisplay';
 import {
+  APPOINTMENT_STATUS_LABELS,
   BUSINESS_ROLE_LABELS,
+  type AppointmentRecord,
   type DashboardPeriodPreset,
   type DashboardRankingItem,
   type DashboardSummary,
@@ -155,9 +159,17 @@ export function DashboardPage() {
   const [dashLoading, setDashLoading] = useState(false);
   const [dashError, setDashError] = useState<string | null>(null);
   const requestSeqRef = useRef(0);
+  const todayRequestSeqRef = useRef(0);
+  const [todayAppointments, setTodayAppointments] = useState<AppointmentRecord[]>([]);
+  const [todayRevenueCents, setTodayRevenueCents] = useState<number | null>(null);
+  const [todayLoading, setTodayLoading] = useState(false);
+  const [todayError, setTodayError] = useState<string | null>(null);
 
   const category = getSegmentOperationalCategory(activeSegment);
   const opModule = getSegmentOperationalModule(activeBusiness?.segmentSlug ?? activeSegment?.slug);
+  const slug = activeBusiness?.segmentSlug ?? activeSegment?.slug;
+  const isBarbershop = slug === 'barbershop';
+  const todayIso = useMemo(() => getTodayIsoDate(tz), [tz]);
 
   const range = useMemo(
     () => resolveDashboardDateRange(preset, tz, customStart, customEnd),
@@ -194,9 +206,61 @@ export function DashboardPage() {
     setSummary(res.data);
   }, [supabaseStatus.configured, activeBusiness, range.startDate, range.endDate, tz]);
 
+  const loadBarbershopToday = useCallback(async () => {
+    if (!supabaseStatus.configured || !activeBusiness || !isBarbershop) {
+      setTodayAppointments([]);
+      setTodayRevenueCents(null);
+      setTodayError(null);
+      return;
+    }
+
+    const seq = ++todayRequestSeqRef.current;
+    setTodayLoading(true);
+    setTodayError(null);
+    const startIso = new Date(`${todayIso}T00:00:00`).toISOString();
+    const endIso = new Date(`${todayIso}T23:59:59`).toISOString();
+
+    const [apptRes, revRes] = await Promise.all([
+      listAppointments({ businessId: activeBusiness.id, startIso, endIso }),
+      fetchBusinessDashboardSummary({
+        businessId: activeBusiness.id,
+        startDate: todayIso,
+        endDate: todayIso,
+        timezone: tz,
+      }),
+    ]);
+
+    if (seq !== todayRequestSeqRef.current) return;
+    setTodayLoading(false);
+
+    if (apptRes.ok && apptRes.data) {
+      setTodayAppointments(apptRes.data);
+    } else {
+      setTodayAppointments([]);
+      setTodayError(apptRes.error ?? 'Não foi possível carregar os horários de hoje.');
+    }
+
+    if (revRes.ok && revRes.data) {
+      setTodayRevenueCents(revRes.data.financial.revenueCents);
+    } else {
+      setTodayRevenueCents(null);
+    }
+  }, [supabaseStatus.configured, activeBusiness, isBarbershop, todayIso, tz]);
+
   useEffect(() => {
     void loadSummary();
   }, [loadSummary]);
+
+  useEffect(() => {
+    void loadBarbershopToday();
+  }, [loadBarbershopToday]);
+
+  const upcomingBarbershopAppointments = useMemo(() => {
+    return [...todayAppointments]
+      .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+      .filter((a) => !['completed', 'canceled', 'no_show'].includes(a.status))
+      .slice(0, 5);
+  }, [todayAppointments]);
 
   const operationalAlerts = useMemo(() => {
     if (!summary) return [] as Array<{ label: string; to: string }>;
@@ -256,8 +320,6 @@ export function DashboardPage() {
     }
     return { label: 'Agenda e atendimentos', desc: 'Horários, profissionais e fila', to: APP_ROUTES.appointments, Icon: CalendarDays };
   }, [opModule]);
-
-  const slug = activeBusiness?.segmentSlug ?? activeSegment?.slug;
 
   return (
     <AppShell
@@ -326,7 +388,125 @@ export function DashboardPage() {
 
         {activeBusiness && (
           <>
-            {/* Filtro de período com fuso horário do estabelecimento */}
+            {isBarbershop && (
+              <section aria-label="Resumo de hoje" className="flex flex-col gap-4">
+                <Card padded={false} className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#9DB38F]">
+                        Hoje · {formatIsoDateBr(todayIso)}
+                      </p>
+                      <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F4F5] tabular-nums">
+                        {todayRevenueCents !== null
+                          ? formatCentsToBrl(todayRevenueCents)
+                          : todayLoading
+                            ? 'Carregando...'
+                            : '—'}
+                      </h2>
+                      <p className="mt-1 text-xs text-[#9BA2B0]">
+                        Faturamento do dia · {todayAppointments.length} atendimento(s) na agenda
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-auto">
+                      <Button
+                        size="lg"
+                        onClick={() => navigate(APP_ROUTES.appointments)}
+                        leftIcon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
+                        className="w-full sm:w-auto bg-[#9DB38F] text-[#0B0C0F] hover:bg-[#B0C5A2] min-h-[48px]"
+                      >
+                        Novo agendamento
+                      </Button>
+                      <Button
+                        size="lg"
+                        variant="secondary"
+                        onClick={() => navigate(APP_ROUTES.sales)}
+                        leftIcon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
+                        className="w-full sm:w-auto min-h-[48px]"
+                      >
+                        Nova venda
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 border-t border-[#262A33] pt-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-[#F4F4F5]">Próximos agendamentos</h3>
+                      <Link
+                        to={APP_ROUTES.appointments}
+                        className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-[#9DB38F] hover:text-[#C7D7BC] transition-colors"
+                      >
+                        Ver agenda completa
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+
+                    {todayError && (
+                      <Alert tone="danger" className="mt-3">
+                        {todayError}
+                      </Alert>
+                    )}
+
+                    {todayLoading && todayAppointments.length === 0 ? (
+                      <div className="py-6">
+                        <Spinner label="Carregando horários de hoje..." />
+                      </div>
+                    ) : upcomingBarbershopAppointments.length === 0 ? (
+                      <div className="mt-3 rounded-lg border border-[#262A33] bg-[#0B0C0F] p-5 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:gap-4">
+                        <div>
+                          <p className="text-sm font-medium text-[#F4F4F5]">
+                            {todayAppointments.length === 0
+                              ? 'Nenhum horário marcado para hoje'
+                              : 'Todos os atendimentos de hoje foram finalizados'}
+                          </p>
+                          <p className="mt-1 text-xs text-[#9BA2B0]">
+                            Abra a agenda para marcar um novo corte ou barba.
+                          </p>
+                        </div>
+                        <Button
+                          variant="secondary"
+                          onClick={() => navigate(APP_ROUTES.appointments)}
+                          leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                          className="mt-3 sm:mt-0 shrink-0 min-h-[44px]"
+                        >
+                          Agendar horário
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex flex-col gap-2.5">
+                        {upcomingBarbershopAppointments.map((appt) => (
+                          <div
+                            key={appt.id}
+                            className="flex flex-col gap-3 rounded-lg border border-[#262A33] bg-[#0B0C0F] p-4 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="flex items-start gap-3 min-w-0">
+                              <span className="shrink-0 rounded-md border border-[#262A33] bg-[#14161B] px-2.5 py-1.5 font-display text-base font-semibold tabular-nums text-[#F4F4F5]">
+                                {formatTimeBr(appt.startsAt, tz)}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold text-[#F4F4F5]">
+                                  {appt.customerName}
+                                </p>
+                                <p className="mt-0.5 truncate text-xs text-[#B5BAC4]">
+                                  {appt.items.map((i) => i.serviceName).join(', ') || 'Atendimento'}
+                                </p>
+                              </div>
+                            </div>
+                            <span
+                              className={`inline-flex w-fit shrink-0 items-center rounded-md border px-2.5 py-1 text-xs font-medium ${APPOINTMENT_STATUS_CHIP_CLASSES[appt.status]}`}
+                            >
+                              {APPOINTMENT_STATUS_LABELS[appt.status]}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </section>
+            )}
+
+            {/* Filtro de período dos indicadores secundários */}
             <Card padded={false} className="p-4 sm:p-5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div>
@@ -374,9 +554,12 @@ export function DashboardPage() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => void loadSummary()}
-                    disabled={dashLoading}
-                    leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${dashLoading ? 'animate-spin' : ''}`} />}
+                    onClick={() => {
+                      void loadSummary();
+                      if (isBarbershop) void loadBarbershopToday();
+                    }}
+                    disabled={dashLoading || todayLoading}
+                    leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${dashLoading || todayLoading ? 'animate-spin' : ''}`} />}
                   >
                     Atualizar
                   </Button>
@@ -570,7 +753,7 @@ export function DashboardPage() {
                 {/* Gráfico real de faturamento por dia */}
                 <ChartFrame
                   title="Faturamento diário registrado"
-                  subtitle={`Transações reais entre ${formatIsoDateBr(range.startDate)} e ${formatIsoDateBr(range.endDate)} (${tz})`}
+                  subtitle={`Movimentações entre ${formatIsoDateBr(range.startDate)} e ${formatIsoDateBr(range.endDate)}`}
                 >
                   {summary.revenueByDay.length === 0 ? (
                     <EmptyState

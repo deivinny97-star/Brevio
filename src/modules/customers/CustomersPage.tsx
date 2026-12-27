@@ -351,7 +351,7 @@ function CustomersWorkspace({
                       <td className="px-5 py-3.5 font-medium text-[#F4F4F5]">
                         <Link
                           to={getCustomerDetailPath(customer.id)}
-                          className="hover:underline"
+                          className="inline-flex min-h-[44px] items-center hover:underline"
                         >
                           {customer.fullName}
                         </Link>

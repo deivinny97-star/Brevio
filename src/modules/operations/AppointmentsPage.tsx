@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { CalendarDays, Car, PawPrint, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { AppShell } from '@/src/components/layout/AppShell';
 import { PageMeta } from '@/src/components/seo/PageMeta';
@@ -17,7 +18,8 @@ import {
 import { useAuth } from '@/src/hooks/useAuth';
 import { useActiveBusiness } from '@/src/hooks/useActiveBusiness';
 import { formatCentsToBrl } from '@/src/lib/catalogValidation';
-import { formatDateTimeBr, formatPlate, getTodayIsoDate } from '@/src/lib/operationsValidation';
+import { formatDateTimeBr, formatIsoDateBr, formatPlate, getTodayIsoDate } from '@/src/lib/operationsValidation';
+import { APPOINTMENT_STATUS_CHIP_CLASSES, formatTimeBr } from './appointmentDisplay';
 import { listBusinessCustomers } from '@/src/services/customers/customersService';
 import { listBusinessServices } from '@/src/services/catalog/servicesService';
 import {
@@ -69,6 +71,8 @@ function AppointmentsWorkspace({
   const { permissions } = useActiveBusiness();
   const isPetShop = segmentSlug === 'pet-shop';
   const isCarWash = segmentSlug === 'car-wash';
+  const createFormId = useId();
+  const rescheduleFormId = useId();
 
   const tabs: TabItem<Tab>[] = [
     { value: 'agenda', label: isCarWash ? 'Fila e agenda' : 'Agenda' },
@@ -376,7 +380,19 @@ function AppointmentsWorkspace({
               {appointments.length === 0 ? (
                 <EmptyState
                   title="Nenhum agendamento para esta data"
-                  description="Clique em Novo agendamento para reservar horário. O sistema impede horários em conflito."
+                  description="Reserve um horário para organizar a agenda do dia. O sistema impede horários em conflito."
+                  action={
+                    <Button
+                      leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                      onClick={() => {
+                        setCreateError(null);
+                        setFormDate(dateFilter);
+                        setCreateOpen(true);
+                      }}
+                    >
+                      Agendar horário
+                    </Button>
+                  }
                 />
               ) : (
                 <div className="flex flex-col gap-3">
@@ -384,52 +400,84 @@ function AppointmentsWorkspace({
                     const closed = ['completed', 'canceled', 'no_show'].includes(appt.status);
                     return (
                       <Card key={appt.id} padded={false} className="p-4 sm:p-5">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              {isCarWash && appt.queueNumber && (
-                                <span className="font-mono text-xs text-[#B5BAC4]">Fila #{appt.queueNumber}</span>
-                              )}
-                              <span className="text-base font-semibold text-[#F4F4F5]">{appt.customerName}</span>
-                              <span className="text-xs text-[#9BA2B0]">· {APPOINTMENT_STATUS_LABELS[appt.status]}</span>
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="flex items-start gap-3.5 min-w-0">
+                            <div className="shrink-0 rounded-lg border border-[#262A33] bg-[#0B0C0F] px-3 py-2 text-center">
+                              <p className="font-display text-lg font-semibold leading-none tabular-nums text-[#F4F4F5]">
+                                {formatTimeBr(appt.startsAt, timezone)}
+                              </p>
+                              <p className="mt-1 text-[11px] tabular-nums text-[#9BA2B0]">
+                                {appt.durationMinutes} min
+                              </p>
                             </div>
-                            <p className="mt-1 text-xs text-[#B5BAC4] tabular-nums">
-                              {formatDateTimeBr(appt.startsAt, timezone)} ({appt.durationMinutes} min) · Prof.: {appt.professionalName}
-                            </p>
-                            <p className="mt-1 text-xs text-[#9BA2B0]">
-                              {appt.items.map((i) => i.serviceName).join(', ')} ·{' '}
-                              <span className="font-mono text-[#F4F4F5]">{formatCentsToBrl(appt.totalCents)}</span>
-                            </p>
-                            {appt.petName && (
-                              <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#B5BAC4]">
-                                <PawPrint className="h-3 w-3" aria-hidden="true" /> Pet: {appt.petName}
+
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                {isCarWash && appt.queueNumber && (
+                                  <span className="font-mono text-xs text-[#B5BAC4]">Fila #{appt.queueNumber}</span>
+                                )}
+                                <span className="text-base font-semibold text-[#F4F4F5]">{appt.customerName}</span>
+                                <span
+                                  className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium ${APPOINTMENT_STATUS_CHIP_CLASSES[appt.status]}`}
+                                >
+                                  {APPOINTMENT_STATUS_LABELS[appt.status]}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-sm text-[#B5BAC4]">
+                                {appt.items.map((i) => i.serviceName).join(', ') || 'Atendimento'} ·{' '}
+                                <span className="font-mono text-xs text-[#F4F4F5] tabular-nums">
+                                  {formatCentsToBrl(appt.totalCents)}
+                                </span>
                               </p>
-                            )}
-                            {appt.vehicleLabel && (
-                              <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#B5BAC4]">
-                                <Car className="h-3 w-3" aria-hidden="true" /> Veículo: {appt.vehicleLabel}
+                              <p className="mt-1 text-xs text-[#9BA2B0] tabular-nums">
+                                {formatDateTimeBr(appt.startsAt, timezone)} · Profissional: {appt.professionalName}
                               </p>
-                            )}
+                              {appt.petName && (
+                                <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#B5BAC4]">
+                                  <PawPrint className="h-3 w-3" aria-hidden="true" /> Pet: {appt.petName}
+                                </p>
+                              )}
+                              {appt.vehicleLabel && (
+                                <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#B5BAC4]">
+                                  <Car className="h-3 w-3" aria-hidden="true" /> Veículo: {appt.vehicleLabel}
+                                </p>
+                              )}
+                            </div>
                           </div>
 
                           {!closed && (
                             <div className="flex flex-wrap gap-2">
                               {appt.status === 'scheduled' && (
-                                <Button size="sm" variant="secondary" onClick={() => void handleStatusChange(appt, 'confirmed')}>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="min-h-[44px] h-11"
+                                  onClick={() => void handleStatusChange(appt, 'confirmed')}
+                                >
                                   Confirmar
                                 </Button>
                               )}
                               {(appt.status === 'scheduled' || appt.status === 'confirmed') && (
-                                <Button size="sm" variant="secondary" onClick={() => void handleStatusChange(appt, 'in_progress')}>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="min-h-[44px] h-11"
+                                  onClick={() => void handleStatusChange(appt, 'in_progress')}
+                                >
                                   Iniciar
                                 </Button>
                               )}
-                              <Button size="sm" onClick={() => setCompleteTarget(appt)}>
+                              <Button
+                                size="sm"
+                                className="min-h-[44px] h-11"
+                                onClick={() => setCompleteTarget(appt)}
+                              >
                                 Concluir
                               </Button>
                               <Button
                                 size="sm"
                                 variant="ghost"
+                                className="min-h-[44px] h-11"
                                 onClick={() => {
                                   setRescheduleError(null);
                                   setRescheduleTarget(appt);
@@ -440,11 +488,21 @@ function AppointmentsWorkspace({
                               >
                                 Reagendar
                               </Button>
-                              <Button size="sm" variant="ghost" onClick={() => void handleStatusChange(appt, 'no_show')}>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="min-h-[44px] h-11"
+                                onClick={() => void handleStatusChange(appt, 'no_show')}
+                              >
                                 Ausência
                               </Button>
                               {permissions.canCancelOperations && (
-                                <Button size="sm" variant="ghost" onClick={() => void handleStatusChange(appt, 'canceled')}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="min-h-[44px] h-11"
+                                  onClick={() => void handleStatusChange(appt, 'canceled')}
+                                >
                                   Cancelar
                                 </Button>
                               )}
@@ -565,16 +623,16 @@ function AppointmentsWorkspace({
                     <li className="py-3 text-xs text-[#9BA2B0]">Nenhuma data bloqueada.</li>
                   ) : (
                     unavailableDates.map((d) => (
-                      <li key={d.id} className="flex items-center justify-between py-2.5 text-xs">
-                        <span className="text-[#F4F4F5]">{d.unavailableDate} — {d.reason}</span>
+                      <li key={d.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+                        <span className="text-[#F4F4F5] tabular-nums">{formatIsoDateBr(d.unavailableDate)} — {d.reason}</span>
                         {permissions.canManageScheduleConfig && (
                           <button
                             type="button"
-                            aria-label={`Remover ${d.unavailableDate}`}
+                            aria-label={`Remover ${formatIsoDateBr(d.unavailableDate)}`}
                             onClick={() => void removeUnavailableDate({ businessId, id: d.id }).then(loadAll)}
-                            className="text-[#9BA2B0] hover:text-[#F87171] cursor-pointer"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F87171] cursor-pointer"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         )}
                       </li>
@@ -656,9 +714,26 @@ function AppointmentsWorkspace({
           setCreateOpen(false);
           setCreateError(null);
         }}
+        scrollable
         title="Novo agendamento"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setCreateOpen(false);
+                setCreateError(null);
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" form={createFormId} disabled={submitting}>
+              {submitting ? 'Salvando...' : 'Agendar'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleCreateAppointment} className="flex flex-col gap-4">
+        <form id={createFormId} onSubmit={handleCreateAppointment} className="flex flex-col gap-4">
           {createError && <Alert tone="danger">{createError}</Alert>}
           <Select
             label="Cliente"
@@ -676,17 +751,34 @@ function AppointmentsWorkspace({
           />
           <div>
             <p className="mb-2 text-xs font-medium text-[#B5BAC4]">Serviços (selecione um ou mais)</p>
-            <div className="grid max-h-40 gap-2 overflow-y-auto rounded-md border border-[#262A33] bg-[#14161B] p-3">
+            <div className="grid max-h-48 gap-1 overflow-y-auto rounded-md border border-[#262A33] bg-[#14161B] p-2">
               {services.length === 0 ? (
-                <p className="text-xs text-[#9BA2B0]">Primeiro cadastre um serviço no menu Serviços.</p>
+                <div className="p-2 text-xs text-[#9BA2B0]">
+                  <p>Primeiro cadastre um serviço no menu Serviços.</p>
+                  <Link
+                    to={APP_ROUTES.services}
+                    onClick={() => setCreateOpen(false)}
+                    className="mt-2 inline-flex min-h-[44px] items-center font-medium text-[#9DB38F] hover:text-[#C7D7BC]"
+                  >
+                    Ir para Serviços
+                  </Link>
+                </div>
               ) : (
                 services.map((s) => (
-                  <label key={s.id} className="flex items-center justify-between gap-2 text-xs text-[#F4F4F5] cursor-pointer">
-                    <span className="flex items-center gap-2">
-                      <input type="checkbox" checked={formServiceIds.includes(s.id)} onChange={() => toggleService(s.id)} />
+                  <label
+                    key={s.id}
+                    className="flex min-h-[44px] items-center justify-between gap-2 rounded-md px-2 text-xs text-[#F4F4F5] hover:bg-[#191C22] cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 shrink-0 accent-[#9DB38F]"
+                        checked={formServiceIds.includes(s.id)}
+                        onChange={() => toggleService(s.id)}
+                      />
                       {s.name} ({s.durationMinutes ?? 30} min)
                     </span>
-                    <span className="font-mono text-[#B5BAC4]">{formatCentsToBrl(s.priceCents)}</span>
+                    <span className="shrink-0 font-mono text-[#B5BAC4] tabular-nums">{formatCentsToBrl(s.priceCents)}</span>
                   </label>
                 ))
               )}
@@ -713,18 +805,6 @@ function AppointmentsWorkspace({
             <Input type="time" label="Horário" value={formTime} onChange={(e) => setFormTime(e.target.value)} required />
           </div>
           <Input label="Observações operacionais" value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setCreateOpen(false);
-                setCreateError(null);
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={submitting}>{submitting ? 'Salvando...' : 'Agendar'}</Button>
-          </div>
         </form>
       </Modal>
 
@@ -735,9 +815,26 @@ function AppointmentsWorkspace({
           setRescheduleTarget(null);
           setRescheduleError(null);
         }}
+        scrollable
         title="Reagendar atendimento"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setRescheduleTarget(null);
+                setRescheduleError(null);
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" form={rescheduleFormId} disabled={submitting}>
+              Confirmar reagendamento
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleReschedule} className="flex flex-col gap-4">
+        <form id={rescheduleFormId} onSubmit={handleReschedule} className="flex flex-col gap-4">
           {rescheduleError && <Alert tone="danger">{rescheduleError}</Alert>}
           <Select
             label="Profissional"
@@ -749,23 +846,24 @@ function AppointmentsWorkspace({
             <Input type="date" label="Nova data" value={rsDate} onChange={(e) => setRsDate(e.target.value)} required />
             <Input type="time" label="Novo horário" value={rsTime} onChange={(e) => setRsTime(e.target.value)} required />
           </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setRescheduleTarget(null);
-                setRescheduleError(null);
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={submitting}>Confirmar reagendamento</Button>
-          </div>
         </form>
       </Modal>
 
       {/* Modal: Concluir com pagamento registrado */}
-      <Modal open={Boolean(completeTarget)} onClose={() => setCompleteTarget(null)} title="Concluir atendimento">
+      <Modal
+        open={Boolean(completeTarget)}
+        onClose={() => setCompleteTarget(null)}
+        scrollable
+        title="Concluir atendimento"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setCompleteTarget(null)}>Voltar</Button>
+            <Button onClick={() => completeTarget && void handleStatusChange(completeTarget, 'completed', completePayment)}>
+              Confirmar conclusão
+            </Button>
+          </>
+        }
+      >
         <div className="flex flex-col gap-4">
           <p className="text-sm text-[#B5BAC4]">
             Valor registrado no atendimento: <strong className="text-[#F4F4F5]">{formatCentsToBrl(completeTarget?.totalCents)}</strong>. Nenhum dado de cartão é armazenado.
@@ -776,12 +874,6 @@ function AppointmentsWorkspace({
             value={completePayment}
             onChange={(e) => setCompletePayment(e.target.value as PaymentMethod)}
           />
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setCompleteTarget(null)}>Voltar</Button>
-            <Button onClick={() => completeTarget && void handleStatusChange(completeTarget, 'completed', completePayment)}>
-              Confirmar conclusão
-            </Button>
-          </div>
         </div>
       </Modal>
     </div>

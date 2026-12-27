@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, Input, Modal, SegmentedTabs, type TabItem } from '@/src/components/ui';
 import {
   formatQuantityBr,
@@ -43,6 +43,7 @@ export function InventoryMovementModal({
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const idempotencyKeyRef = useRef('');
+  const formId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -135,14 +136,25 @@ export function InventoryMovementModal({
       open={open && Boolean(product)}
       onClose={handleClose}
       maxWidthClassName="max-w-lg"
+      scrollable
       title="Movimentar estoque"
       description={
         product
           ? `${product.name} · Saldo exibido: ${formatQuantityBr(product.stockQuantity)}`
           : undefined
       }
+      footer={
+        <>
+          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form={formId} loading={submitting} disabled={submitting}>
+            Confirmar movimentação
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {formError && <Alert tone="danger">{formError}</Alert>}
 
         <div className="flex flex-col gap-2">
@@ -177,7 +189,7 @@ export function InventoryMovementModal({
             className="flex items-center justify-between rounded-md border border-[#262A33] bg-[#14161B] px-4 py-3 text-xs"
             aria-live="polite"
           >
-            <span className="text-[#9BA2B0]">Saldo previsto após confirmar (calculado no servidor)</span>
+            <span className="text-[#9BA2B0]">Saldo previsto após confirmar (estimativa)</span>
             <span
               className={
                 previewBalance < 0
@@ -221,14 +233,6 @@ export function InventoryMovementModal({
           O histórico não pode ser apagado e registra automaticamente data, responsável, saldo anterior e saldo posterior.
         </p>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">
-          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" loading={submitting} disabled={submitting}>
-            Confirmar movimentação
-          </Button>
-        </div>
       </form>
     </Modal>
   );

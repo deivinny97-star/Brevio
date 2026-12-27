@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, Input, Modal } from '@/src/components/ui';
 import { validateCustomerForm } from '@/src/lib/validation';
 import type { CustomerFormInput, CustomerRecord } from '@/src/types/domain';
@@ -28,6 +28,7 @@ export function CustomerFormModal({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const formId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -93,14 +94,25 @@ export function CustomerFormModal({
       open={open}
       onClose={handleClose}
       maxWidthClassName="max-w-lg"
+      scrollable
       title={mode === 'create' ? 'Cadastrar cliente' : 'Editar cliente'}
       description={
         mode === 'create'
           ? 'Preencha apenas os dados essenciais para o atendimento.'
           : 'Atualize os dados do cliente neste estabelecimento.'
       }
+      footer={
+        <>
+          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form={formId} loading={submitting} disabled={submitting}>
+            {mode === 'create' ? 'Cadastrar cliente' : 'Salvar alterações'}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {formError && <Alert tone="danger">{formError}</Alert>}
 
         <Input
@@ -180,14 +192,6 @@ export function CustomerFormModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">
-          <Button variant="secondary" disabled={submitting} onClick={handleClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" loading={submitting} disabled={submitting}>
-            {mode === 'create' ? 'Cadastrar cliente' : 'Salvar alterações'}
-          </Button>
-        </div>
       </form>
     </Modal>
   );

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Boxes, Eye, Plus, RefreshCw, ShoppingCart, Trash2, XCircle } from 'lucide-react';
 import { AppShell } from '@/src/components/layout/AppShell';
 import { PageMeta } from '@/src/components/seo/PageMeta';
@@ -86,6 +87,9 @@ function SalesWorkspace({
   const isShoe = segmentSlug === 'shoe-store';
   const isRetailWithVariants = isClothing || isShoe;
   const isMiniMarket = segmentSlug === 'mini-market';
+  const cancelFormId = useId();
+  const variantFormId = useId();
+  const moveFormId = useId();
 
   const tabs: TabItem<Tab>[] = [
     { value: 'new', label: 'Nova venda' },
@@ -491,6 +495,14 @@ function SalesWorkspace({
               <EmptyState
                 title="Nenhum produto encontrado"
                 description="Cadastre produtos ativos em Produtos ou ajuste sua busca."
+                action={
+                  <Link
+                    to={APP_ROUTES.products}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#262A33] bg-[#14161B] px-5 text-sm font-medium text-[#F4F4F5] hover:border-[#363C49] transition-colors"
+                  >
+                    Ir para Produtos
+                  </Link>
+                }
               />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -906,9 +918,20 @@ function SalesWorkspace({
       <Modal
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
+        scrollable
         title={cancelTarget ? `Cancelar venda #${cancelTarget.saleNumber}` : 'Cancelar venda'}
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setCancelTarget(null)}>
+              Voltar
+            </Button>
+            <Button type="submit" form={cancelFormId} variant="danger" loading={cancelingSale}>
+              Confirmar cancelamento
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleCancelSale} className="space-y-4">
+        <form id={cancelFormId} onSubmit={handleCancelSale} className="space-y-4">
           <Alert tone="warning" title="Estorno automático de estoque">
             O cancelamento estornará os itens vendidos no estoque e registrará a operação no histórico.
           </Alert>
@@ -919,14 +942,6 @@ function SalesWorkspace({
             onChange={(e) => setCancelReason(e.target.value)}
             required
           />
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setCancelTarget(null)}>
-              Voltar
-            </Button>
-            <Button type="submit" variant="danger" loading={cancelingSale}>
-              Confirmar cancelamento
-            </Button>
-          </div>
         </form>
       </Modal>
 
@@ -934,9 +949,20 @@ function SalesWorkspace({
       <Modal
         open={variantModalOpen}
         onClose={() => setVariantModalOpen(false)}
+        scrollable
         title="Nova variação de produto"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setVariantModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form={variantFormId} loading={savingVariant}>
+              Salvar variação
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleCreateVariant} className="space-y-4">
+        <form id={variantFormId} onSubmit={handleCreateVariant} className="space-y-4">
           <Select
             label="Produto"
             value={varProductId}
@@ -1004,14 +1030,6 @@ function SalesWorkspace({
               onChange={(e) => setVarMinStock(e.target.value)}
             />
           </div>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setVariantModalOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit" loading={savingVariant}>
-              Salvar variação
-            </Button>
-          </div>
         </form>
       </Modal>
 
@@ -1019,9 +1037,20 @@ function SalesWorkspace({
       <Modal
         open={Boolean(movTarget)}
         onClose={() => setMovTarget(null)}
+        scrollable
         title={movTarget ? `Estoque: ${movTarget.label}` : 'Movimentar estoque'}
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setMovTarget(null)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form={moveFormId} loading={savingMov}>
+              Registrar movimentação
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleMoveVariantStock} className="space-y-4">
+        <form id={moveFormId} onSubmit={handleMoveVariantStock} className="space-y-4">
           <Select
             label="Tipo de movimentação"
             value={movType}
@@ -1041,14 +1070,6 @@ function SalesWorkspace({
             onChange={(e) => setMovReason(e.target.value)}
             required
           />
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setMovTarget(null)}>
-              Cancelar
-            </Button>
-            <Button type="submit" loading={savingMov}>
-              Registrar movimentação
-            </Button>
-          </div>
         </form>
       </Modal>
     </div>
