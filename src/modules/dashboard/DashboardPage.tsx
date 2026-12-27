@@ -85,7 +85,7 @@ function MetricTile({
 }) {
   return (
     <Card padded={false} className="p-4 sm:p-5">
-      <p className="text-xs text-[#8E95A2]">{label}</p>
+      <p className="text-xs text-[#9BA2B0]">{label}</p>
       <p
         className={`mt-2 font-display text-2xl font-semibold tabular-nums ${
           tone === 'warning' ? 'text-[#FBBF24]' : 'text-[#F4F4F5]'
@@ -113,14 +113,14 @@ function RankingCard({
     <Card padded={false} className="p-5">
       <h3 className="text-sm font-semibold text-[#F4F4F5]">{title}</h3>
       {items.length === 0 ? (
-        <p className="mt-4 text-xs text-[#8E95A2]">{emptyText}</p>
+        <p className="mt-4 text-xs text-[#9BA2B0]">{emptyText}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-[#292E38]">
+        <ul className="mt-4 divide-y divide-[#262A33]">
           {items.map((item, idx) => (
             <li key={`${item.name}-${idx}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <div className="min-w-0">
                 <p className="truncate font-medium text-[#F4F4F5]">{item.name}</p>
-                <p className="text-xs text-[#8E95A2] tabular-nums">
+                <p className="text-xs text-[#9BA2B0] tabular-nums">
                   {formatQuantityBr(item.quantity)} un./vezes
                 </p>
               </div>
@@ -330,13 +330,13 @@ export function DashboardPage() {
             <Card padded={false} className="p-4 sm:p-5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                  <p className="text-xs text-[#8E95A2]">
+                  <p className="text-xs text-[#9BA2B0]">
                     {activeBusiness.segmentName}
                     {category ? ` · ${category}` : ''} · {BUSINESS_ROLE_LABELS[activeBusiness.role]}
                   </p>
                   <p className="mt-1 text-sm font-medium text-[#F4F4F5]">
                     Período: {range.label}{' '}
-                    <span className="text-xs font-normal text-[#8E95A2]">
+                    <span className="text-xs font-normal text-[#9BA2B0]">
                       ({formatIsoDateBr(range.startDate)} – {formatIsoDateBr(range.endDate)} · {tz})
                     </span>
                   </p>
@@ -587,21 +587,21 @@ export function DashboardPage() {
                               <span className="text-[10px] font-mono text-[#B5BAC4] tabular-nums">
                                 {formatCentsToBrl(d.revenueCents)}
                               </span>
-                              <div className="flex h-28 w-full items-end justify-center rounded bg-[#14171C] px-1">
+                              <div className="flex h-28 w-full items-end justify-center rounded bg-[#14161B] px-1">
                                 <div
                                   className="w-full max-w-[32px] rounded-t bg-[#F4F4F5]/85 transition-all"
                                   style={{ height: `${pct}%` }}
                                   title={`${formatIsoDateBr(d.date)}: ${formatCentsToBrl(d.revenueCents)}`}
                                 />
                               </div>
-                              <span className="text-[10px] text-[#8E95A2] tabular-nums">
+                              <span className="text-[10px] text-[#9BA2B0] tabular-nums">
                                 {d.date.slice(8, 10)}/{d.date.slice(5, 7)}
                               </span>
                             </div>
                           );
                         })}
                       </div>
-                      <p className="text-xs text-[#8E95A2] tabular-nums">
+                      <p className="text-xs text-[#9BA2B0] tabular-nums">
                         Receitas: <strong className="text-[#F4F4F5]">{formatCentsToBrl(summary.financial.revenueCents)}</strong> · Estornos/despesas:{' '}
                         <strong className="text-[#F4F4F5]">{formatCentsToBrl(summary.financial.expensesCents)}</strong> · Saldo líquido:{' '}
                         <strong className="text-[#F4F4F5]">{formatCentsToBrl(summary.financial.netCents)}</strong>
@@ -652,15 +652,15 @@ export function DashboardPage() {
                   <Card padded={false} className="p-5">
                     <h3 className="text-sm font-semibold text-[#F4F4F5]">Atividades recentes</h3>
                     {summary.recentActivities.length === 0 ? (
-                      <p className="mt-4 text-xs text-[#8E95A2]">Nenhuma atividade registrada ainda.</p>
+                      <p className="mt-4 text-xs text-[#9BA2B0]">Nenhuma atividade registrada ainda.</p>
                     ) : (
-                      <ul className="mt-4 divide-y divide-[#292E38]">
+                      <ul className="mt-4 divide-y divide-[#262A33]">
                         {summary.recentActivities.map((act) => (
                           <li key={act.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
                             <span className="font-medium text-[#F4F4F5]">
                               {AUDIT_ACTION_LABELS[act.action] ?? act.action}
                             </span>
-                            <span className="shrink-0 text-[#8E95A2] tabular-nums">
+                            <span className="shrink-0 text-[#9BA2B0] tabular-nums">
                               {formatDateTimeBr(act.createdAt, tz)}
                             </span>
                           </li>
@@ -684,14 +684,14 @@ export function DashboardPage() {
                 : 'Ações principais da plataforma.'
             }
           />
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#292E38] pt-5">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#262A33] pt-5">
             {(() => {
               const OpIcon = operationalShortcut.Icon;
               return (
                 <button
                   type="button"
                   onClick={() => navigate(operationalShortcut.to)}
-                  className="flex flex-col items-start rounded-md border border-[#3A414E] bg-[#191C22] p-4 text-left transition-colors hover:bg-[#1D2027] cursor-pointer"
+                  className="flex flex-col items-start rounded-md border border-[#363C49] bg-[#191C22] p-4 text-left transition-colors hover:bg-[#191C22] cursor-pointer"
                 >
                   <OpIcon className="h-4 w-4 text-[#F4F4F5]" aria-hidden="true" />
                   <span className="mt-3 text-sm font-medium text-[#F4F4F5]">{operationalShortcut.label}</span>
@@ -714,16 +714,16 @@ export function DashboardPage() {
                   key={item.to}
                   type="button"
                   onClick={() => navigate(item.to)}
-                  className="flex flex-col items-start rounded-md border border-[#292E38] bg-[#14171C] p-4 text-left transition-colors hover:border-[#3A414E] hover:bg-[#1D2027] cursor-pointer"
+                  className="flex flex-col items-start rounded-md border border-[#262A33] bg-[#14161B] p-4 text-left transition-colors hover:border-[#363C49] hover:bg-[#191C22] cursor-pointer"
                 >
                   <Icon className="h-4 w-4 text-[#F4F4F5]" aria-hidden="true" />
                   <span className="mt-3 text-sm font-medium text-[#F4F4F5]">{item.label}</span>
-                  <span className="mt-1 text-xs text-[#8E95A2]">{item.desc}</span>
+                  <span className="mt-1 text-xs text-[#9BA2B0]">{item.desc}</span>
                 </button>
               );
             })}
           </div>
-          <p className="mt-5 text-xs text-[#8E95A2]">
+          <p className="mt-5 text-xs text-[#9BA2B0]">
             Relatórios avançados, exportações completas e cobrança recorrente pertencem à próxima etapa (F6) e não estão ativos aqui.
           </p>
         </Card>

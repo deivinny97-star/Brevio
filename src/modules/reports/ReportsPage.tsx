@@ -406,7 +406,7 @@ export function ReportsPage() {
         permissions.canViewAuditLogs ? (
           <Link
             to={APP_ROUTES.activity}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#292E38] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#20242C] transition-colors whitespace-nowrap print:hidden"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors whitespace-nowrap print:hidden"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Alertas e atividades</span>
@@ -432,7 +432,7 @@ export function ReportsPage() {
           action={
             <Link
               to={APP_ROUTES.businesses}
-              className="inline-flex h-10 items-center justify-center rounded-md bg-[#F4F4F5] px-4 text-sm font-medium text-[#101114] hover:bg-[#E4E4E7] transition-colors"
+              className="inline-flex h-10 items-center justify-center rounded-md bg-[#F4F4F5] px-4 text-sm font-medium text-[#0B0C0F] hover:bg-[#E4E4E7] transition-colors"
             >
               Gerenciar estabelecimentos
             </Link>
@@ -467,8 +467,8 @@ export function ReportsPage() {
                     onClick={() => handleSelectReport(item.key)}
                     className={
                       selected
-                        ? 'rounded-md border border-[#F4F4F5] bg-[#F4F4F5] px-3 py-2 text-xs font-medium text-[#101114] cursor-pointer whitespace-nowrap'
-                        : 'rounded-md border border-[#292E38] bg-[#101114] px-3 py-2 text-xs font-medium text-[#B5BAC4] hover:border-[#3A4150] hover:text-[#F4F4F5] cursor-pointer whitespace-nowrap'
+                        ? 'rounded-md border border-[#F4F4F5] bg-[#F4F4F5] px-3 py-2 text-xs font-medium text-[#0B0C0F] cursor-pointer whitespace-nowrap'
+                        : 'rounded-md border border-[#262A33] bg-[#0B0C0F] px-3 py-2 text-xs font-medium text-[#B5BAC4] hover:border-[#363C49] hover:text-[#F4F4F5] cursor-pointer whitespace-nowrap'
                     }
                   >
                     {item.label}
@@ -679,18 +679,18 @@ export function ReportsPage() {
           )}
 
           {loading ? (
-            <div className="flex min-h-[220px] items-center justify-center rounded-lg border border-[#292E38] bg-[#191C22]">
+            <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-[#262A33] bg-[#14161B]">
               <Spinner label="Consolidando dados no servidor..." />
             </div>
           ) : report ? (
             <div className="space-y-6">
               {/* Cabeçalho visível em tela e na impressão PDF */}
-              <div className="border-b border-[#292E38] pb-4">
+              <div className="border-b border-[#262A33] pb-4">
                 <h2 className="font-display text-lg font-semibold text-[#F4F4F5]">
                   {activeDefinition.label}
                 </h2>
                 <p className="mt-1 text-xs text-[#B5BAC4]">{activeDefinition.description}</p>
-                <p className="mt-2 text-xs text-[#8E95A2]">
+                <p className="mt-2 text-xs text-[#9BA2B0]">
                   Período: {formatIsoDateBr(report.period.startDate)} a{' '}
                   {formatIsoDateBr(report.period.endDate)} ({report.period.days} dia(s)) · Fuso:{' '}
                   {report.timezone}
@@ -708,7 +708,7 @@ export function ReportsPage() {
                       key === 'recordedRevenueCents' ? report.comparison.revenueDeltaPercent : null;
                     return (
                       <Card key={key} padded={false} className="p-4 sm:p-5">
-                        <p className="text-xs text-[#8E95A2]">{meta.label}</p>
+                        <p className="text-xs text-[#9BA2B0]">{meta.label}</p>
                         <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#F4F4F5]">
                           {formatSummaryValue(key, value)}
                         </p>
@@ -719,7 +719,7 @@ export function ReportsPage() {
                                 ? 'text-[#34D399]'
                                 : delta < 0
                                   ? 'text-[#F87171]'
-                                  : 'text-[#8E95A2]'
+                                  : 'text-[#9BA2B0]'
                             }`}
                           >
                             {delta > 0 ? '+' : ''}
@@ -771,7 +771,7 @@ export function ReportsPage() {
                               />
                             )}
                           </div>
-                          <span className="text-[11px] tabular-nums text-[#8E95A2]">
+                          <span className="text-[11px] tabular-nums text-[#9BA2B0]">
                             {point.date.slice(8, 10)}/{point.date.slice(5, 7)}
                           </span>
                         </div>
@@ -788,7 +788,7 @@ export function ReportsPage() {
                     title="Distribuição consolidada"
                     description="Agrupamento calculado no banco de dados para o período selecionado."
                   />
-                  <ul className="mt-4 divide-y divide-[#292E38]">
+                  <ul className="mt-4 divide-y divide-[#262A33]">
                     {report.breakdowns.map((item, index) => (
                       <li
                         key={`${item.label}-${index}`}
@@ -796,7 +796,7 @@ export function ReportsPage() {
                       >
                         <div className="min-w-0">
                           <p className="truncate font-medium text-[#F4F4F5]">{item.label}</p>
-                          <p className="text-xs text-[#8E95A2]">
+                          <p className="text-xs text-[#9BA2B0]">
                             {formatQuantityBr(item.count)} registro(s)
                           </p>
                         </div>
@@ -812,10 +812,10 @@ export function ReportsPage() {
               {/* Tabela detalhada paginada */}
               {activeDefinition.key !== 'operations_summary' && (
                 <Card padded={false}>
-                  <div className="flex items-center justify-between border-b border-[#292E38] px-5 py-4">
+                  <div className="flex items-center justify-between border-b border-[#262A33] px-5 py-4">
                     <div>
                       <h3 className="text-sm font-semibold text-[#F4F4F5]">Detalhamento</h3>
-                      <p className="mt-0.5 text-xs text-[#8E95A2]">
+                      <p className="mt-0.5 text-xs text-[#9BA2B0]">
                         {report.totalRows} registro(s) encontrado(s). A exportação CSV inclui os
                         registros exibidos nesta página.
                       </p>
@@ -859,7 +859,7 @@ export function ReportsPage() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm">
-                        <thead className="border-b border-[#292E38] bg-[#14171D] text-xs text-[#8E95A2]">
+                        <thead className="border-b border-[#262A33] bg-[#14171D] text-xs text-[#9BA2B0]">
                           <tr>
                             <th className="px-5 py-3 font-medium">Nome</th>
                             {activeDefinition.columns.detail && (
@@ -905,7 +905,7 @@ export function ReportsPage() {
                             )}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#292E38]">
+                        <tbody className="divide-y divide-[#262A33]">
                           {report.rows.map((row, index) => {
                             const displayName =
                               activeDefinition.key === 'activities'
@@ -916,7 +916,7 @@ export function ReportsPage() {
                                 ? (AUDIT_ENTITY_LABELS[row.detail] ?? row.detail)
                                 : (row.detail ?? '—');
                             return (
-                              <tr key={`${row.id ?? row.name}-${index}`} className="hover:bg-[#20242C]/50">
+                              <tr key={`${row.id ?? row.name}-${index}`} className="hover:bg-[#14161B]">
                                 <td className="px-5 py-3 font-medium text-[#F4F4F5]">
                                   {displayName}
                                 </td>
@@ -980,7 +980,7 @@ export function ReportsPage() {
                                   </td>
                                 )}
                                 {activeDefinition.columns.date && (
-                                  <td className="px-5 py-3 text-right tabular-nums text-xs text-[#8E95A2]">
+                                  <td className="px-5 py-3 text-right tabular-nums text-xs text-[#9BA2B0]">
                                     {row.date ? formatDateTimeBr(row.date) : '—'}
                                   </td>
                                 )}
@@ -996,9 +996,9 @@ export function ReportsPage() {
 
               {/* Notas explícitas de cálculo e transparência */}
               {report.formulaNotes.length > 0 && (
-                <div className="rounded-lg border border-[#292E38] bg-[#14171D] p-4">
+                <div className="rounded-xl border border-[#262A33] bg-[#14161B] p-4">
                   <div className="flex items-start gap-2.5">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8E95A2]" aria-hidden="true" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9BA2B0]" aria-hidden="true" />
                     <div className="space-y-1 text-xs text-[#B5BAC4]">
                       <p className="font-medium text-[#F4F4F5]">Notas de cálculo e escopo</p>
                       <ul className="list-disc space-y-1 pl-4">

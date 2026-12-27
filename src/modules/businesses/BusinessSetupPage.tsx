@@ -122,7 +122,7 @@ export function BusinessSetupPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#101114] text-[#F4F4F5]">
+    <div className="flex min-h-screen flex-col bg-[#0B0C0F] text-[#F4F4F5]">
       <PageMeta
         title="Cadastrar estabelecimento — BREVIO"
         description="Informe os dados básicos do seu estabelecimento para concluir a configuração."
@@ -152,7 +152,7 @@ export function BusinessSetupPage() {
         </div>
 
         <div className="mt-6">
-          <p className="text-xs font-medium text-[#8E95A2]">Etapa 2 de 2 · Dados do estabelecimento</p>
+          <p className="text-xs font-medium text-[#9BA2B0]">Etapa 2 de 2 · Dados do estabelecimento</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#F4F4F5]">
             Cadastrar estabelecimento
           </h1>
@@ -169,7 +169,7 @@ export function BusinessSetupPage() {
           </p>
         </div>
 
-        <div className="mt-8 rounded-lg border border-[#292E38] bg-[#191C22] p-6 sm:p-7">
+        <div className="mt-8 rounded-xl border border-[#262A33] bg-[#14161B] p-6 sm:p-7">
           {!supabaseStatus.configured && (
             <Alert tone="warning" title="Banco de dados Supabase não conectado" className="mb-6">
               Este formulário valida todos os campos conforme o schema SQL e usa a RPC transacional{' '}
@@ -230,7 +230,7 @@ export function BusinessSetupPage() {
                 disabled={submitting}
               />
 
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#292E38] pt-6">
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#262A33] pt-6">
                 <Button
                   variant="secondary"
                   disabled={submitting}

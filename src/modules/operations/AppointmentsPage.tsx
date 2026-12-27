@@ -368,7 +368,7 @@ function AppointmentsWorkspace({
                     onChange={(e) => setDateFilter(e.target.value)}
                   />
                 </div>
-                <span className="text-xs text-[#8E95A2] tabular-nums">
+                <span className="text-xs text-[#9BA2B0] tabular-nums">
                   {appointments.length} agendamento(s) na data selecionada
                 </span>
               </Card>
@@ -391,12 +391,12 @@ function AppointmentsWorkspace({
                                 <span className="font-mono text-xs text-[#B5BAC4]">Fila #{appt.queueNumber}</span>
                               )}
                               <span className="text-base font-semibold text-[#F4F4F5]">{appt.customerName}</span>
-                              <span className="text-xs text-[#8E95A2]">· {APPOINTMENT_STATUS_LABELS[appt.status]}</span>
+                              <span className="text-xs text-[#9BA2B0]">· {APPOINTMENT_STATUS_LABELS[appt.status]}</span>
                             </div>
                             <p className="mt-1 text-xs text-[#B5BAC4] tabular-nums">
                               {formatDateTimeBr(appt.startsAt, timezone)} ({appt.durationMinutes} min) · Prof.: {appt.professionalName}
                             </p>
-                            <p className="mt-1 text-xs text-[#8E95A2]">
+                            <p className="mt-1 text-xs text-[#9BA2B0]">
                               {appt.items.map((i) => i.serviceName).join(', ')} ·{' '}
                               <span className="font-mono text-[#F4F4F5]">{formatCentsToBrl(appt.totalCents)}</span>
                             </p>
@@ -473,12 +473,12 @@ function AppointmentsWorkspace({
               {professionals.length === 0 ? (
                 <EmptyState title="Nenhum profissional cadastrado" description="Cadastre pelo menos um profissional ou recurso para abrir agendamentos." />
               ) : (
-                <Card padded={false} className="divide-y divide-[#292E38]">
+                <Card padded={false} className="divide-y divide-[#262A33]">
                   {professionals.map((p) => (
                     <div key={p.id} className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm">
                       <div>
                         <p className="font-medium text-[#F4F4F5]">{p.name}</p>
-                        <p className="text-xs text-[#8E95A2]">{p.roleLabel ?? 'Responsável'} · {p.isActive ? 'Ativo' : 'Inativo'}</p>
+                        <p className="text-xs text-[#9BA2B0]">{p.roleLabel ?? 'Responsável'} · {p.isActive ? 'Ativo' : 'Inativo'}</p>
                       </div>
                       {permissions.canManageScheduleConfig && (
                         <Button
@@ -500,7 +500,7 @@ function AppointmentsWorkspace({
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
                 <h3 className="text-sm font-semibold text-[#F4F4F5]">Horário de funcionamento</h3>
-                <p className="mt-1 text-xs text-[#8E95A2]">Agendamentos fora destes horários são recusados.</p>
+                <p className="mt-1 text-xs text-[#9BA2B0]">Agendamentos fora destes horários são recusados.</p>
                 <div className="mt-4 flex flex-col gap-3">
                   {DAY_OF_WEEK_LABELS.map((label, dow) => {
                     const row = hours.find((h) => h.dayOfWeek === dow) ?? {
@@ -513,7 +513,7 @@ function AppointmentsWorkspace({
                       breakEnd: null,
                     };
                     return (
-                      <div key={dow} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#292E38] pb-3 text-xs">
+                      <div key={dow} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262A33] pb-3 text-xs">
                         <label className="flex items-center gap-2 font-medium text-[#F4F4F5]">
                           <input
                             type="checkbox"
@@ -528,16 +528,16 @@ function AppointmentsWorkspace({
                             <input
                               type="time"
                               aria-label={`Abertura ${label}`}
-                              className="rounded border border-[#292E38] bg-[#14171C] px-2 py-1 text-[#F4F4F5]"
+                              className="rounded border border-[#262A33] bg-[#14161B] px-2 py-1 text-[#F4F4F5]"
                               defaultValue={row.openTime}
                               disabled={!permissions.canManageScheduleConfig}
                               onBlur={(e) => void handleSaveHourRow({ ...row, openTime: e.target.value })}
                             />
-                            <span className="text-[#8E95A2]">às</span>
+                            <span className="text-[#9BA2B0]">às</span>
                             <input
                               type="time"
                               aria-label={`Fechamento ${label}`}
-                              className="rounded border border-[#292E38] bg-[#14171C] px-2 py-1 text-[#F4F4F5]"
+                              className="rounded border border-[#262A33] bg-[#14161B] px-2 py-1 text-[#F4F4F5]"
                               defaultValue={row.closeTime}
                               disabled={!permissions.canManageScheduleConfig}
                               onBlur={(e) => void handleSaveHourRow({ ...row, closeTime: e.target.value })}
@@ -559,9 +559,9 @@ function AppointmentsWorkspace({
                     <Button type="submit" size="sm">Bloquear data</Button>
                   </form>
                 )}
-                <ul className="mt-4 divide-y divide-[#292E38]">
+                <ul className="mt-4 divide-y divide-[#262A33]">
                   {unavailableDates.length === 0 ? (
-                    <li className="py-3 text-xs text-[#8E95A2]">Nenhuma data bloqueada.</li>
+                    <li className="py-3 text-xs text-[#9BA2B0]">Nenhuma data bloqueada.</li>
                   ) : (
                     unavailableDates.map((d) => (
                       <li key={d.id} className="flex items-center justify-between py-2.5 text-xs">
@@ -571,7 +571,7 @@ function AppointmentsWorkspace({
                             type="button"
                             aria-label={`Remover ${d.unavailableDate}`}
                             onClick={() => void removeUnavailableDate({ businessId, id: d.id }).then(loadAll)}
-                            className="text-[#8E95A2] hover:text-[#F87171] cursor-pointer"
+                            className="text-[#9BA2B0] hover:text-[#F87171] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -600,14 +600,14 @@ function AppointmentsWorkspace({
                   <Button type="submit">Cadastrar pet</Button>
                 </form>
               </Card>
-              <Card padded={false} className="divide-y divide-[#292E38]">
+              <Card padded={false} className="divide-y divide-[#262A33]">
                 {pets.length === 0 ? (
-                  <p className="p-5 text-xs text-[#8E95A2]">Nenhum pet cadastrado ainda.</p>
+                  <p className="p-5 text-xs text-[#9BA2B0]">Nenhum pet cadastrado ainda.</p>
                 ) : (
                   pets.map((p) => (
                     <div key={p.id} className="px-5 py-3 text-sm">
                       <span className="font-medium text-[#F4F4F5]">{p.name}</span>{' '}
-                      <span className="text-xs text-[#8E95A2]">· {p.species}{p.breed ? ` (${p.breed})` : ''}</span>
+                      <span className="text-xs text-[#9BA2B0]">· {p.species}{p.breed ? ` (${p.breed})` : ''}</span>
                     </div>
                   ))
                 )}
@@ -631,14 +631,14 @@ function AppointmentsWorkspace({
                   <Button type="submit">Cadastrar veículo</Button>
                 </form>
               </Card>
-              <Card padded={false} className="divide-y divide-[#292E38]">
+              <Card padded={false} className="divide-y divide-[#262A33]">
                 {vehicles.length === 0 ? (
-                  <p className="p-5 text-xs text-[#8E95A2]">Nenhum veículo cadastrado ainda.</p>
+                  <p className="p-5 text-xs text-[#9BA2B0]">Nenhum veículo cadastrado ainda.</p>
                 ) : (
                   vehicles.map((v) => (
                     <div key={v.id} className="px-5 py-3 text-sm">
                       <span className="font-medium text-[#F4F4F5]">{v.brand} {v.model}</span>{' '}
-                      <span className="font-mono text-xs text-[#8E95A2]">{v.plate ?? 'Sem placa'}</span>
+                      <span className="font-mono text-xs text-[#9BA2B0]">{v.plate ?? 'Sem placa'}</span>
                     </div>
                   ))
                 )}
@@ -675,9 +675,9 @@ function AppointmentsWorkspace({
           />
           <div>
             <p className="mb-2 text-xs font-medium text-[#B5BAC4]">Serviços (selecione um ou mais)</p>
-            <div className="grid max-h-40 gap-2 overflow-y-auto rounded-md border border-[#292E38] bg-[#14171C] p-3">
+            <div className="grid max-h-40 gap-2 overflow-y-auto rounded-md border border-[#262A33] bg-[#14161B] p-3">
               {services.length === 0 ? (
-                <p className="text-xs text-[#8E95A2]">Primeiro cadastre um serviço no menu Serviços.</p>
+                <p className="text-xs text-[#9BA2B0]">Primeiro cadastre um serviço no menu Serviços.</p>
               ) : (
                 services.map((s) => (
                   <label key={s.id} className="flex items-center justify-between gap-2 text-xs text-[#F4F4F5] cursor-pointer">

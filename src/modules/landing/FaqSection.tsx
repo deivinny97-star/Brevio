@@ -55,26 +55,26 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="border-b border-[#262A33] bg-[#0B0C0F]">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-20 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-28">
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-5 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-28">
         <div className="lg:col-span-5">
           <p className="pub-reveal-line text-sm font-medium text-[#9DB38F]">
             Dúvidas comuns
           </p>
           <h2
-            className="pub-reveal-line pub-title-gradient mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.08] [text-wrap:balance]"
+            className="pub-reveal-line pub-title-gradient mt-2.5 text-[clamp(1.85rem,4vw,3rem)] leading-[1.08] [text-wrap:balance]"
             style={{ ['--reveal-delay' as string]: '60ms' }}
           >
             Perguntas <span className="pub-serif">frequentes</span>.
           </h2>
           <p
-            className="pub-reveal-line mt-4 max-w-md text-base leading-relaxed text-[#B5BAC4]"
+            className="pub-reveal-line mt-3 max-w-md text-base leading-relaxed text-[#B5BAC4]"
             style={{ ['--reveal-delay' as string]: '120ms' }}
           >
             Respostas diretas sobre como a plataforma funciona hoje para o seu negócio.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 lg:col-span-7">
+        <div className="flex flex-col gap-2.5 sm:gap-3 lg:col-span-7">
           {FAQ_ITEMS.map((item, index) => {
             const isOpen = openIndex === index;
             const triggerId = `faq-trigger-${index}`;

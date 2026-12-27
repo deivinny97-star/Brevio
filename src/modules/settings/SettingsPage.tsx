@@ -267,25 +267,25 @@ export function SettingsPage() {
             title="Perfil do usuário"
             description="Somente você tem acesso a estes dados."
           />
-          <div className="mt-6 grid gap-4 border-t border-[#292E38] pt-6 sm:grid-cols-2 text-sm">
+          <div className="mt-6 grid gap-4 border-t border-[#262A33] pt-6 sm:grid-cols-2 text-sm">
             <div>
-              <p className="text-xs text-[#8E95A2]">E-mail autenticado</p>
+              <p className="text-xs text-[#9BA2B0]">E-mail autenticado</p>
               <p className="mt-1 font-medium text-[#F4F4F5]">{user?.email ?? 'Não autenticado'}</p>
             </div>
             <div>
-              <p className="text-xs text-[#8E95A2]">Identificador da conta (UUID)</p>
+              <p className="text-xs text-[#9BA2B0]">Identificador da conta (UUID)</p>
               <p className="mt-1 font-mono text-xs text-[#B5BAC4]">{user?.id ?? '—'}</p>
             </div>
           </div>
 
           <form
             onSubmit={handleUpdateEmail}
-            className="mt-6 space-y-4 border-t border-[#292E38] pt-6"
+            className="mt-6 space-y-4 border-t border-[#262A33] pt-6"
             noValidate
           >
             <div>
               <p className="text-sm font-medium text-[#F4F4F5]">Alterar e-mail de acesso</p>
-              <p className="mt-1 text-xs text-[#8E95A2]">
+              <p className="mt-1 text-xs text-[#9BA2B0]">
                 A troca é processada pelo Supabase Auth e só entra em vigor após a confirmação pelo
                 link enviado por e-mail.
               </p>
@@ -324,7 +324,7 @@ export function SettingsPage() {
             title="Autenticação em duas etapas (MFA)"
             description="Proteção adicional via aplicativo autenticador (TOTP) gerenciada diretamente pelo Supabase Auth."
           />
-          <div className="mt-6 space-y-4 border-t border-[#292E38] pt-6">
+          <div className="mt-6 space-y-4 border-t border-[#262A33] pt-6">
             {!supabaseStatus.configured ? (
               <Alert tone="warning" title="Requer Supabase Auth configurado">
                 A ativação real de MFA (TOTP) depende das variáveis públicas do Supabase e da
@@ -340,12 +340,12 @@ export function SettingsPage() {
                   <Spinner label="Consultando fatores de segurança..." />
                 ) : (
                   <>
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#292E38] bg-[#14171D] p-4 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#262A33] bg-[#14171D] p-4 text-sm">
                       <div className="flex items-center gap-3">
                         {verifiedCount > 0 ? (
-                          <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0" aria-hidden="true" />
+                          <ShieldCheck className="h-5 w-5 text-[#9DB38F] shrink-0" aria-hidden="true" />
                         ) : (
-                          <ShieldOff className="h-5 w-5 text-[#8E95A2] shrink-0" aria-hidden="true" />
+                          <ShieldOff className="h-5 w-5 text-[#9BA2B0] shrink-0" aria-hidden="true" />
                         )}
                         <div>
                           <p className="font-medium text-[#F4F4F5]">
@@ -353,7 +353,7 @@ export function SettingsPage() {
                               ? 'Verificação em duas etapas ativa'
                               : 'Verificação em duas etapas não ativada'}
                           </p>
-                          <p className="text-xs text-[#8E95A2]">
+                          <p className="text-xs text-[#9BA2B0]">
                             Nível atual da sessão:{' '}
                             <span className="font-mono text-[#B5BAC4]">
                               {mfaStatus?.currentLevel ?? mfaAssuranceLevel ?? '—'}
@@ -365,19 +365,19 @@ export function SettingsPage() {
 
                     {verifiedCount > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#8E95A2]">
+                        <p className="text-xs font-medium text-[#9BA2B0]">
                           Autenticadores ativos
                         </p>
                         {mfaStatus?.verifiedFactors.map((factor) => (
                           <div
                             key={factor.id}
-                            className="flex items-center justify-between gap-3 rounded-md border border-[#292E38] bg-[#191C22] px-4 py-3 text-sm"
+                            className="flex items-center justify-between gap-3 rounded-md border border-[#262A33] bg-[#191C22] px-4 py-3 text-sm"
                           >
                             <div className="min-w-0">
                               <p className="truncate font-medium text-[#F4F4F5]">
                                 {factor.friendlyName}
                               </p>
-                              <p className="text-xs text-[#8E95A2]">
+                              <p className="text-xs text-[#9BA2B0]">
                                 Tipo: {factor.factorType.toUpperCase()}
                               </p>
                             </div>
@@ -419,7 +419,7 @@ export function SettingsPage() {
                     ) : (
                       <form
                         onSubmit={handleConfirmEnrollment}
-                        className="space-y-4 rounded-md border border-[#292E38] bg-[#14171D] p-4"
+                        className="space-y-4 rounded-md border border-[#262A33] bg-[#14171D] p-4"
                         noValidate
                       >
                         <p className="text-sm font-medium text-[#F4F4F5]">
@@ -441,8 +441,8 @@ export function SettingsPage() {
                             </div>
                           )}
                           <div className="min-w-0 flex-1 space-y-2 text-xs">
-                            <p className="text-[#8E95A2]">Chave manual (Base32)</p>
-                            <p className="break-all rounded border border-[#292E38] bg-[#191C22] px-3 py-2 font-mono text-[#F4F4F5]">
+                            <p className="text-[#9BA2B0]">Chave manual (Base32)</p>
+                            <p className="break-all rounded border border-[#262A33] bg-[#191C22] px-3 py-2 font-mono text-[#F4F4F5]">
                               {enrollment.secret || 'Não disponível'}
                             </p>
                           </div>
@@ -487,12 +487,12 @@ export function SettingsPage() {
             title="Sessão e dispositivos"
             description="A sessão é sincronizada entre abas e renovada automaticamente pelo Supabase Auth."
           />
-          <div className="mt-6 space-y-4 border-t border-[#292E38] pt-6 text-sm">
+          <div className="mt-6 space-y-4 border-t border-[#262A33] pt-6 text-sm">
             {sessionError && <Alert tone="danger">{sessionError}</Alert>}
             {sessionFeedback && <Alert tone="success">{sessionFeedback}</Alert>}
 
             <div>
-              <p className="text-xs text-[#8E95A2]">Expiração atual do token de acesso</p>
+              <p className="text-xs text-[#9BA2B0]">Expiração atual do token de acesso</p>
               <p className="mt-1 tabular-nums text-[#B5BAC4]">
                 {formatSessionExpiration(session?.expires_at)}
               </p>
@@ -526,21 +526,21 @@ export function SettingsPage() {
             title="Contexto multiestabelecimento"
             description="A seleção ativa organiza apenas a navegação; toda operação continua validada no banco via RLS."
           />
-          <div className="mt-6 grid gap-4 border-t border-[#292E38] pt-6 sm:grid-cols-3 text-sm">
+          <div className="mt-6 grid gap-4 border-t border-[#262A33] pt-6 sm:grid-cols-3 text-sm">
             <div>
-              <p className="text-xs text-[#8E95A2]">Estabelecimento ativo</p>
+              <p className="text-xs text-[#9BA2B0]">Estabelecimento ativo</p>
               <p className="mt-1 font-medium text-[#F4F4F5]">
                 {activeBusiness?.name ?? 'Nenhum selecionado'}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#8E95A2]">Papel no estabelecimento</p>
+              <p className="text-xs text-[#9BA2B0]">Papel no estabelecimento</p>
               <p className="mt-1 text-[#B5BAC4]">
                 {activeBusiness ? BUSINESS_ROLE_LABELS[activeBusiness.role] : '—'}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#8E95A2]">Vínculos autorizados</p>
+              <p className="text-xs text-[#9BA2B0]">Vínculos autorizados</p>
               <p className="mt-1 tabular-nums text-[#B5BAC4]">{businesses.length}</p>
             </div>
           </div>
@@ -551,11 +551,11 @@ export function SettingsPage() {
             title="Meus dados e privacidade"
             description="Exportação parcial dos dados do titular autenticado (perfil e vínculos autorizados), respeitando o isolamento via RLS."
           />
-          <div className="mt-6 space-y-4 border-t border-[#292E38] pt-6 text-sm">
+          <div className="mt-6 space-y-4 border-t border-[#262A33] pt-6 text-sm">
             {exportError && <Alert tone="danger">{exportError}</Alert>}
             {exportFeedback && <Alert tone="success">{exportFeedback}</Alert>}
 
-            <p className="text-xs text-[#8E95A2]">
+            <p className="text-xs text-[#9BA2B0]">
               O arquivo JSON inclui apenas seu perfil e vínculos de estabelecimento — nunca tokens,
               senhas ou dados de terceiros. Exclusão definitiva e anonimização aguardam validação
               da política formal de retenção e revisão jurídica.
@@ -581,7 +581,7 @@ export function SettingsPage() {
             title="Integração de infraestrutura"
             description="As credenciais administrativas do servidor nunca são expostas no navegador."
           />
-          <div className="mt-6 border-t border-[#292E38] pt-6">
+          <div className="mt-6 border-t border-[#262A33] pt-6">
             {supabaseStatus.configured ? (
               <Alert tone="success" title="Variáveis públicas detectadas">
                 O cliente Supabase está configurado utilizando apenas a chave pública anônima.

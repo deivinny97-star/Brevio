@@ -272,7 +272,7 @@ export function BusinessesPage() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs text-[#8E95A2]">
+                        <p className="text-xs text-[#9BA2B0]">
                           {biz.segmentName}
                           {category ? ` · ${category}` : ''}
                         </p>
@@ -291,25 +291,25 @@ export function BusinessesPage() {
                       </p>
                     )}
 
-                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#292E38] pt-4 text-xs">
+                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#262A33] pt-4 text-xs">
                       <div>
-                        <dt className="text-[#8E95A2]">Seu papel</dt>
+                        <dt className="text-[#9BA2B0]">Seu papel</dt>
                         <dd className="mt-0.5 font-medium text-[#F4F4F5]">
                           {BUSINESS_ROLE_LABELS[biz.role]}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#8E95A2]">Localização</dt>
+                        <dt className="text-[#9BA2B0]">Localização</dt>
                         <dd className="mt-0.5 text-[#B5BAC4]">
                           {locationLabel || 'Não informada'}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#8E95A2]">Telefone</dt>
+                        <dt className="text-[#9BA2B0]">Telefone</dt>
                         <dd className="mt-0.5 text-[#B5BAC4]">{biz.phone || 'Não informado'}</dd>
                       </div>
                       <div>
-                        <dt className="text-[#8E95A2]">E-mail comercial</dt>
+                        <dt className="text-[#9BA2B0]">E-mail comercial</dt>
                         <dd className="mt-0.5 truncate text-[#B5BAC4]">
                           {biz.email || 'Não informado'}
                         </dd>
@@ -317,7 +317,7 @@ export function BusinessesPage() {
                     </dl>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[#292E38] pt-4">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#262A33] pt-4">
                     <Button
                       size="sm"
                       variant={isSelected ? 'secondary' : 'primary'}
@@ -417,7 +417,7 @@ export function BusinessesPage() {
               }
             />
 
-            <div className="flex items-center justify-end gap-3 border-t border-[#292E38] pt-4">
+            <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">
               <Button variant="secondary" disabled={savingEdit} onClick={closeEditModal}>
                 {editingPermissions.canEditOperationalInfo ? 'Cancelar' : 'Fechar'}
               </Button>

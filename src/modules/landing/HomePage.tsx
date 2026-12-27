@@ -23,7 +23,7 @@ import type { SegmentSlug } from '@/src/types/domain';
 function computeInitialFlatFallback(): boolean {
   if (typeof window === 'undefined') return true;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return true;
-  if (window.innerWidth < 480) return true;
+  if (window.innerWidth <= 480) return true;
   const nav = navigator as Navigator & { deviceMemory?: number };
   if (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) {
     return true;
@@ -39,6 +39,7 @@ export function HomePage() {
   const { setSelectedSegmentSlug } = useAuth();
   const rootRef = useRef<HTMLDivElement>(null);
   const [flatPhone, setFlatPhone] = useState<boolean>(computeInitialFlatFallback);
+  const [activeStoryStep, setActiveStoryStep] = useState(0);
 
   useEffect(() => {
     const updateFlat = () => setFlatPhone(computeInitialFlatFallback());
@@ -57,7 +58,10 @@ export function HomePage() {
 
     void import('@/src/components/public/publicMotion').then(({ initPublicMotion }) => {
       if (cancelled || !rootRef.current) return;
-      teardown = initPublicMotion({ root: rootRef.current });
+      teardown = initPublicMotion({
+        root: rootRef.current,
+        onActiveStepChange: setActiveStoryStep,
+      });
     });
 
     return () => {
@@ -83,30 +87,30 @@ export function HomePage() {
 
       <main className="flex-1">
         {/* 2. HERO */}
-        <section className="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20">
+        <section className="relative overflow-hidden pb-10 pt-8 sm:pb-20 sm:pt-14 lg:pb-28 lg:pt-20">
           <div className="pub-grid-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(244,244,245,0.08),transparent_72%)]"
             aria-hidden="true"
           />
 
-          <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-10">
+          <div className="relative mx-auto grid max-w-[1200px] items-center gap-8 px-5 sm:gap-12 sm:px-6 lg:grid-cols-12 lg:gap-10">
             <div className="relative z-10 lg:col-span-7">
               <p className="text-sm font-medium text-[#9DB38F]">
                 Feito para pequenos negócios no Brasil
               </p>
 
               {/* Título e botão principal ficam visíveis imediatamente (sem esperar animação) */}
-              <h1 className="pub-title-gradient mt-4 text-[clamp(2.45rem,6vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.035em] [text-wrap:balance]">
+              <h1 className="pub-title-gradient mt-3 text-[clamp(2.3rem,6vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.035em] [text-wrap:balance]">
                 Agenda, estoque e vendas. Num só{' '}
                 <span className="pub-serif text-[1.08em]">lugar</span>.
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-[1.68] text-[#B5BAC4] sm:text-lg">
+              <p className="mt-4 max-w-xl text-base leading-[1.6] text-[#B5BAC4] sm:mt-6 sm:text-lg sm:leading-[1.68]">
                 Gerencie horários, atendimentos, produtos e caixa pelo celular ou computador, com uma tela adaptada ao seu tipo de negócio.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
+              <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -144,7 +148,11 @@ export function HomePage() {
         <SegmentsMarquee onSelectSegment={handleChooseSegment} />
 
         {/* 4. COMO FUNCIONA (rolagem narrativa) */}
-        <HowItWorksSection flatPhone={flatPhone} />
+        <HowItWorksSection
+          flatPhone={flatPhone}
+          activeIndex={activeStoryStep}
+          onSelectStep={setActiveStoryStep}
+        />
 
         {/* 5. RECURSOS */}
         <FeaturesBentoSection />
@@ -161,17 +169,17 @@ export function HomePage() {
         {/* 9. CHAMADA FINAL */}
         <section className="relative overflow-hidden bg-[#0B0C0F]">
           <div className="pub-grid-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="relative mx-auto max-w-[1000px] px-5 py-24 text-center sm:px-6 lg:py-32">
-            <h2 className="pub-reveal-line pub-title-gradient text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[1.04] [text-wrap:balance]">
+          <div className="relative mx-auto max-w-[1000px] px-5 py-14 text-center sm:px-6 sm:py-20 lg:py-32">
+            <h2 className="pub-reveal-line pub-title-gradient text-[clamp(2.1rem,5.4vw,4.25rem)] leading-[1.04] [text-wrap:balance]">
               Organize seu negócio sem perder <span className="pub-serif">tempo</span>.
             </h2>
             <p
-              className="pub-reveal-line mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#B5BAC4]"
+              className="pub-reveal-line mx-auto mt-4 max-w-lg text-base leading-relaxed text-[#B5BAC4]"
               style={{ ['--reveal-delay' as string]: '80ms' }}
             >
               Crie sua conta, escolha o tipo do seu estabelecimento e comece a configurar o painel.
             </p>
-            <div className="mt-9 flex justify-center">
+            <div className="mt-7 flex justify-center sm:mt-9">
               <button
                 type="button"
                 onClick={() => {

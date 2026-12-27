@@ -155,7 +155,7 @@ function InventoryWorkspace({
               <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2" role="search">
                 <div className="relative flex-1 max-w-md">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E95A2]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9BA2B0]"
                     aria-hidden="true"
                   />
                   <Input
@@ -217,12 +217,12 @@ function InventoryWorkspace({
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate text-base font-semibold text-[#F4F4F5]">{prod.name}</p>
-                          <p className="mt-1 font-mono text-[11px] text-[#8E95A2]">
+                          <p className="mt-1 font-mono text-[11px] text-[#9BA2B0]">
                             {prod.sku ? `SKU: ${prod.sku}` : 'Sem SKU'}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[11px] text-[#8E95A2]">Saldo</p>
+                          <p className="text-[11px] text-[#9BA2B0]">Saldo</p>
                           <p
                             className={
                               isLow
@@ -234,11 +234,11 @@ function InventoryWorkspace({
                           </p>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs text-[#8E95A2] tabular-nums">
+                      <p className="mt-2 text-xs text-[#9BA2B0] tabular-nums">
                         Estoque mínimo: {formatQuantityBr(prod.minStockQuantity)}
                       </p>
 
-                      <div className="mt-4 flex flex-wrap gap-2 border-t border-[#292E38] pt-3">
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-[#262A33] pt-3">
                         {permissions.canMoveInventory && (
                           <>
                             <Button
@@ -284,7 +284,7 @@ function InventoryWorkspace({
               <Card padded={false} className="hidden overflow-hidden md:block">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#292E38] bg-[#14171C] text-xs font-medium text-[#8E95A2]">
+                    <thead className="border-b border-[#262A33] bg-[#14161B] text-xs font-medium text-[#9BA2B0]">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Produto</th>
                         <th scope="col" className="px-5 py-3.5">Categoria</th>
@@ -293,15 +293,15 @@ function InventoryWorkspace({
                         <th scope="col" className="px-5 py-3.5 text-right">Ações</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#292E38]">
+                    <tbody className="divide-y divide-[#262A33]">
                       {balances.items.map((prod) => {
                         const isLow = prod.stockQuantity <= prod.minStockQuantity;
                         return (
-                          <tr key={prod.id} className="hover:bg-[#1D2027]/70 transition-colors">
+                          <tr key={prod.id} className="hover:bg-[#191C22]/70 transition-colors">
                             <td className="px-5 py-3.5">
                               <p className="font-medium text-[#F4F4F5]">{prod.name}</p>
                               {prod.sku && (
-                                <p className="mt-0.5 font-mono text-[11px] text-[#8E95A2]">
+                                <p className="mt-0.5 font-mono text-[11px] text-[#9BA2B0]">
                                   SKU: {prod.sku}
                                 </p>
                               )}
@@ -314,7 +314,7 @@ function InventoryWorkspace({
                                 {formatQuantityBr(prod.stockQuantity)}
                               </span>
                             </td>
-                            <td className="px-5 py-3.5 font-mono text-xs text-[#8E95A2] tabular-nums whitespace-nowrap">
+                            <td className="px-5 py-3.5 font-mono text-xs text-[#9BA2B0] tabular-nums whitespace-nowrap">
                               {formatQuantityBr(prod.minStockQuantity)}
                             </td>
                             <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -365,7 +365,7 @@ function InventoryWorkspace({
                 </div>
               </Card>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E95A2]">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9BA2B0]">
                 <p className="tabular-nums">
                   {balances.totalCount} produto{balances.totalCount === 1 ? '' : 's'} · Página{' '}
                   {balances.page} de {balances.totalPages}
@@ -453,7 +453,7 @@ function InventoryWorkspace({
                         <p className="truncate text-sm font-semibold text-[#F4F4F5]">
                           {mov.productName}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#8E95A2]">
+                        <p className="mt-0.5 text-xs text-[#9BA2B0]">
                           {formatDateTimeBr(mov.createdAt)} · {mov.responsibleName}
                         </p>
                       </div>
@@ -463,20 +463,20 @@ function InventoryWorkspace({
                     </div>
                     <dl className="mt-3 grid grid-cols-3 gap-2 text-xs tabular-nums">
                       <div>
-                        <dt className="text-[#8E95A2]">Qtd.</dt>
+                        <dt className="text-[#9BA2B0]">Qtd.</dt>
                         <dd className="mt-0.5 font-mono text-[#F4F4F5]">
                           {mov.movementType === 'in' ? '+' : mov.movementType === 'out' ? '−' : 'Δ '}
                           {formatQuantityBr(mov.quantity)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#8E95A2]">Anterior</dt>
+                        <dt className="text-[#9BA2B0]">Anterior</dt>
                         <dd className="mt-0.5 font-mono text-[#B5BAC4]">
                           {formatQuantityBr(mov.previousBalance)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#8E95A2]">Posterior</dt>
+                        <dt className="text-[#9BA2B0]">Posterior</dt>
                         <dd className="mt-0.5 font-mono font-semibold text-[#F4F4F5]">
                           {formatQuantityBr(mov.newBalance)}
                         </dd>
@@ -490,7 +490,7 @@ function InventoryWorkspace({
               <Card padded={false} className="hidden overflow-hidden md:block">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#292E38] bg-[#14171C] text-xs font-medium text-[#8E95A2]">
+                    <thead className="border-b border-[#262A33] bg-[#14161B] text-xs font-medium text-[#9BA2B0]">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Data</th>
                         <th scope="col" className="px-5 py-3.5">Produto</th>
@@ -501,16 +501,16 @@ function InventoryWorkspace({
                         <th scope="col" className="px-5 py-3.5">Responsável</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#292E38]">
+                    <tbody className="divide-y divide-[#262A33]">
                       {movements.items.map((mov) => (
-                        <tr key={mov.id} className="hover:bg-[#1D2027]/70 transition-colors">
-                          <td className="px-5 py-3.5 text-xs text-[#8E95A2] tabular-nums whitespace-nowrap">
+                        <tr key={mov.id} className="hover:bg-[#191C22]/70 transition-colors">
+                          <td className="px-5 py-3.5 text-xs text-[#9BA2B0] tabular-nums whitespace-nowrap">
                             {formatDateTimeBr(mov.createdAt)}
                           </td>
                           <td className="px-5 py-3.5">
                             <p className="font-medium text-[#F4F4F5]">{mov.productName}</p>
                             {mov.productSku && (
-                              <p className="mt-0.5 font-mono text-[11px] text-[#8E95A2]">
+                              <p className="mt-0.5 font-mono text-[11px] text-[#9BA2B0]">
                                 SKU: {mov.productSku}
                               </p>
                             )}
@@ -541,7 +541,7 @@ function InventoryWorkspace({
                 </div>
               </Card>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E95A2]">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9BA2B0]">
                 <p className="tabular-nums">
                   {movements.totalCount} movimentação{movements.totalCount === 1 ? '' : 'ões'} · Página{' '}
                   {movements.page} de {movements.totalPages}

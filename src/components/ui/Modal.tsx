@@ -39,7 +39,7 @@ export function Modal({
   return (
     <div
       className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs',
+        'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80',
         scrollable && 'overflow-y-auto'
       )}
       role="dialog"
@@ -49,7 +49,7 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full rounded-lg bg-[#191C22] border border-[#292E38] shadow-2xl',
+          'w-full rounded-xl bg-[#191C22] border border-[#262A33] shadow-2xl',
           scrollable && 'flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden',
           maxWidthClassName
         )}
@@ -57,7 +57,7 @@ export function Modal({
       >
         <div
           className={cn(
-            'flex items-start justify-between gap-4 border-b border-[#292E38] px-6 py-5',
+            'flex items-start justify-between gap-4 border-b border-[#262A33] px-5 py-4 sm:px-6 sm:py-5',
             scrollable && 'shrink-0'
           )}
         >
@@ -69,7 +69,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Fechar janela"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#B5BAC4] hover:text-[#F4F4F5] hover:bg-[#20242C] transition-colors cursor-pointer shrink-0"
+            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] text-[#B5BAC4] hover:text-[#F4F4F5] hover:bg-[#262A33]/60 transition-colors cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -77,7 +77,7 @@ export function Modal({
 
         <div
           className={cn(
-            'px-6 py-5',
+            'px-5 py-4 sm:px-6 sm:py-5',
             scrollable && 'min-h-0 flex-1 overflow-y-auto overscroll-contain'
           )}
         >
@@ -87,7 +87,7 @@ export function Modal({
         {footer && (
           <div
             className={cn(
-              'flex items-center justify-end gap-3 border-t border-[#292E38] px-6 py-4',
+              'flex items-center justify-end gap-3 border-t border-[#262A33] px-5 py-4 sm:px-6',
               scrollable && 'shrink-0 flex-wrap'
             )}
           >

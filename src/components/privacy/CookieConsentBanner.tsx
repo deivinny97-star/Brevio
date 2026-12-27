@@ -14,7 +14,7 @@ interface ToggleRowProps {
 
 function ConsentToggleRow({ title, description, checked, disabled, onChange }: ToggleRowProps) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#292E38] py-4 last:border-b-0">
+    <div className="flex items-start justify-between gap-4 border-b border-[#262A33] py-4 last:border-b-0">
       <div className="min-w-0">
         <p className="text-sm font-medium text-[#F4F4F5]">{title}</p>
         <p className="mt-1 text-xs leading-relaxed text-[#B5BAC4]">{description}</p>
@@ -31,15 +31,15 @@ function ConsentToggleRow({ title, description, checked, disabled, onChange }: T
           className={[
             'h-6 w-11 rounded-full border transition-colors',
             checked
-              ? 'border-[#B5BAC4] bg-[#F4F4F5]'
-              : 'border-[#3A414E] bg-[#101114]',
+              ? 'border-[#9DB38F] bg-[#9DB38F]'
+              : 'border-[#363C49] bg-[#0B0C0F]',
             disabled ? 'opacity-60 cursor-not-allowed' : '',
           ].join(' ')}
         />
         <span
           className={[
             'pointer-events-none absolute left-1 top-[5px] h-4 w-4 rounded-full transition-transform',
-            checked ? 'translate-x-5 bg-[#101114]' : 'translate-x-0 bg-[#8E95A2]',
+            checked ? 'translate-x-5 bg-[#0B0C0F]' : 'translate-x-0 bg-[#B5BAC4]',
           ].join(' ')}
         />
         <span className="sr-only">{title}</span>
@@ -94,39 +94,54 @@ export function CookieConsentBanner() {
         <aside
           ref={bannerRef}
           aria-label="Preferências de cookies"
-          className="fixed inset-x-0 bottom-0 z-50 border-t border-[#292E38] bg-[#191C22]/98 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 z-50 border-t border-[#262A33] bg-[#14161B] md:bg-[#14161B]/95 md:backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
         >
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl text-xs leading-relaxed text-[#B5BAC4]">
-              <p>
-                Utilizamos armazenamento necessário para funcionamento básico e autenticação.
-                Recursos funcionais, analíticos e publicitários permanecem desativados até sua
-                escolha. Consulte a{' '}
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-2.5 px-4 py-3 sm:px-6 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+            <div className="max-w-2xl text-xs leading-snug text-[#B5BAC4]">
+              <p className="line-clamp-3">
+                Usamos armazenamento necessário para o site funcionar. Opcionais só ativam com sua
+                escolha. Veja{' '}
                 <Link
                   to={APP_ROUTES.cookies}
-                  className="font-medium text-[#F4F4F5] underline underline-offset-4"
+                  className="font-medium text-[#F4F4F5] underline underline-offset-2"
                 >
-                  Política de Cookies
+                  Cookies
                 </Link>{' '}
-                e a{' '}
+                e{' '}
                 <Link
                   to={APP_ROUTES.privacy}
-                  className="font-medium text-[#F4F4F5] underline underline-offset-4"
+                  className="font-medium text-[#F4F4F5] underline underline-offset-2"
                 >
-                  Política de Privacidade
+                  Privacidade
                 </Link>
                 .
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button variant="secondary" size="sm" onClick={rejectNonEssential}>
-                Rejeitar não necessários
+            <div className="flex flex-nowrap items-center gap-2 shrink-0">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={rejectNonEssential}
+                aria-label="Rejeitar cookies não necessários"
+                className="min-h-[44px] h-11 px-3 text-xs sm:h-9 sm:min-h-0"
+              >
+                Rejeitar
               </Button>
-              <Button variant="secondary" size="sm" onClick={openPreferencesModal}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={openPreferencesModal}
+                className="min-h-[44px] h-11 px-3 text-xs sm:h-9 sm:min-h-0"
+              >
                 Personalizar
               </Button>
-              <Button variant="secondary" size="sm" onClick={acceptAll}>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={acceptAll}
+                className="min-h-[44px] h-11 flex-1 px-3.5 text-xs font-semibold sm:h-9 sm:min-h-0 sm:flex-none"
+              >
                 Aceitar todos
               </Button>
             </div>

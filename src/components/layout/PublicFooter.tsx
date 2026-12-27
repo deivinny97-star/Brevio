@@ -7,7 +7,7 @@ export function PublicFooter() {
 
   return (
     <footer className="relative overflow-hidden border-t border-[#262A33] bg-[#0B0C0F] pb-20 md:pb-0">
-      <div className="mx-auto max-w-[1200px] px-5 pt-14 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-5 pt-10 sm:px-6 sm:pt-14">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
             <span className="text-base font-semibold tracking-[0.08em] text-[#F4F4F5]">

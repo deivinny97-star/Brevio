@@ -421,20 +421,20 @@ function WorkOrdersWorkspace({
                           order.status === 'canceled'
                             ? 'border-red-500/40 text-red-300'
                             : LOCKED_STATUSES.has(order.status)
-                              ? 'border-emerald-500/40 text-emerald-300'
-                              : 'border-[#292E38] text-[#B5BAC4]'
+                              ? 'border-[#9DB38F]/40 text-[#9DB38F]'
+                              : 'border-[#262A33] text-[#B5BAC4]'
                         }`}
                       >
                         {WORK_ORDER_STATUS_LABELS[order.status]}
                       </span>
                       {LOCKED_STATUSES.has(order.status) && (
-                        <Lock className="h-3.5 w-3.5 text-[#8E95A2]" aria-label="Ordem encerrada" />
+                        <Lock className="h-3.5 w-3.5 text-[#9BA2B0]" aria-label="Ordem encerrada" />
                       )}
                     </div>
                     <p className="text-sm text-[#F4F4F5]">
                       {order.customerName} · {order.vehicleLabel}
                     </p>
-                    <p className="text-xs text-[#8E95A2]">
+                    <p className="text-xs text-[#9BA2B0]">
                       {order.reportedIssue} · Aberta em {formatDateTimeBr(order.createdAt, timezone)}
                     </p>
                   </div>
@@ -444,7 +444,7 @@ function WorkOrdersWorkspace({
                       <p className="text-base font-semibold text-[#F4F4F5]">
                         {formatCentsToBrl(order.totalCents)}
                       </p>
-                      <p className="text-[11px] text-[#8E95A2]">
+                      <p className="text-[11px] text-[#9BA2B0]">
                         {order.items.length} item(ns)
                       </p>
                     </div>
@@ -477,10 +477,10 @@ function WorkOrdersWorkspace({
                   <p className="text-xs text-[#B5BAC4]">
                     Placa: {veh.plate || 'Não informada'} · Cor: {veh.color || '—'}
                   </p>
-                  <p className="text-xs text-[#8E95A2]">
+                  <p className="text-xs text-[#9BA2B0]">
                     Cliente: {customerNameById.get(veh.customerId) ?? 'Cliente'}
                   </p>
-                  {veh.notes && <p className="text-xs text-[#8E95A2]">{veh.notes}</p>}
+                  {veh.notes && <p className="text-xs text-[#9BA2B0]">{veh.notes}</p>}
                 </Card>
               ))}
             </div>
@@ -576,24 +576,24 @@ function WorkOrdersWorkspace({
               </Alert>
             )}
 
-            <div className="space-y-2 border-t border-[#292E38] pt-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#8E95A2]">
+            <div className="space-y-2 border-t border-[#262A33] pt-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA2B0]">
                 Serviços e peças
               </p>
               {selectedOrder.items.length === 0 ? (
-                <p className="text-xs text-[#8E95A2]">Nenhum item lançado ainda.</p>
+                <p className="text-xs text-[#9BA2B0]">Nenhum item lançado ainda.</p>
               ) : (
                 <div className="space-y-2">
                   {selectedOrder.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-[#292E38] bg-[#101114] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-md border border-[#262A33] bg-[#0B0C0F] px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-medium text-[#F4F4F5]">
                           {formatQuantityBr(item.quantity)}x {item.description}
                         </p>
-                        <p className="text-[#8E95A2]">
+                        <p className="text-[#9BA2B0]">
                           {item.itemType === 'part' ? 'Peça / estoque' : 'Serviço'} ·{' '}
                           {formatCentsToBrl(item.unitPriceCents)} un.
                         </p>
@@ -607,7 +607,7 @@ function WorkOrdersWorkspace({
                             type="button"
                             onClick={() => void handleRemoveItem(item.id)}
                             aria-label={`Remover ${item.description}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#8E95A2] hover:bg-[#191C22] hover:text-red-400 cursor-pointer"
+                            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] text-[#9BA2B0] hover:bg-[#191C22] hover:text-red-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -637,9 +637,9 @@ function WorkOrdersWorkspace({
             {!isSelectedLocked && permissions.canManageWorkOrders && (
               <form
                 onSubmit={handleAddItem}
-                className="space-y-3 border-t border-[#292E38] pt-3"
+                className="space-y-3 border-t border-[#262A33] pt-3"
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#8E95A2]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA2B0]">
                   Adicionar item
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -698,9 +698,9 @@ function WorkOrdersWorkspace({
             {permissions.canManageWorkOrders && (
               <form
                 onSubmit={handleStatusUpdate}
-                className="space-y-3 border-t border-[#292E38] pt-3"
+                className="space-y-3 border-t border-[#262A33] pt-3"
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#8E95A2]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA2B0]">
                   Atualizar andamento e diagnóstico
                 </p>
                 <Select

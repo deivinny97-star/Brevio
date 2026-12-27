@@ -242,25 +242,25 @@ export function ProductFormModal({
           disabled={submitting}
         />
 
-        <div className="rounded-md border border-[#292E38] bg-[#14171C] p-4">
+        <div className="rounded-md border border-[#262A33] bg-[#14161B] p-4">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={trackInventory}
               onChange={(e) => setTrackInventory(e.target.checked)}
               disabled={submitting}
-              className="mt-0.5 h-4 w-4 rounded border-[#3A414E] bg-[#101114] accent-[#F4F4F5]"
+              className="mt-0.5 h-4 w-4 rounded border-[#363C49] bg-[#0B0C0F] accent-[#F4F4F5]"
             />
             <span className="text-sm">
               <span className="block font-medium text-[#F4F4F5]">Controlar estoque deste produto</span>
-              <span className="block text-xs text-[#8E95A2]">
+              <span className="block text-xs text-[#9BA2B0]">
                 Desmarque para itens sob demanda ou sem necessidade de saldo físico.
               </span>
             </span>
           </label>
 
           {trackInventory && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 border-t border-[#292E38] pt-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 border-t border-[#262A33] pt-4">
               <Input
                 label="Estoque mínimo"
                 inputMode="decimal"
@@ -295,9 +295,9 @@ export function ProductFormModal({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="product-description" className="text-sm font-medium text-[#F4F4F5]">
-              Descrição <span className="text-xs font-normal text-[#8E95A2]">(opcional)</span>
+              Descrição <span className="text-xs font-normal text-[#9BA2B0]">(opcional)</span>
             </label>
-            <span className="text-[11px] tabular-nums text-[#8E95A2]">{description.length}/1000</span>
+            <span className="text-[11px] tabular-nums text-[#9BA2B0]">{description.length}/1000</span>
           </div>
           <textarea
             id="product-description"
@@ -310,7 +310,7 @@ export function ProductFormModal({
               setFieldErrors((prev) => ({ ...prev, description: undefined }));
             }}
             disabled={submitting}
-            className="w-full rounded-md bg-[#101114] border border-[#292E38] hover:border-[#3A414E] focus:border-[#B5BAC4] px-3.5 py-2.5 text-sm text-[#F4F4F5] placeholder:text-[#8E95A2] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] disabled:opacity-50 resize-y"
+            className="w-full rounded-[10px] bg-[#0B0C0F] border border-[#262A33] hover:border-[#363C49] focus:border-[#B5BAC4] px-3.5 py-2.5 text-base md:text-sm text-[#F4F4F5] placeholder:text-[#9BA2B0] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] disabled:opacity-50 resize-y"
           />
           {fieldErrors.description && (
             <p className="text-xs text-[#F87171]" role="alert">

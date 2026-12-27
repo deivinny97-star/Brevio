@@ -116,6 +116,9 @@ export function PlansPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-[#B5BAC4]">
+            O convite de equipe ainda não está disponível.
+          </p>
         </section>
       </main>
 

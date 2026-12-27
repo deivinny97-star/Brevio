@@ -221,7 +221,7 @@ function BusinessMembersContent({ businessId }: { businessId: string }) {
             />
           </div>
         ) : (
-          <div className="mt-6 divide-y divide-[#292E38] border-t border-[#292E38]">
+          <div className="mt-6 divide-y divide-[#262A33] border-t border-[#262A33]">
             {members.map((member) => {
               const lastOwner = isLastActiveOwner(member);
               const isSelf = user?.id === member.userId;
@@ -238,7 +238,7 @@ function BusinessMembersContent({ businessId }: { businessId: string }) {
                         {member.fullName}
                         {isSelf ? ' (você)' : ''}
                       </p>
-                      <span className="text-xs text-[#8E95A2]">
+                      <span className="text-xs text-[#9BA2B0]">
                         {member.isActive ? 'Ativo' : 'Inativo'}
                       </span>
                     </div>
@@ -246,7 +246,7 @@ function BusinessMembersContent({ businessId }: { businessId: string }) {
                       {member.email ?? 'E-mail oculto por política de menor privilégio'}
                     </p>
                     {lastOwner && (
-                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#8E95A2]">
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#9BA2B0]">
                         <Shield className="h-3 w-3" aria-hidden="true" />
                         Último proprietário ativo (protegido)
                       </p>

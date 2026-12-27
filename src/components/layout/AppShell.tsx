@@ -92,25 +92,25 @@ export function AppShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#101114] border-r border-[#292E38]">
-      <div className="flex h-16 items-center justify-between px-6 border-b border-[#292E38]">
+    <div className="flex h-full flex-col bg-[#0B0C0F] border-r border-[#262A33]">
+      <div className="flex h-16 items-center justify-between px-5 sm:px-6 border-b border-[#262A33]">
         <Link
           to={APP_ROUTES.home}
-          className="font-display text-base font-bold tracking-[0.06em] text-[#F4F4F5] whitespace-nowrap"
+          className="font-display text-base font-semibold tracking-[0.06em] text-[#F4F4F5] whitespace-nowrap"
         >
           BREVIO
         </Link>
         <button
           type="button"
-          className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-md text-[#B5BAC4] hover:text-[#F4F4F5] cursor-pointer"
+          className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-[#B5BAC4] hover:bg-[#14161B] hover:text-[#F4F4F5] cursor-pointer"
           aria-label="Fechar navegação"
           onClick={() => setSidebarOpen(false)}
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-5 sm:py-6">
         <BusinessSwitcher onNavigate={() => setSidebarOpen(false)} />
 
         <nav aria-label="Menu do sistema" className="flex flex-col gap-1">
@@ -123,13 +123,16 @@ export function AppShell({
                 to={item.to}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  'flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors whitespace-nowrap',
+                  'flex min-h-[44px] h-11 lg:min-h-[40px] lg:h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors whitespace-nowrap',
                   active
-                    ? 'bg-[#191C22] text-[#F4F4F5] border border-[#292E38]'
-                    : 'text-[#B5BAC4] hover:bg-[#191C22]/60 hover:text-[#F4F4F5] border border-transparent'
+                    ? 'bg-[#191C22] text-[#F4F4F5] border border-[#262A33]'
+                    : 'text-[#B5BAC4] hover:bg-[#14161B] hover:text-[#F4F4F5] border border-transparent'
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon
+                  className={cn('h-4 w-4 shrink-0', active ? 'text-[#9DB38F]' : 'text-[#B5BAC4]')}
+                  aria-hidden="true"
+                />
                 <span>{item.label}</span>
               </Link>
             );
@@ -137,17 +140,17 @@ export function AppShell({
         </nav>
 
         {activeSegment && (
-          <div className="mt-8 border-t border-[#292E38] pt-6">
-            <p className="px-2 text-xs text-[#8E95A2]">
+          <div className="mt-7 border-t border-[#262A33] pt-5">
+            <p className="px-2 text-xs text-[#9BA2B0]">
               Segmento ativo · {activeSegment.name}
             </p>
           </div>
         )}
       </div>
 
-      <div className="border-t border-[#292E38] p-4">
+      <div className="border-t border-[#262A33] p-4">
         {user ? (
-          <div className="flex items-center justify-between gap-2 px-2">
+          <div className="flex items-center justify-between gap-2 px-1">
             <div className="min-w-0">
               <p className="truncate text-xs font-medium text-[#F4F4F5]">{user.email}</p>
             </div>
@@ -156,16 +159,16 @@ export function AppShell({
               onClick={handleSignOut}
               disabled={signingOut}
               aria-busy={signingOut}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+              className="inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-[10px] text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
               aria-label="Sair da conta"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ) : (
           <Link
             to={APP_ROUTES.login}
-            className="flex h-10 w-full items-center justify-center rounded-md border border-[#292E38] bg-[#191C22] text-xs font-medium text-[#F4F4F5] hover:bg-[#20242C] transition-colors"
+            className="flex min-h-[44px] h-11 w-full items-center justify-center rounded-[10px] border border-[#262A33] bg-[#14161B] text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors"
           >
             Entrar na conta
           </Link>
@@ -175,12 +178,12 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#101114] text-[#F4F4F5]">
+    <div className="flex min-h-screen bg-[#0B0C0F] text-[#F4F4F5] overflow-x-clip">
       <aside className="hidden lg:block lg:w-64 lg:shrink-0">{sidebarContent}</aside>
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-50 flex lg:hidden bg-black/70"
+          className="fixed inset-0 z-50 flex lg:hidden bg-black/80"
           onClick={() => setSidebarOpen(false)}
         >
           <aside className="w-72 max-w-[85vw] h-full" onClick={(e) => e.stopPropagation()}>
@@ -190,26 +193,26 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between gap-4 border-b border-[#292E38] bg-[#101114] px-6">
+        <header className="flex min-h-[64px] items-center justify-between gap-3 border-b border-[#262A33] bg-[#0B0C0F] px-4 py-2 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#292E38] bg-[#191C22] text-[#F4F4F5] cursor-pointer shrink-0"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#262A33] bg-[#14161B] text-[#F4F4F5] hover:bg-[#191C22] cursor-pointer shrink-0"
               aria-label="Abrir navegação"
               onClick={() => setSidebarOpen(true)}
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-xs text-[#8E95A2]">{breadcrumb}</p>
-              <h1 className="truncate text-base font-semibold text-[#F4F4F5]">{title}</h1>
+              <p className="truncate text-xs text-[#9BA2B0]">{breadcrumb}</p>
+              <h1 className="truncate text-base font-semibold text-[#F4F4F5] tracking-tight">{title}</h1>
             </div>
           </div>
 
           {headerAction && <div className="shrink-0">{headerAction}</div>}
         </header>
 
-        <main className="flex-1 p-6 lg:p-8">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
           {signOutError && (
             <Alert tone="danger" className="mb-6">
               {signOutError}

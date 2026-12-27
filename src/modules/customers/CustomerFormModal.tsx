@@ -153,9 +153,9 @@ export function CustomerFormModal({
               htmlFor="customer-notes"
               className="text-sm font-medium text-[#F4F4F5] leading-tight"
             >
-              Observações <span className="text-xs font-normal text-[#8E95A2]">(opcional)</span>
+              Observações <span className="text-xs font-normal text-[#9BA2B0]">(opcional)</span>
             </label>
-            <span className="text-[11px] tabular-nums text-[#8E95A2]">
+            <span className="text-[11px] tabular-nums text-[#9BA2B0]">
               {notes.length}/{MAX_NOTES_LENGTH}
             </span>
           </div>
@@ -171,7 +171,7 @@ export function CustomerFormModal({
             }}
             disabled={submitting}
             aria-invalid={Boolean(fieldErrors.notes)}
-            className="w-full rounded-md bg-[#101114] border border-[#292E38] hover:border-[#3A414E] focus:border-[#B5BAC4] px-3.5 py-2.5 text-sm text-[#F4F4F5] placeholder:text-[#8E95A2] transition-colors duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] focus-visible:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed resize-y"
+            className="w-full rounded-[10px] bg-[#0B0C0F] border border-[#262A33] hover:border-[#363C49] focus:border-[#B5BAC4] px-3.5 py-2.5 text-base md:text-sm text-[#F4F4F5] placeholder:text-[#9BA2B0] transition-colors duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] focus-visible:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed resize-y"
           />
           {fieldErrors.notes && (
             <p className="text-xs text-[#F87171]" role="alert">
@@ -180,7 +180,7 @@ export function CustomerFormModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#292E38] pt-4">
+        <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">
           <Button variant="secondary" disabled={submitting} onClick={handleClose}>
             Cancelar
           </Button>

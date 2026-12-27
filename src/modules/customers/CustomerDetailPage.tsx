@@ -127,7 +127,7 @@ function CustomerDetailContent({
         <div className="mt-4">
           <Link
             to={APP_ROUTES.customers}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#292E38] bg-[#191C22] px-3.5 text-xs font-medium text-[#F4F4F5] hover:border-[#3A414E]"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3.5 text-xs font-medium text-[#F4F4F5] hover:border-[#363C49]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Voltar para clientes
@@ -190,39 +190,39 @@ function CustomerDetailContent({
           }
         />
 
-        <dl className="mt-6 grid gap-5 border-t border-[#292E38] pt-6 sm:grid-cols-2 text-sm">
+        <dl className="mt-6 grid gap-5 border-t border-[#262A33] pt-6 sm:grid-cols-2 text-sm">
           <div>
-            <dt className="text-xs text-[#8E95A2]">Telefone</dt>
+            <dt className="text-xs text-[#9BA2B0]">Telefone</dt>
             <dd className="mt-1 text-[#F4F4F5] tabular-nums">{customer.phone ?? 'Não informado'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-[#8E95A2]">E-mail</dt>
+            <dt className="text-xs text-[#9BA2B0]">E-mail</dt>
             <dd className="mt-1 text-[#F4F4F5] break-all">{customer.email ?? 'Não informado'}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs text-[#8E95A2]">Observações</dt>
+            <dt className="text-xs text-[#9BA2B0]">Observações</dt>
             <dd className="mt-1 whitespace-pre-wrap text-[#B5BAC4] leading-relaxed">
               {customer.notes ?? 'Nenhuma observação cadastrada.'}
             </dd>
           </div>
         </dl>
 
-        <dl className="mt-6 grid gap-4 border-t border-[#292E38] pt-6 sm:grid-cols-3 text-xs">
+        <dl className="mt-6 grid gap-4 border-t border-[#262A33] pt-6 sm:grid-cols-3 text-xs">
           <div>
-            <dt className="text-[#8E95A2]">Data de cadastro</dt>
+            <dt className="text-[#9BA2B0]">Data de cadastro</dt>
             <dd className="mt-1 tabular-nums text-[#B5BAC4]">
               {formatDateTimeBr(customer.createdAt)}
             </dd>
           </div>
           <div>
-            <dt className="text-[#8E95A2]">Última atualização</dt>
+            <dt className="text-[#9BA2B0]">Última atualização</dt>
             <dd className="mt-1 tabular-nums text-[#B5BAC4]">
               {formatDateTimeBr(customer.updatedAt)}
             </dd>
           </div>
           {!customer.isActive && (
             <div>
-              <dt className="text-[#8E95A2]">Arquivado em</dt>
+              <dt className="text-[#9BA2B0]">Arquivado em</dt>
               <dd className="mt-1 tabular-nums text-[#B5BAC4]">
                 {formatDateTimeBr(customer.archivedAt)}
               </dd>

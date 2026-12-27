@@ -12,7 +12,7 @@ export function Spinner({ label = 'Carregando...', className }: { label?: string
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-[#20242C]', className)} aria-hidden="true" />;
+  return <div className={cn('animate-pulse rounded-[10px] bg-[#191C22]', className)} aria-hidden="true" />;
 }
 
 export function EmptyState({
@@ -29,7 +29,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-lg border border-dashed border-[#292E38] bg-[#191C22]/50 px-6 py-12 text-center',
+        'flex flex-col items-center justify-center rounded-xl border border-dashed border-[#262A33] bg-[#14161B] px-6 py-10 text-center',
         className
       )}
     >
@@ -59,7 +59,7 @@ export function SegmentedTabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={cn('inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-md bg-[#101114] p-1 border border-[#292E38]', className)}
+      className={cn('inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-[10px] bg-[#0B0C0F] p-1 border border-[#262A33]', className)}
     >
       {items.map((item) => {
         const active = item.value === value;
@@ -71,10 +71,10 @@ export function SegmentedTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              'h-8 rounded px-3.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer',
+              'min-h-[44px] h-11 sm:min-h-[34px] sm:h-[34px] rounded-[8px] px-3.5 text-sm sm:text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer',
               active
-                ? 'bg-[#22262E] text-[#F4F4F5]'
-                : 'text-[#8E95A2] hover:text-[#F4F4F5]'
+                ? 'bg-[#191C22] text-[#F4F4F5] border border-[#262A33]'
+                : 'text-[#B5BAC4] hover:text-[#F4F4F5] border border-transparent'
             )}
           >
             {item.label}

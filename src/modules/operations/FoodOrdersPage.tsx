@@ -500,15 +500,15 @@ function FoodOrdersWorkspace({
                         <p className="text-sm font-semibold text-[#F4F4F5]">
                           Pedido #{order.orderNumber}
                         </p>
-                        <span className="rounded-md border border-[#292E38] px-2 py-0.5 text-xs text-[#F4F4F5]">
+                        <span className="rounded-md border border-[#262A33] px-2 py-0.5 text-xs text-[#F4F4F5]">
                           {FOOD_ORDER_STATUS_LABELS[order.status]}
                         </span>
-                        <span className="text-xs text-[#8E95A2]">
+                        <span className="text-xs text-[#9BA2B0]">
                           {FOOD_ORDER_MODE_LABELS[order.mode]}
                           {order.tableLabel ? ` · ${order.tableLabel}` : ''}
                         </span>
                       </div>
-                      <p className="text-xs text-[#8E95A2]">
+                      <p className="text-xs text-[#9BA2B0]">
                         {order.customerName ?? 'Balcão'} ·{' '}
                         {formatDateTimeBr(order.createdAt, timezone)}
                       </p>
@@ -518,7 +518,7 @@ function FoodOrdersWorkspace({
                     </p>
                   </div>
 
-                  <div className="space-y-1 border-t border-[#292E38] pt-2 text-xs text-[#B5BAC4]">
+                  <div className="space-y-1 border-t border-[#262A33] pt-2 text-xs text-[#B5BAC4]">
                     {order.items.map((item) => (
                       <div key={item.id} className="flex justify-between gap-2">
                         <span>
@@ -583,7 +583,7 @@ function FoodOrdersWorkspace({
                           <p className="text-base font-semibold text-[#F4F4F5]">
                             #{order.orderNumber}
                           </p>
-                          <p className="text-xs text-[#8E95A2]">
+                          <p className="text-xs text-[#9BA2B0]">
                             {FOOD_ORDER_MODE_LABELS[order.mode]}
                             {order.tableLabel ? ` · ${order.tableLabel}` : ''}
                           </p>
@@ -598,7 +598,7 @@ function FoodOrdersWorkspace({
                         {FOOD_ORDER_STATUS_LABELS[order.status]}
                       </p>
 
-                      <ul className="space-y-1.5 border-t border-[#292E38] pt-2 text-sm text-[#F4F4F5]">
+                      <ul className="space-y-1.5 border-t border-[#262A33] pt-2 text-sm text-[#F4F4F5]">
                         {order.items.map((item) => (
                           <li key={item.id}>
                             <span className="font-semibold">
@@ -652,7 +652,7 @@ function FoodOrdersWorkspace({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-semibold text-[#F4F4F5]">{table.label}</p>
-                      <p className="text-xs text-[#8E95A2]">{table.capacity} lugar(es)</p>
+                      <p className="text-xs text-[#9BA2B0]">{table.capacity} lugar(es)</p>
                     </div>
                     <span
                       className={`rounded-md border px-2 py-0.5 text-xs ${
@@ -660,7 +660,7 @@ function FoodOrdersWorkspace({
                           ? 'border-amber-500/40 text-amber-300'
                           : table.status === 'reserved'
                             ? 'border-sky-500/40 text-sky-300'
-                            : 'border-emerald-500/40 text-emerald-300'
+                            : 'border-[#9DB38F]/40 text-[#9DB38F]'
                       }`}
                     >
                       {DINING_TABLE_STATUS_LABELS[table.status]}
@@ -697,7 +697,7 @@ function FoodOrdersWorkspace({
                 <Card key={mod.id} className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold text-[#F4F4F5]">{mod.name}</p>
-                    <p className="text-xs text-[#8E95A2]">
+                    <p className="text-xs text-[#9BA2B0]">
                       {PRODUCT_MODIFIER_TYPE_LABELS[mod.modifierType]}
                     </p>
                   </div>
@@ -759,8 +759,8 @@ function FoodOrdersWorkspace({
             />
           </div>
 
-          <div className="space-y-3 rounded-md border border-[#292E38] bg-[#101114] p-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#8E95A2]">
+          <div className="space-y-3 rounded-md border border-[#262A33] bg-[#0B0C0F] p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA2B0]">
               Adicionar item ao pedido
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -787,7 +787,7 @@ function FoodOrdersWorkspace({
 
             {modifiers.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs text-[#8E95A2]">
+                <p className="text-xs text-[#9BA2B0]">
                   {isPizzeria
                     ? 'Tamanhos, sabores, bordas e adicionais:'
                     : 'Combos e adicionais:'}
@@ -803,7 +803,7 @@ function FoodOrdersWorkspace({
                         className={`rounded-md border px-2.5 py-1 text-xs cursor-pointer transition-colors ${
                           checked
                             ? 'border-[#F4F4F5] bg-[#191C22] text-[#F4F4F5]'
-                            : 'border-[#292E38] bg-[#191C22]/40 text-[#B5BAC4]'
+                            : 'border-[#262A33] bg-[#14161B] text-[#B5BAC4]'
                         }`}
                       >
                         {mod.name}
@@ -833,14 +833,14 @@ function FoodOrdersWorkspace({
               {draftItems.map((it) => (
                 <div
                   key={it.key}
-                  className="flex items-center justify-between gap-2 rounded-md border border-[#292E38] px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-md border border-[#262A33] px-3 py-2 text-xs"
                 >
                   <div>
                     <p className="font-medium text-[#F4F4F5]">
                       {formatQuantityBr(it.quantity)}x {it.productName}
                     </p>
                     {it.modifierIds.length > 0 && (
-                      <p className="text-[#8E95A2]">
+                      <p className="text-[#9BA2B0]">
                         {it.modifierIds
                           .map((id) => modifierById.get(id)?.name)
                           .filter(Boolean)
@@ -851,7 +851,7 @@ function FoodOrdersWorkspace({
                   <button
                     type="button"
                     onClick={() => setDraftItems((prev) => prev.filter((x) => x.key !== it.key))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#8E95A2] hover:text-red-400 cursor-pointer"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] text-[#9BA2B0] hover:text-red-400 cursor-pointer"
                     aria-label="Remover item"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

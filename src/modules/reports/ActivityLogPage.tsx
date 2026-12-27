@@ -146,7 +146,7 @@ export function ActivityLogPage() {
         permissions.canViewReports ? (
           <Link
             to={APP_ROUTES.reports}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#292E38] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#20242C] transition-colors whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262A33] bg-[#191C22] px-3 text-xs font-medium text-[#F4F4F5] hover:bg-[#191C22] transition-colors whitespace-nowrap"
           >
             <span>Abrir relatórios</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function ActivityLogPage() {
                   {alerts.map((item) => (
                     <div
                       key={item.id}
-                      className={`flex items-start justify-between gap-3 rounded-lg border p-4 ${
+                      className={`flex items-start justify-between gap-3 rounded-xl border p-4 ${
                         item.severity === 'danger'
                           ? 'border-[#7F1D1D] bg-[#1F1214]'
                           : 'border-[#78350F] bg-[#1E1912]'
@@ -252,7 +252,7 @@ export function ActivityLogPage() {
             </Alert>
           ) : (
             <Card padded={false}>
-              <div className="border-b border-[#292E38] p-5">
+              <div className="border-b border-[#262A33] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ export function ActivityLogPage() {
                         Histórico de atividades (imutável)
                       </h2>
                     </div>
-                    <p className="mt-1 text-xs text-[#8E95A2]">
+                    <p className="mt-1 text-xs text-[#9BA2B0]">
                       Eventos críticos não podem ser editados nem excluídos. Senhas, tokens e
                       segredos não são gravados na auditoria.
                     </p>
@@ -337,7 +337,7 @@ export function ActivityLogPage() {
                 <>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-[#292E38] bg-[#14171D] text-xs text-[#8E95A2]">
+                      <thead className="border-b border-[#262A33] bg-[#14171D] text-xs text-[#9BA2B0]">
                         <tr>
                           <th className="px-5 py-3 font-medium">Ação</th>
                           <th className="px-4 py-3 font-medium">Área</th>
@@ -346,9 +346,9 @@ export function ActivityLogPage() {
                           <th className="px-5 py-3 text-right font-medium">Data e hora</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#292E38]">
+                      <tbody className="divide-y divide-[#262A33]">
                         {logs.map((entry) => (
-                          <tr key={entry.id} className="hover:bg-[#20242C]/50">
+                          <tr key={entry.id} className="hover:bg-[#14161B]">
                             <td className="px-5 py-3 font-medium text-[#F4F4F5]">
                               {AUDIT_ACTION_LABELS[entry.action] ?? entry.action}
                             </td>
@@ -356,10 +356,10 @@ export function ActivityLogPage() {
                               {AUDIT_ENTITY_LABELS[entry.entityType] ?? entry.entityType}
                             </td>
                             <td className="px-4 py-3 text-[#B5BAC4]">{entry.actorName}</td>
-                            <td className="px-4 py-3 text-xs text-[#8E95A2]">
+                            <td className="px-4 py-3 text-xs text-[#9BA2B0]">
                               {summarizeMetadata(entry.metadata)}
                             </td>
-                            <td className="px-5 py-3 text-right text-xs tabular-nums text-[#8E95A2]">
+                            <td className="px-5 py-3 text-right text-xs tabular-nums text-[#9BA2B0]">
                               {formatDateTimeBr(entry.createdAt)}
                             </td>
                           </tr>
@@ -369,8 +369,8 @@ export function ActivityLogPage() {
                   </div>
 
                   {totalPages > 1 && (
-                    <div className="flex items-center justify-between border-t border-[#292E38] px-5 py-3">
-                      <p className="text-xs text-[#8E95A2]">{totalCount} evento(s)</p>
+                    <div className="flex items-center justify-between border-t border-[#262A33] px-5 py-3">
+                      <p className="text-xs text-[#9BA2B0]">{totalCount} evento(s)</p>
                       <div className="flex items-center gap-2">
                         <Button
                           type="button"

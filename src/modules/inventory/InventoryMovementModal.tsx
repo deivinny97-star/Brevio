@@ -174,10 +174,10 @@ export function InventoryMovementModal({
 
         {product && previewBalance !== null && (
           <div
-            className="flex items-center justify-between rounded-md border border-[#292E38] bg-[#14171C] px-4 py-3 text-xs"
+            className="flex items-center justify-between rounded-md border border-[#262A33] bg-[#14161B] px-4 py-3 text-xs"
             aria-live="polite"
           >
-            <span className="text-[#8E95A2]">Saldo previsto após confirmar (calculado no servidor)</span>
+            <span className="text-[#9BA2B0]">Saldo previsto após confirmar (calculado no servidor)</span>
             <span
               className={
                 previewBalance < 0
@@ -195,7 +195,7 @@ export function InventoryMovementModal({
             <label htmlFor="movement-reason" className="text-sm font-medium text-[#F4F4F5]">
               Motivo <span className="text-[#F87171]">*</span>
             </label>
-            <span className="text-[11px] tabular-nums text-[#8E95A2]">{reason.length}/300</span>
+            <span className="text-[11px] tabular-nums text-[#9BA2B0]">{reason.length}/300</span>
           </div>
           <textarea
             id="movement-reason"
@@ -208,7 +208,7 @@ export function InventoryMovementModal({
               setFieldErrors((prev) => ({ ...prev, reason: undefined }));
             }}
             disabled={submitting}
-            className="w-full rounded-md bg-[#101114] border border-[#292E38] hover:border-[#3A414E] focus:border-[#B5BAC4] px-3.5 py-2.5 text-sm text-[#F4F4F5] placeholder:text-[#8E95A2] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] disabled:opacity-50 resize-y"
+            className="w-full rounded-[10px] bg-[#0B0C0F] border border-[#262A33] hover:border-[#363C49] focus:border-[#B5BAC4] px-3.5 py-2.5 text-base md:text-sm text-[#F4F4F5] placeholder:text-[#9BA2B0] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] disabled:opacity-50 resize-y"
           />
           {fieldErrors.reason && (
             <p className="text-xs text-[#F87171]" role="alert">
@@ -217,11 +217,11 @@ export function InventoryMovementModal({
           )}
         </div>
 
-        <p className="text-xs text-[#8E95A2]">
+        <p className="text-xs text-[#9BA2B0]">
           O histórico é imutável e registra automaticamente data, responsável, saldo anterior e saldo posterior no banco de dados.
         </p>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#292E38] pt-4">
+        <div className="flex items-center justify-end gap-3 border-t border-[#262A33] pt-4">
           <Button variant="secondary" disabled={submitting} onClick={handleClose}>
             Cancelar
           </Button>

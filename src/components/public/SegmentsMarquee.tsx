@@ -14,7 +14,7 @@ export function SegmentsMarquee({ onSelectSegment }: SegmentsMarqueeProps) {
     <section
       id="segmentos"
       aria-label="12 tipos de negócio atendidos"
-      className="border-y border-[#262A33] bg-[#0B0C0F] py-10 overflow-hidden"
+      className="border-y border-[#262A33] bg-[#0B0C0F] py-7 sm:py-10 overflow-hidden"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
         <p className="text-center text-sm text-[#B5BAC4]">
@@ -23,7 +23,7 @@ export function SegmentsMarquee({ onSelectSegment }: SegmentsMarqueeProps) {
       </div>
 
       <div
-        className="pub-marquee relative mt-6 w-full overflow-hidden"
+        className="pub-marquee relative mt-4 sm:mt-6 w-full overflow-hidden"
         data-paused={paused ? 'true' : 'false'}
         onTouchStart={() => setPaused((prev) => !prev)}
       >

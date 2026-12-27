@@ -167,7 +167,7 @@ function CategoriesWorkspace({
             <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2" role="search">
               <div className="relative flex-1 max-w-md">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E95A2]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9BA2B0]"
                   aria-hidden="true"
                 />
                 <Input
@@ -191,7 +191,7 @@ function CategoriesWorkspace({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#292E38] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#262A33] pt-4">
             <div className="w-full sm:w-56">
               <Select
                 aria-label="Filtrar por escopo"
@@ -244,7 +244,7 @@ function CategoriesWorkspace({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold text-[#F4F4F5]">{cat.name}</p>
-                    <p className="mt-1 text-xs text-[#8E95A2]">{CATEGORY_SCOPE_LABELS[cat.scope]}</p>
+                    <p className="mt-1 text-xs text-[#9BA2B0]">{CATEGORY_SCOPE_LABELS[cat.scope]}</p>
                   </div>
                   <span className="shrink-0 text-xs font-medium text-[#B5BAC4]">
                     {cat.isActive ? 'Ativa' : 'Inativa'}
@@ -254,7 +254,7 @@ function CategoriesWorkspace({
                   <p className="mt-2 text-xs text-[#B5BAC4]">{cat.description}</p>
                 )}
                 {permissions.canManageCatalog && (
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#292E38] pt-3">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#262A33] pt-3">
                     <Button
                       size="sm"
                       variant="secondary"
@@ -289,7 +289,7 @@ function CategoriesWorkspace({
           <Card padded={false} className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#292E38] bg-[#14171C] text-xs font-medium text-[#8E95A2]">
+                <thead className="border-b border-[#262A33] bg-[#14161B] text-xs font-medium text-[#9BA2B0]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Nome</th>
                     <th scope="col" className="px-5 py-3.5">Aplicável a</th>
@@ -298,14 +298,14 @@ function CategoriesWorkspace({
                     <th scope="col" className="px-5 py-3.5 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#292E38]">
+                <tbody className="divide-y divide-[#262A33]">
                   {items.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-[#1D2027]/70 transition-colors">
+                    <tr key={cat.id} className="hover:bg-[#191C22]/70 transition-colors">
                       <td className="px-5 py-3.5 font-medium text-[#F4F4F5]">{cat.name}</td>
                       <td className="px-5 py-3.5 text-xs text-[#B5BAC4] whitespace-nowrap">
                         {CATEGORY_SCOPE_LABELS[cat.scope]}
                       </td>
-                      <td className="px-5 py-3.5 text-[#8E95A2] max-w-xs truncate">
+                      <td className="px-5 py-3.5 text-[#9BA2B0] max-w-xs truncate">
                         {cat.description ?? '—'}
                       </td>
                       <td className="px-5 py-3.5 text-xs text-[#B5BAC4] whitespace-nowrap">
@@ -336,7 +336,7 @@ function CategoriesWorkspace({
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-xs text-[#8E95A2]">Somente leitura</span>
+                          <span className="text-xs text-[#9BA2B0]">Somente leitura</span>
                         )}
                       </td>
                     </tr>
@@ -346,7 +346,7 @@ function CategoriesWorkspace({
             </div>
           </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E95A2]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9BA2B0]">
             <p className="tabular-nums">
               {totalCount} categoria{totalCount === 1 ? '' : 's'} · Página {page} de {totalPages}
             </p>

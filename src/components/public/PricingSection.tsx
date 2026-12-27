@@ -39,24 +39,24 @@ export function PricingSection({
       <div
         className={cn(
           'mx-auto max-w-[1200px] px-5 sm:px-6',
-          standalone ? 'py-8' : 'py-20 lg:py-28'
+          standalone ? 'py-6 sm:py-8' : 'py-12 sm:py-16 lg:py-28'
         )}
       >
         <div className={cn('max-w-2xl', !standalone && 'mx-auto text-center')}>
           <p className="pub-reveal-line text-sm font-medium text-[#9DB38F]">{eyebrow}</p>
           <HeadingTag
             className={cn(
-              'pub-reveal-line pub-title-gradient mt-3 leading-[1.08] [text-wrap:balance]',
+              'pub-reveal-line pub-title-gradient mt-2.5 leading-[1.08] [text-wrap:balance]',
               headingAs === 'h1'
-                ? 'text-[clamp(2.25rem,5vw,3.6rem)]'
-                : 'text-[clamp(2rem,4vw,3.15rem)]'
+                ? 'text-[clamp(2.15rem,5vw,3.6rem)]'
+                : 'text-[clamp(1.85rem,4vw,3.15rem)]'
             )}
             style={{ ['--reveal-delay' as string]: '60ms' }}
           >
             {title} <span className="pub-serif">{italicWord}</span>.
           </HeadingTag>
           <p
-            className="pub-reveal-line mt-4 text-base leading-relaxed text-[#B5BAC4]"
+            className="pub-reveal-line mt-3 text-base leading-relaxed text-[#B5BAC4]"
             style={{ ['--reveal-delay' as string]: '120ms' }}
           >
             {subtitle}
@@ -64,7 +64,7 @@ export function PricingSection({
         </div>
 
         {/* Aviso claro e obrigatório: cobrança ainda não está disponível */}
-        <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-xl border border-[#262A33] bg-[#14161B] px-5 py-4 text-sm text-[#B5BAC4]">
+        <div className="mx-auto mt-6 flex max-w-3xl items-start gap-3 rounded-xl border border-[#262A33] bg-[#14161B] px-4 py-3.5 text-sm text-[#B5BAC4] sm:mt-8 sm:px-5 sm:py-4">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9DB38F]" aria-hidden="true" />
           <p className="leading-relaxed">
             <strong className="font-semibold text-[#F4F4F5]">A cobrança ainda não está disponível.</strong>{' '}
@@ -73,14 +73,14 @@ export function PricingSection({
         </div>
 
         {/* Três cartões: laterais em vidro escuro, o do meio branco */}
-        <div className="mt-10 grid gap-6 lg:grid-cols-3 lg:items-stretch">
+        <div className="mt-7 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-3 lg:items-stretch">
           {PLANS_CATALOG.map((plan) => {
             const highlighted = Boolean(plan.highlighted);
             return (
               <article
                 key={plan.code}
                 className={cn(
-                  'pub-spotlight relative flex flex-col rounded-2xl p-7 sm:p-8 transition-transform duration-200',
+                  'pub-spotlight relative flex flex-col rounded-2xl p-6 sm:p-8 transition-transform duration-200',
                   highlighted
                     ? 'pub-spotlight-light bg-[#F4F4F5] text-[#101114] border border-[#F4F4F5] shadow-[0_24px_70px_rgba(0,0,0,0.55)] lg:-my-2'
                     : 'pub-glass text-[#F4F4F5]'

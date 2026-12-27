@@ -31,7 +31,7 @@ export function SegmentSelectionPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#101114] text-[#F4F4F5]">
+    <div className="flex min-h-screen flex-col bg-[#0B0C0F] text-[#F4F4F5]">
       <PageMeta
         title="Selecionar segmento — BREVIO"
         description="Escolha o segmento do seu estabelecimento para adaptar a navegação da plataforma."
@@ -43,7 +43,7 @@ export function SegmentSelectionPage() {
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-16">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
-            <p className="text-xs font-medium text-[#8E95A2]">Etapa 1 de 2 · Configuração inicial</p>
+            <p className="text-xs font-medium text-[#9BA2B0]">Etapa 1 de 2 · Configuração inicial</p>
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#F4F4F5]">
               Qual é o segmento do seu estabelecimento?
             </h1>
@@ -74,10 +74,10 @@ export function SegmentSelectionPage() {
                 onClick={() => setSelectedSegmentSlug(segment.slug)}
                 aria-pressed={selected}
                 className={cn(
-                  'flex flex-col items-start rounded-lg border p-6 text-left transition-colors duration-150 cursor-pointer',
+                  'flex flex-col items-start rounded-xl border p-5 sm:p-6 text-left transition-colors duration-150 cursor-pointer',
                   selected
-                    ? 'border-[#B5BAC4] bg-[#20242C]'
-                    : 'border-[#292E38] bg-[#191C22] hover:border-[#3A414E] hover:bg-[#1D2027]'
+                    ? 'border-[#B5BAC4] bg-[#191C22]'
+                    : 'border-[#262A33] bg-[#191C22] hover:border-[#363C49] hover:bg-[#191C22]'
                 )}
               >
                 <div className="flex w-full items-center justify-between gap-3">
@@ -99,13 +99,13 @@ export function SegmentSelectionPage() {
         </div>
 
         {filtered.length === 0 && (
-          <p className="mt-12 text-center text-sm text-[#8E95A2]">
+          <p className="mt-12 text-center text-sm text-[#9BA2B0]">
             Nenhum segmento encontrado para "{query}".
           </p>
         )}
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#292E38] pt-8">
-          <p className="text-sm text-[#8E95A2]">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#262A33] pt-8">
+          <p className="text-sm text-[#9BA2B0]">
             Você poderá cadastrar outros estabelecimentos em segmentos diferentes no futuro.
           </p>
           <Button

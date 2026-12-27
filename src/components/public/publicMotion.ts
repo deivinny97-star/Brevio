@@ -12,7 +12,7 @@ export function shouldReduceMotion(): boolean {
 
 export function isWeakOrNarrowDevice(): boolean {
   if (typeof window === 'undefined') return true;
-  if (window.innerWidth < 480) return true;
+  if (window.innerWidth <= 480) return true;
   const nav = navigator as Navigator & { deviceMemory?: number };
   if (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) {
     return true;
@@ -61,7 +61,11 @@ export function initPublicMotion({ root, onActiveStepChange }: PublicMotionOptio
   const cleanups: Array<() => void> = [];
 
   // 1. Revelação de texto linha por linha (desfocado -> nítido)
+  // Conteúdo permanece visível por padrão se o JS de animação falhar.
   if ('IntersectionObserver' in window) {
+    root.classList.add('pub-motion-ready');
+    cleanups.push(() => root.classList.remove('pub-motion-ready'));
+
     const revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

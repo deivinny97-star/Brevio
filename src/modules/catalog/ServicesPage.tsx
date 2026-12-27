@@ -165,7 +165,7 @@ function ServicesWorkspace({
             <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2" role="search">
               <div className="relative flex-1 max-w-md">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E95A2]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9BA2B0]"
                   aria-hidden="true"
                 />
                 <Input
@@ -185,7 +185,7 @@ function ServicesWorkspace({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={APP_ROUTES.categories}
-                className="inline-flex h-10 items-center rounded-md border border-[#292E38] bg-[#14171C] px-3.5 text-sm font-medium text-[#F4F4F5] hover:border-[#3A414E] transition-colors whitespace-nowrap"
+                className="inline-flex h-10 items-center rounded-md border border-[#262A33] bg-[#14161B] px-3.5 text-sm font-medium text-[#F4F4F5] hover:border-[#363C49] transition-colors whitespace-nowrap"
               >
                 Gerenciar categorias
               </Link>
@@ -197,7 +197,7 @@ function ServicesWorkspace({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#292E38] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#262A33] pt-4">
             <div className="w-full sm:w-56">
               <Select
                 aria-label="Filtrar por categoria"
@@ -250,7 +250,7 @@ function ServicesWorkspace({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold text-[#F4F4F5]">{svc.name}</p>
-                    <p className="mt-1 text-xs text-[#8E95A2]">
+                    <p className="mt-1 text-xs text-[#9BA2B0]">
                       {svc.categoryName ?? 'Sem categoria'}
                     </p>
                   </div>
@@ -261,13 +261,13 @@ function ServicesWorkspace({
 
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <dt className="text-[#8E95A2]">Preço</dt>
+                    <dt className="text-[#9BA2B0]">Preço</dt>
                     <dd className="mt-0.5 font-mono font-medium text-[#F4F4F5] tabular-nums">
                       {formatCentsToBrl(svc.priceCents)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#8E95A2]">Duração</dt>
+                    <dt className="text-[#9BA2B0]">Duração</dt>
                     <dd className="mt-0.5 text-[#B5BAC4] tabular-nums">
                       {svc.durationMinutes ? `${svc.durationMinutes} min` : '—'}
                     </dd>
@@ -275,7 +275,7 @@ function ServicesWorkspace({
                 </dl>
 
                 {permissions.canManageCatalog && (
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#292E38] pt-3">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#262A33] pt-3">
                     <Button
                       size="sm"
                       variant="secondary"
@@ -310,7 +310,7 @@ function ServicesWorkspace({
           <Card padded={false} className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#292E38] bg-[#14171C] text-xs font-medium text-[#8E95A2]">
+                <thead className="border-b border-[#262A33] bg-[#14161B] text-xs font-medium text-[#9BA2B0]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Serviço</th>
                     <th scope="col" className="px-5 py-3.5">Categoria</th>
@@ -320,13 +320,13 @@ function ServicesWorkspace({
                     <th scope="col" className="px-5 py-3.5 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#292E38]">
+                <tbody className="divide-y divide-[#262A33]">
                   {items.map((svc) => (
-                    <tr key={svc.id} className="hover:bg-[#1D2027]/70 transition-colors">
+                    <tr key={svc.id} className="hover:bg-[#191C22]/70 transition-colors">
                       <td className="px-5 py-3.5">
                         <p className="font-medium text-[#F4F4F5]">{svc.name}</p>
                         {svc.description && (
-                          <p className="mt-0.5 max-w-xs truncate text-xs text-[#8E95A2]">
+                          <p className="mt-0.5 max-w-xs truncate text-xs text-[#9BA2B0]">
                             {svc.description}
                           </p>
                         )}
@@ -368,7 +368,7 @@ function ServicesWorkspace({
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-xs text-[#8E95A2]">Somente leitura</span>
+                          <span className="text-xs text-[#9BA2B0]">Somente leitura</span>
                         )}
                       </td>
                     </tr>
@@ -378,7 +378,7 @@ function ServicesWorkspace({
             </div>
           </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E95A2]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9BA2B0]">
             <p className="tabular-nums">
               {totalCount} serviço{totalCount === 1 ? '' : 's'} · Página {page} de {totalPages}
             </p>

@@ -186,7 +186,7 @@ function CustomersWorkspace({
           <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2" role="search">
             <div className="relative flex-1 max-w-md">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E95A2]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9BA2B0]"
                 aria-hidden="true"
               />
               <Input
@@ -267,7 +267,7 @@ function CustomersWorkspace({
                     >
                       {customer.fullName}
                     </Link>
-                    <p className="mt-1 text-xs text-[#8E95A2]">
+                    <p className="mt-1 text-xs text-[#9BA2B0]">
                       Cadastro em {formatDateBr(customer.createdAt)}
                     </p>
                   </div>
@@ -278,19 +278,19 @@ function CustomersWorkspace({
 
                 <dl className="mt-3 space-y-1 text-xs text-[#B5BAC4]">
                   <div>
-                    <dt className="inline text-[#8E95A2]">Telefone: </dt>
+                    <dt className="inline text-[#9BA2B0]">Telefone: </dt>
                     <dd className="inline">{customer.phone ?? '—'}</dd>
                   </div>
                   <div className="truncate">
-                    <dt className="inline text-[#8E95A2]">E-mail: </dt>
+                    <dt className="inline text-[#9BA2B0]">E-mail: </dt>
                     <dd className="inline">{customer.email ?? '—'}</dd>
                   </div>
                 </dl>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#292E38] pt-3">
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#262A33] pt-3">
                   <Link
                     to={getCustomerDetailPath(customer.id)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#292E38] bg-[#14171C] px-3 text-xs font-medium text-[#F4F4F5] hover:border-[#3A414E]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#262A33] bg-[#14161B] px-3 text-xs font-medium text-[#F4F4F5] hover:border-[#363C49]"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     Detalhes
@@ -335,7 +335,7 @@ function CustomersWorkspace({
           <Card padded={false} className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#292E38] bg-[#14171C] text-xs font-medium text-[#8E95A2]">
+                <thead className="border-b border-[#262A33] bg-[#14161B] text-xs font-medium text-[#9BA2B0]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Nome</th>
                     <th scope="col" className="px-5 py-3.5">Telefone</th>
@@ -345,9 +345,9 @@ function CustomersWorkspace({
                     <th scope="col" className="px-5 py-3.5 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#292E38]">
+                <tbody className="divide-y divide-[#262A33]">
                   {items.map((customer) => (
-                    <tr key={customer.id} className="hover:bg-[#1D2027]/70 transition-colors">
+                    <tr key={customer.id} className="hover:bg-[#191C22]/70 transition-colors">
                       <td className="px-5 py-3.5 font-medium text-[#F4F4F5]">
                         <Link
                           to={getCustomerDetailPath(customer.id)}
@@ -365,7 +365,7 @@ function CustomersWorkspace({
                       <td className="px-5 py-3.5 text-xs text-[#B5BAC4] whitespace-nowrap">
                         {customer.isActive ? 'Ativo' : 'Arquivado'}
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#8E95A2] tabular-nums whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-xs text-[#9BA2B0] tabular-nums whitespace-nowrap">
                         {formatDateBr(customer.createdAt)}
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -373,7 +373,7 @@ function CustomersWorkspace({
                           <Link
                             to={getCustomerDetailPath(customer.id)}
                             aria-label={`Ver detalhes de ${customer.fullName}`}
-                            className="inline-flex h-8 items-center gap-1 rounded px-2.5 text-xs text-[#B5BAC4] hover:bg-[#20242C] hover:text-[#F4F4F5]"
+                            className="inline-flex h-8 items-center gap-1 rounded px-2.5 text-xs text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5]"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             Detalhes
@@ -416,7 +416,7 @@ function CustomersWorkspace({
           </Card>
 
           {/* Paginação server-side */}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E95A2]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9BA2B0]">
             <p className="tabular-nums">
               {totalCount} cliente{totalCount === 1 ? '' : 's'} encontrado
               {totalCount === 1 ? '' : 's'} · Página {page} de {totalPages}

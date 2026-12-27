@@ -1,47 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brevio-bg: #101114;
-  --color-brevio-surface: #191C22;
-  --color-brevio-surface-hover: #20242C;
-  --color-brevio-surface-elevated: #22262E;
-  --color-brevio-border: #292E38;
-  --color-brevio-border-strong: #3A414E;
-  --color-brevio-muted: #8E95A2;
+  --color-brevio-bg: #0B0C0F;
+  --color-brevio-surface: #14161B;
+  --color-brevio-surface-hover: #1D2129;
+  --color-brevio-surface-elevated: #191C22;
+  --color-brevio-border: #262A33;
+  --color-brevio-border-strong: #363C49;
+  --color-brevio-muted: #9BA2B0;
   --color-brevio-detail: #B5BAC4;
   --color-brevio-text: #F4F4F5;
-  --color-brevio-success: #4ADE80;
+  --color-brevio-accent: #9DB38F;
+  --color-brevio-success: #9DB38F;
   --color-brevio-warning: #FBBF24;
   --color-brevio-danger: #F87171;
 
-  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   color-scheme: dark;
-  background-color: #101114;
+  background-color: #0B0C0F;
   color: #F4F4F5;
   font-family: var(--font-sans);
 }
 
 html {
-  background-color: #101114;
+  background-color: #0B0C0F;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #101114;
+  background-color: #0B0C0F;
   color: #F4F4F5;
   font-family: var(--font-sans);
-  letter-spacing: 0.008em;
+  font-size: 16px;
+  letter-spacing: -0.005em;
   overflow-x: hidden;
   min-height: 100vh;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
+  font-weight: 600;
 }
 
 .tabular-nums {
@@ -207,11 +210,21 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
-/* Animação de texto linha por linha (desfocado -> nítido) */
+/* Animação de texto linha por linha (desfocado -> nítido)
+   Visível por padrão se o JS de animação falhar ou estiver desabilitado. */
 .pub-reveal-line {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.pub-motion-ready .pub-reveal-line:not(.is-visible) {
   opacity: 0;
   filter: blur(8px);
   transform: translate3d(0, 14px, 0);
+}
+
+.pub-motion-ready .pub-reveal-line {
   transition:
     opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 560ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -219,7 +232,7 @@ h1, h2, h3, h4, .font-display {
   transition-delay: var(--reveal-delay, 0ms);
 }
 
-.pub-reveal-line.is-visible,
+.pub-motion-ready .pub-reveal-line.is-visible,
 [data-motion='reduced'] .pub-reveal-line {
   opacity: 1;
   filter: blur(0);
@@ -227,7 +240,8 @@ h1, h2, h3, h4, .font-display {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pub-reveal-line {
+  .pub-reveal-line,
+  .pub-motion-ready .pub-reveal-line:not(.is-visible) {
     opacity: 1;
     filter: none;
     transform: none;

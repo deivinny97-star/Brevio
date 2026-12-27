@@ -23,8 +23,8 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
 
   if (!supabaseStatus.configured) {
     return (
-      <div className="mb-6 rounded-md border border-[#292E38] bg-[#191C22]/60 px-3 py-2.5">
-        <p className="text-xs text-[#8E95A2]">Estabelecimento ativo</p>
+      <div className="mb-5 rounded-[10px] border border-[#262A33] bg-[#14161B] px-3 py-2.5">
+        <p className="text-xs text-[#9BA2B0]">Estabelecimento ativo</p>
         <p className="mt-1 text-xs font-medium text-[#B5BAC4]">Aguardando conexão Supabase</p>
       </div>
     );
@@ -32,15 +32,15 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
 
   if (loading && businesses.length === 0) {
     return (
-      <div className="mb-6 rounded-md border border-[#292E38] bg-[#191C22]/60 px-3 py-3" aria-busy="true">
-        <p className="text-xs text-[#8E95A2]">Carregando estabelecimentos...</p>
+      <div className="mb-5 rounded-[10px] border border-[#262A33] bg-[#14161B] px-3 py-3" aria-busy="true">
+        <p className="text-xs text-[#9BA2B0]">Carregando estabelecimentos...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="mb-6 rounded-md border border-[#F87171]/30 bg-[#F87171]/8 px-3 py-2.5">
+      <div className="mb-5 rounded-[10px] border border-[#F87171]/35 bg-[#F87171]/10 px-3 py-2.5">
         <p className="text-xs font-medium text-[#F4F4F5]">Estabelecimentos</p>
         <p className="mt-1 text-xs text-[#B5BAC4]">Falha ao sincronizar lista.</p>
         <Link
@@ -56,17 +56,17 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
 
   if (!activeBusiness) {
     return (
-      <div className="mb-6 rounded-md border border-dashed border-[#292E38] bg-[#191C22]/40 px-3 py-3">
-        <p className="text-xs text-[#8E95A2]">Nenhum estabelecimento ativo</p>
+      <div className="mb-5 rounded-[10px] border border-dashed border-[#262A33] bg-[#14161B] px-3 py-3">
+        <p className="text-xs text-[#9BA2B0]">Nenhum estabelecimento ativo</p>
         <button
           type="button"
           onClick={() => {
             onNavigate?.();
             navigate(APP_ROUTES.onboardingSegment);
           }}
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#F4F4F5] hover:text-[#E4E4E7] cursor-pointer"
+          className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#F4F4F5] hover:text-[#E4E4E7] cursor-pointer"
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <Plus className="h-3.5 w-3.5 text-[#9DB38F]" aria-hidden="true" />
           Criar estabelecimento
         </button>
       </div>
@@ -74,20 +74,20 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   return (
-    <div className="mb-6">
+    <div className="mb-5">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label="Alternar estabelecimento ativo"
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-[#292E38] bg-[#191C22] px-3 py-2.5 text-left transition-colors hover:border-[#3A414E] hover:bg-[#1D2027] cursor-pointer"
+        className="flex min-h-[56px] w-full items-center justify-between gap-2 rounded-[10px] border border-[#262A33] bg-[#14161B] px-3 py-2.5 text-left transition-colors hover:border-[#363C49] hover:bg-[#191C22] cursor-pointer"
       >
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#8E95A2]">
-            <Store className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-[11px] text-[#9BA2B0]">
+            <Store className="h-3 w-3 shrink-0 text-[#9DB38F]" aria-hidden="true" />
             <span className="truncate">{activeBusiness.segmentName}</span>
           </div>
-          <p className="mt-0.5 truncate text-sm font-medium text-[#F4F4F5]">
+          <p className="mt-0.5 truncate text-sm font-semibold text-[#F4F4F5]">
             {activeBusiness.name}
           </p>
           <p className="mt-0.5 text-[11px] text-[#B5BAC4]">
@@ -97,7 +97,7 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
         </div>
         <ChevronDown
           className={cn(
-            'h-4 w-4 shrink-0 text-[#8E95A2] transition-transform duration-150',
+            'h-4 w-4 shrink-0 text-[#B5BAC4] transition-transform duration-150',
             open && 'rotate-180'
           )}
           aria-hidden="true"
@@ -106,7 +106,7 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
 
       {open && (
         <div
-          className="mt-2 rounded-md border border-[#292E38] bg-[#14171C] p-1.5"
+          className="mt-2 rounded-[10px] border border-[#262A33] bg-[#191C22] p-1.5 shadow-lg"
           role="listbox"
           aria-label="Estabelecimentos autorizados"
         >
@@ -120,32 +120,32 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
                 aria-selected={selected}
                 onClick={() => handleSelect(biz.id)}
                 className={cn(
-                  'flex w-full items-center justify-between gap-2 rounded px-2.5 py-2 text-left text-xs transition-colors cursor-pointer',
+                  'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs transition-colors cursor-pointer',
                   selected
-                    ? 'bg-[#20242C] text-[#F4F4F5]'
-                    : 'text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5]'
+                    ? 'bg-[#262A33]/70 text-[#F4F4F5]'
+                    : 'text-[#B5BAC4] hover:bg-[#14161B] hover:text-[#F4F4F5]'
                 )}
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{biz.name}</p>
-                  <p className="truncate text-[11px] text-[#8E95A2]">
+                  <p className="truncate text-[11px] text-[#9BA2B0]">
                     {biz.segmentName} · {BUSINESS_ROLE_LABELS[biz.role]}
                     {!biz.isActive ? ' · Arquivado' : ''}
                   </p>
                 </div>
-                {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#F4F4F5]" aria-hidden="true" />}
+                {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#9DB38F]" aria-hidden="true" />}
               </button>
             );
           })}
 
-          <div className="mt-1.5 border-t border-[#292E38] pt-1.5 flex flex-col gap-0.5">
+          <div className="mt-1.5 border-t border-[#262A33] pt-1.5 flex flex-col gap-0.5">
             <Link
               to={APP_ROUTES.businesses}
               onClick={() => {
                 setOpen(false);
                 onNavigate?.();
               }}
-              className="flex items-center gap-2 rounded px-2.5 py-2 text-xs text-[#B5BAC4] hover:bg-[#191C22] hover:text-[#F4F4F5]"
+              className="flex min-h-[40px] items-center gap-2 rounded-[8px] px-2.5 py-2 text-xs text-[#B5BAC4] hover:bg-[#14161B] hover:text-[#F4F4F5]"
             >
               <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Gerenciar estabelecimentos</span>
@@ -156,9 +156,9 @@ export function BusinessSwitcher({ onNavigate }: { onNavigate?: () => void }) {
                 setOpen(false);
                 onNavigate?.();
               }}
-              className="flex items-center gap-2 rounded px-2.5 py-2 text-xs text-[#F4F4F5] hover:bg-[#191C22]"
+              className="flex min-h-[40px] items-center gap-2 rounded-[8px] px-2.5 py-2 text-xs font-medium text-[#F4F4F5] hover:bg-[#14161B]"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5 shrink-0 text-[#9DB38F]" aria-hidden="true" />
               <span>Novo estabelecimento</span>
             </Link>
           </div>

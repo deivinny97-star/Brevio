@@ -184,7 +184,7 @@ function ProductsWorkspace({
             <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2" role="search">
               <div className="relative flex-1 max-w-md">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E95A2]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9BA2B0]"
                   aria-hidden="true"
                 />
                 <Input
@@ -204,7 +204,7 @@ function ProductsWorkspace({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={APP_ROUTES.inventory}
-                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#292E38] bg-[#14171C] px-3.5 text-sm font-medium text-[#F4F4F5] hover:border-[#3A414E] transition-colors whitespace-nowrap"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#262A33] bg-[#14161B] px-3.5 text-sm font-medium text-[#F4F4F5] hover:border-[#363C49] transition-colors whitespace-nowrap"
               >
                 <Boxes className="h-4 w-4" aria-hidden="true" />
                 Estoque
@@ -217,7 +217,7 @@ function ProductsWorkspace({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#292E38] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#262A33] pt-4">
             <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
               <div className="w-full sm:w-48">
                 <Select
@@ -282,7 +282,7 @@ function ProductsWorkspace({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-base font-semibold text-[#F4F4F5]">{prod.name}</p>
-                      <p className="mt-1 text-xs text-[#8E95A2]">
+                      <p className="mt-1 text-xs text-[#9BA2B0]">
                         {prod.categoryName ?? 'Sem categoria'}
                         {prod.sku ? ` · SKU ${prod.sku}` : ''}
                       </p>
@@ -294,19 +294,19 @@ function ProductsWorkspace({
 
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                     <div>
-                      <dt className="text-[#8E95A2]">Venda</dt>
+                      <dt className="text-[#9BA2B0]">Venda</dt>
                       <dd className="mt-0.5 font-mono font-medium text-[#F4F4F5] tabular-nums">
                         {formatCentsToBrl(prod.priceCents)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#8E95A2]">Custo</dt>
+                      <dt className="text-[#9BA2B0]">Custo</dt>
                       <dd className="mt-0.5 font-mono text-[#B5BAC4] tabular-nums">
                         {formatCentsToBrl(prod.costCents)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#8E95A2]">Estoque</dt>
+                      <dt className="text-[#9BA2B0]">Estoque</dt>
                       <dd
                         className={
                           isLow
@@ -320,7 +320,7 @@ function ProductsWorkspace({
                   </dl>
 
                   {permissions.canManageCatalog && (
-                    <div className="mt-4 flex flex-wrap gap-2 border-t border-[#292E38] pt-3">
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-[#262A33] pt-3">
                       <Button
                         size="sm"
                         variant="secondary"
@@ -356,7 +356,7 @@ function ProductsWorkspace({
           <Card padded={false} className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#292E38] bg-[#14171C] text-xs font-medium text-[#8E95A2]">
+                <thead className="border-b border-[#262A33] bg-[#14161B] text-xs font-medium text-[#9BA2B0]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Produto</th>
                     <th scope="col" className="px-5 py-3.5">Categoria</th>
@@ -367,15 +367,15 @@ function ProductsWorkspace({
                     <th scope="col" className="px-5 py-3.5 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#292E38]">
+                <tbody className="divide-y divide-[#262A33]">
                   {items.map((prod) => {
                     const isLow = prod.trackInventory && prod.stockQuantity <= prod.minStockQuantity;
                     return (
-                      <tr key={prod.id} className="hover:bg-[#1D2027]/70 transition-colors">
+                      <tr key={prod.id} className="hover:bg-[#191C22]/70 transition-colors">
                         <td className="px-5 py-3.5">
                           <p className="font-medium text-[#F4F4F5]">{prod.name}</p>
                           {(prod.sku || prod.barcode) && (
-                            <p className="mt-0.5 font-mono text-[11px] text-[#8E95A2]">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#9BA2B0]">
                               {prod.sku ? `SKU: ${prod.sku}` : ''}
                               {prod.sku && prod.barcode ? ' · ' : ''}
                               {prod.barcode ? `Cód: ${prod.barcode}` : ''}
@@ -398,7 +398,7 @@ function ProductsWorkspace({
                               {isLow ? ` (mín. ${formatQuantityBr(prod.minStockQuantity)})` : ''}
                             </span>
                           ) : (
-                            <span className="text-[#8E95A2]">Sem controle</span>
+                            <span className="text-[#9BA2B0]">Sem controle</span>
                           )}
                         </td>
                         <td className="px-5 py-3.5 text-xs text-[#B5BAC4] whitespace-nowrap">
@@ -429,7 +429,7 @@ function ProductsWorkspace({
                               </Button>
                             </div>
                           ) : (
-                            <span className="text-xs text-[#8E95A2]">Somente leitura</span>
+                            <span className="text-xs text-[#9BA2B0]">Somente leitura</span>
                           )}
                         </td>
                       </tr>
@@ -440,7 +440,7 @@ function ProductsWorkspace({
             </div>
           </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8E95A2]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9BA2B0]">
             <p className="tabular-nums">
               {totalCount} produto{totalCount === 1 ? '' : 's'} · Página {page} de {totalPages}
             </p>

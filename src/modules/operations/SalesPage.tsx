@@ -505,7 +505,7 @@ function SalesWorkspace({
                             {formatCentsToBrl(product.priceCents)}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-[#8E95A2]">
+                        <p className="mt-1 text-xs text-[#9BA2B0]">
                           {product.sku ? `SKU: ${product.sku}` : 'Sem SKU'}
                           {product.barcode ? ` · Cód.: ${product.barcode}` : ''}
                         </p>
@@ -517,8 +517,8 @@ function SalesWorkspace({
                       </div>
 
                       {pVars.length > 0 ? (
-                        <div className="space-y-2 border-t border-[#292E38] pt-3">
-                          <p className="text-xs text-[#8E95A2]">Selecione uma variação:</p>
+                        <div className="space-y-2 border-t border-[#262A33] pt-3">
+                          <p className="text-xs text-[#9BA2B0]">Selecione uma variação:</p>
                           <div className="flex flex-wrap gap-2">
                             {pVars.map((variant) => (
                               <button
@@ -526,10 +526,10 @@ function SalesWorkspace({
                                 type="button"
                                 onClick={() => addToCart(product, variant)}
                                 disabled={!permissions.canCreateSales}
-                                className="rounded-md border border-[#292E38] bg-[#101114] px-2.5 py-1.5 text-left text-xs text-[#F4F4F5] transition-colors hover:border-[#8E95A2] disabled:opacity-50 cursor-pointer"
+                                className="rounded-md border border-[#262A33] bg-[#0B0C0F] px-2.5 py-1.5 text-left text-xs text-[#F4F4F5] transition-colors hover:border-[#9BA2B0] disabled:opacity-50 cursor-pointer"
                               >
                                 <span className="font-medium">{variant.label}</span>
-                                <span className="ml-1.5 text-[#8E95A2]">
+                                <span className="ml-1.5 text-[#9BA2B0]">
                                   ({formatQuantityBr(variant.stockQuantity)})
                                 </span>
                               </button>
@@ -557,13 +557,13 @@ function SalesWorkspace({
           <div className="lg:col-span-5">
             <Card>
               <form onSubmit={handleCheckout} className="space-y-4">
-                <div className="flex items-center justify-between border-b border-[#292E38] pb-3">
+                <div className="flex items-center justify-between border-b border-[#262A33] pb-3">
                   <h2 className="text-base font-semibold text-[#F4F4F5]">Resumo da venda</h2>
-                  <span className="text-xs text-[#8E95A2]">{cart.length} item(ns)</span>
+                  <span className="text-xs text-[#9BA2B0]">{cart.length} item(ns)</span>
                 </div>
 
                 {cart.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-[#8E95A2]">
+                  <p className="py-6 text-center text-sm text-[#9BA2B0]">
                     Adicione produtos ao lado para montar a venda.
                   </p>
                 ) : (
@@ -571,14 +571,14 @@ function SalesWorkspace({
                     {cart.map((line) => (
                       <div
                         key={line.key}
-                        className="flex items-center justify-between gap-3 rounded-md border border-[#292E38] bg-[#101114] p-3"
+                        className="flex items-center justify-between gap-3 rounded-md border border-[#262A33] bg-[#0B0C0F] p-3"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-[#F4F4F5]">
                             {line.productName}
                           </p>
                           {line.variantLabel && (
-                            <p className="text-xs text-[#8E95A2]">{line.variantLabel}</p>
+                            <p className="text-xs text-[#9BA2B0]">{line.variantLabel}</p>
                           )}
                           <p className="text-xs text-[#B5BAC4]">
                             {formatCentsToBrl(line.unitPriceCents)} un.
@@ -592,16 +592,16 @@ function SalesWorkspace({
                           aria-label={`Quantidade de ${line.productName}`}
                           value={line.quantity}
                           onChange={(e) => updateCartQuantity(line.key, e.target.value)}
-                          className="h-9 w-20 rounded-md border border-[#292E38] bg-[#191C22] px-2 text-right text-sm text-[#F4F4F5]"
+                          className="min-h-[44px] h-11 sm:h-10 sm:min-h-0 w-20 rounded-[10px] border border-[#262A33] bg-[#0B0C0F] px-2 text-right text-base sm:text-sm tabular-nums text-[#F4F4F5]"
                         />
 
                         <button
                           type="button"
                           onClick={() => removeFromCart(line.key)}
                           aria-label={`Remover ${line.productName}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#8E95A2] hover:bg-[#191C22] hover:text-red-400 cursor-pointer"
+                          className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] text-[#9BA2B0] hover:bg-[#191C22] hover:text-[#F87171] cursor-pointer shrink-0"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
@@ -643,7 +643,7 @@ function SalesWorkspace({
                   onChange={(e) => setSaleNotes(e.target.value)}
                 />
 
-                <div className="space-y-1.5 border-t border-[#292E38] pt-3 text-sm">
+                <div className="space-y-1.5 border-t border-[#262A33] pt-3 text-sm">
                   <div className="flex justify-between text-[#B5BAC4]">
                     <span>Subtotal estimado</span>
                     <span>{formatCentsToBrl(subtotalCents)}</span>
@@ -658,7 +658,7 @@ function SalesWorkspace({
                     <span>Total estimado</span>
                     <span>{formatCentsToBrl(estimatedTotalCents)}</span>
                   </div>
-                  <p className="text-[11px] text-[#8E95A2]">
+                  <p className="text-[11px] text-[#9BA2B0]">
                     Os preços e o total definitivo são recalculados no servidor ao confirmar.
                   </p>
                 </div>
@@ -697,12 +697,12 @@ function SalesWorkspace({
                         className={`rounded-md border px-2 py-0.5 text-xs ${
                           sale.status === 'canceled'
                             ? 'border-red-500/40 text-red-300'
-                            : 'border-emerald-500/40 text-emerald-300'
+                            : 'border-[#9DB38F]/40 text-[#9DB38F]'
                         }`}
                       >
                         {SALE_STATUS_LABELS[sale.status]}
                       </span>
-                      <span className="text-xs text-[#8E95A2]">
+                      <span className="text-xs text-[#9BA2B0]">
                         {PAYMENT_METHOD_LABELS[sale.paymentMethod]}
                       </span>
                     </div>
@@ -782,14 +782,14 @@ function SalesWorkspace({
                         className={`rounded-md border px-2 py-0.5 text-xs ${
                           isLow
                             ? 'border-amber-500/40 text-amber-300'
-                            : 'border-[#292E38] text-[#B5BAC4]'
+                            : 'border-[#262A33] text-[#B5BAC4]'
                         }`}
                       >
                         {formatQuantityBr(variant.stockQuantity)} un.
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#8E95A2]">
+                    <p className="text-xs text-[#9BA2B0]">
                       {[
                         variant.size ? `Tam.: ${variant.size}` : null,
                         variant.color ? `Cor: ${variant.color}` : null,
@@ -798,7 +798,7 @@ function SalesWorkspace({
                         .filter(Boolean)
                         .join(' · ') || 'Sem atributos extras'}
                     </p>
-                    <p className="text-xs text-[#8E95A2]">
+                    <p className="text-xs text-[#9BA2B0]">
                       {variant.sku ? `SKU: ${variant.sku}` : 'Sem SKU'}
                       {variant.barcode ? ` · Cód.: ${variant.barcode}` : ''}
                     </p>
@@ -843,30 +843,30 @@ function SalesWorkspace({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 text-xs text-[#B5BAC4]">
               <div>
-                <p className="text-[#8E95A2]">Cliente</p>
+                <p className="text-[#9BA2B0]">Cliente</p>
                 <p className="text-[#F4F4F5]">
                   {selectedSale.customerName ?? 'Consumidor não identificado'}
                 </p>
               </div>
               <div>
-                <p className="text-[#8E95A2]">Pagamento</p>
+                <p className="text-[#9BA2B0]">Pagamento</p>
                 <p className="text-[#F4F4F5]">
                   {PAYMENT_METHOD_LABELS[selectedSale.paymentMethod]}
                 </p>
               </div>
               <div>
-                <p className="text-[#8E95A2]">Status</p>
+                <p className="text-[#9BA2B0]">Status</p>
                 <p className="text-[#F4F4F5]">{SALE_STATUS_LABELS[selectedSale.status]}</p>
               </div>
               <div>
-                <p className="text-[#8E95A2]">Data</p>
+                <p className="text-[#9BA2B0]">Data</p>
                 <p className="text-[#F4F4F5]">
                   {formatDateTimeBr(selectedSale.createdAt, timezone)}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#292E38] pt-3">
+            <div className="space-y-2 border-t border-[#262A33] pt-3">
               {selectedSale.items.map((item) => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span className="text-[#F4F4F5]">
@@ -878,7 +878,7 @@ function SalesWorkspace({
               ))}
             </div>
 
-            <div className="space-y-1 border-t border-[#292E38] pt-3 text-sm">
+            <div className="space-y-1 border-t border-[#262A33] pt-3 text-sm">
               <div className="flex justify-between text-[#B5BAC4]">
                 <span>Subtotal</span>
                 <span>{formatCentsToBrl(selectedSale.subtotalCents)}</span>
@@ -896,7 +896,7 @@ function SalesWorkspace({
             </div>
 
             {selectedSale.notes && (
-              <p className="text-xs text-[#8E95A2]">Observações: {selectedSale.notes}</p>
+              <p className="text-xs text-[#9BA2B0]">Observações: {selectedSale.notes}</p>
             )}
           </div>
         )}

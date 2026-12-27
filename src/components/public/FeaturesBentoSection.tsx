@@ -1,34 +1,34 @@
-import { Check, Package, ShieldCheck } from 'lucide-react';
+import { Lock, Package, ShieldCheck } from 'lucide-react';
 
 export function FeaturesBentoSection() {
   return (
     <section id="recursos" className="border-b border-[#262A33] bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[1200px] px-5 py-20 sm:px-6 lg:py-28">
+      <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-6 sm:py-16 lg:py-28">
         <div className="max-w-2xl">
           <p className="pub-reveal-line text-sm font-medium text-[#9DB38F]">Recursos</p>
           <h2
-            className="pub-reveal-line pub-title-gradient mt-3 text-[clamp(2rem,4vw,3.15rem)] leading-[1.08] [text-wrap:balance]"
+            className="pub-reveal-line pub-title-gradient mt-2.5 text-[clamp(1.85rem,4vw,3.15rem)] leading-[1.08] [text-wrap:balance]"
             style={{ ['--reveal-delay' as string]: '60ms' }}
           >
             Tudo o que o dia a dia pede, sem <span className="pub-serif">excesso</span>.
           </h2>
           <p
-            className="pub-reveal-line mt-4 text-base leading-relaxed text-[#B5BAC4]"
+            className="pub-reveal-line mt-3 text-base leading-relaxed text-[#B5BAC4]"
             style={{ ['--reveal-delay' as string]: '120ms' }}
           >
             Telas diretas pensadas para quem atende o cliente e gerencia o negócio ao mesmo tempo.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+        <div className="mt-8 grid gap-4 sm:gap-5 md:grid-cols-2 lg:mt-12 lg:grid-cols-12">
           {/* Card 1 — Agenda (largo) */}
-          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-7">
+          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:col-span-7">
             <div className="rounded-xl border border-[#262A33] bg-[#0B0C0F] p-4 sm:p-5">
               <div className="flex items-center justify-between text-xs text-[#B5BAC4]">
                 <span>Agenda da tarde</span>
                 <span className="text-[#9DB38F]">Sem conflitos</span>
               </div>
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-3.5 space-y-2">
                 {[
                   { time: '14:00', name: 'Carlos Mendes', detail: 'Corte + barba', status: 'Confirmado' },
                   { time: '15:00', name: 'Fernanda Lima', detail: 'Limpeza de pele', status: 'Em atendimento' },
@@ -36,7 +36,7 @@ export function FeaturesBentoSection() {
                 ].map((slot) => (
                   <div
                     key={slot.time}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#262A33] bg-[#14161B] px-3.5 py-2.5 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#262A33] bg-[#14161B] px-3.5 py-2 text-sm"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="tabular-nums text-xs text-[#B5BAC4]">{slot.time}</span>
@@ -57,17 +57,17 @@ export function FeaturesBentoSection() {
               </div>
             </div>
 
-            <div className="mt-6">
-              <h3 className="text-xl text-[#F4F4F5]">Agenda protegida contra choque de horário</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#B5BAC4]">
+            <div className="mt-5">
+              <h3 className="text-lg sm:text-xl text-[#F4F4F5]">Agenda protegida contra choque de horário</h3>
+              <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[#B5BAC4]">
                 Cadastre horários de atendimento, pausas e feriados. O sistema impede reservas duplicadas automaticamente.
               </p>
             </div>
           </article>
 
-          {/* Card 2 — Vendas rápidas (etiquetas brancas inclinadas como acabamento da referência) */}
-          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-5">
-            <div className="flex min-h-[196px] flex-col justify-center gap-3 overflow-hidden rounded-xl border border-[#262A33] bg-[#0B0C0F] p-5">
+          {/* Card 2 — Vendas rápidas */}
+          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:col-span-5">
+            <div className="flex min-h-[164px] sm:min-h-[196px] flex-col justify-center gap-2.5 overflow-hidden rounded-xl border border-[#262A33] bg-[#0B0C0F] p-4 sm:p-5">
               {[
                 { label: 'Venda #204 · Pix', amount: 'R$ 127,90', shift: '-rotate-2' },
                 { label: 'Venda #205 · Cartão', amount: 'R$ 89,00', shift: 'rotate-1 sm:translate-x-3' },
@@ -75,7 +75,7 @@ export function FeaturesBentoSection() {
               ].map((sale) => (
                 <div
                   key={sale.label}
-                  className={`flex items-center justify-between rounded-lg bg-[#F4F4F5] px-4 py-2.5 text-sm font-medium text-[#101114] shadow-lg transition-transform duration-200 ${sale.shift}`}
+                  className={`flex items-center justify-between rounded-lg bg-[#F4F4F5] px-4 py-2 text-sm font-medium text-[#101114] shadow-lg transition-transform duration-200 ${sale.shift}`}
                 >
                   <span>{sale.label}</span>
                   <span className="tabular-nums font-semibold">{sale.amount}</span>
@@ -83,16 +83,16 @@ export function FeaturesBentoSection() {
               ))}
             </div>
 
-            <div className="mt-6">
-              <h3 className="text-xl text-[#F4F4F5]">Vendas registradas em segundos</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#B5BAC4]">
+            <div className="mt-5">
+              <h3 className="text-lg sm:text-xl text-[#F4F4F5]">Vendas registradas em segundos</h3>
+              <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[#B5BAC4]">
                 Escolha itens, forma de pagamento e finalize sem planilhas ou papelada solta no caixa.
               </p>
             </div>
           </article>
 
           {/* Card 3 — Mini gráfico */}
-          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-4">
+          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:col-span-4">
             <div className="rounded-xl border border-[#262A33] bg-[#0B0C0F] p-4">
               <div className="flex items-center justify-between text-xs text-[#B5BAC4]">
                 <span>Entradas do mês</span>
@@ -101,7 +101,7 @@ export function FeaturesBentoSection() {
               <svg
                 viewBox="0 0 240 84"
                 fill="none"
-                className="mt-4 h-20 w-full"
+                className="mt-3.5 h-16 sm:h-20 w-full"
                 role="img"
                 aria-label="Gráfico ilustrativo de evolução de entradas"
               >
@@ -128,17 +128,17 @@ export function FeaturesBentoSection() {
               </svg>
             </div>
 
-            <div className="mt-6">
-              <h3 className="text-xl text-[#F4F4F5]">Resumo financeiro direto</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#B5BAC4]">
+            <div className="mt-5">
+              <h3 className="text-lg sm:text-xl text-[#F4F4F5]">Resumo financeiro direto</h3>
+              <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[#B5BAC4]">
                 Enxergue entradas, saídas e o movimento do período com comparação fácil.
               </p>
             </div>
           </article>
 
           {/* Card 4 — Estoque */}
-          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-4">
-            <div className="space-y-2.5 rounded-xl border border-[#262A33] bg-[#0B0C0F] p-4">
+          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:col-span-4">
+            <div className="space-y-2 rounded-xl border border-[#262A33] bg-[#0B0C0F] p-4">
               {[
                 { name: 'Café torrado 500g', qty: '3 un.', alert: true },
                 { name: 'Óleo 5W30 sintético', qty: '18 un.', alert: false },
@@ -146,7 +146,7 @@ export function FeaturesBentoSection() {
               ].map((item) => (
                 <div
                   key={item.name}
-                  className="flex items-center justify-between gap-2 border-b border-[#262A33] pb-2.5 last:border-b-0 last:pb-0 text-sm"
+                  className="flex items-center justify-between gap-2 border-b border-[#262A33] pb-2 last:border-b-0 last:pb-0 text-sm"
                 >
                   <span className="inline-flex items-center gap-2 text-[#F4F4F5] min-w-0 truncate">
                     <Package className="h-3.5 w-3.5 shrink-0 text-[#B5BAC4]" aria-hidden="true" />
@@ -165,48 +165,40 @@ export function FeaturesBentoSection() {
               ))}
             </div>
 
-            <div className="mt-6">
-              <h3 className="text-xl text-[#F4F4F5]">Estoque sob controle</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#B5BAC4]">
+            <div className="mt-5">
+              <h3 className="text-lg sm:text-xl text-[#F4F4F5]">Estoque sob controle</h3>
+              <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[#B5BAC4]">
                 Histórico de cada entrada e saída para você saber exatamente o que tem na prateleira.
               </p>
             </div>
           </article>
 
-          {/* Card 5 — Equipe e permissões */}
-          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-4">
-            <div className="space-y-2.5 rounded-xl border border-[#262A33] bg-[#0B0C0F] p-4">
-              {[
-                { role: 'Proprietário', access: 'Acesso completo' },
-                { role: 'Gerente', access: 'Equipe e relatórios' },
-                { role: 'Funcionário', access: 'Rotina diária' },
-              ].map((row) => (
-                <div
-                  key={row.role}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#262A33] bg-[#14161B] px-3 py-2 text-sm"
-                >
-                  <span className="inline-flex items-center gap-2 font-medium text-[#F4F4F5]">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#9DB38F]" aria-hidden="true" />
-                    {row.role}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-[#B5BAC4]">
-                    <Check className="h-3 w-3 text-[#9DB38F]" aria-hidden="true" />
-                    {row.access}
-                  </span>
-                </div>
-              ))}
+          {/* Card 5 — Isolamento entre estabelecimentos */}
+          <article className="pub-surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-7 lg:col-span-4">
+            <div className="flex min-h-[124px] flex-col items-center justify-center gap-3 rounded-xl border border-[#262A33] bg-[#0B0C0F] p-5 text-center">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#262A33] bg-[#14161B]">
+                  <ShieldCheck className="h-5 w-5 text-[#9DB38F]" aria-hidden="true" />
+                </span>
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#262A33] bg-[#14161B]">
+                  <Lock className="h-5 w-5 text-[#F4F4F5]" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="text-xs font-medium text-[#B5BAC4]">
+                Espaços independentes por negócio
+              </p>
             </div>
 
-            <div className="mt-6">
-              <h3 className="text-xl text-[#F4F4F5]">Cada pessoa vê o que precisa</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#B5BAC4]">
-                Controle simples por função e dados totalmente separados entre estabelecimentos.
+            <div className="mt-5">
+              <h3 className="text-lg sm:text-xl text-[#F4F4F5]">Dados separados por estabelecimento</h3>
+              <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[#B5BAC4]">
+                Cada negócio tem seus próprios dados, isolados dos demais.
               </p>
             </div>
           </article>
         </div>
 
-        <p className="mt-6 text-center text-xs text-[#B5BAC4]">
+        <p className="mt-5 text-center text-xs text-[#B5BAC4]">
           Exemplos ilustrativos de uso dentro do painel.
         </p>
       </div>

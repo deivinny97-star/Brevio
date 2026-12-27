@@ -24,16 +24,16 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   return (
-    <div className={cn('w-full overflow-x-auto rounded-lg border border-[#292E38] bg-[#191C22]', className)}>
+    <div className={cn('w-full overflow-x-auto rounded-xl border border-[#262A33] bg-[#14161B]', className)}>
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-[#292E38]">
+          <tr className="border-b border-[#262A33] bg-[#0B0C0F]/40">
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
                 className={cn(
-                  'h-11 px-4 text-xs font-medium text-[#8E95A2] whitespace-nowrap',
+                  'h-11 px-4 text-xs font-medium text-[#B5BAC4] whitespace-nowrap',
                   column.align === 'right' && 'text-right'
                 )}
               >
@@ -42,12 +42,12 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#292E38]">
+        <tbody className="divide-y divide-[#262A33]">
           {rows.length === 0 ? (
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-4 py-10 text-center text-sm text-[#8E95A2]"
+                className="px-4 py-10 text-center text-sm text-[#B5BAC4]"
               >
                 {emptyMessage}
               </td>
@@ -56,7 +56,7 @@ export function DataTable<T>({
             rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="h-11 transition-colors hover:bg-[#20242C]/60"
+                className="h-12 transition-colors hover:bg-[#191C22]"
               >
                 {columns.map((column) => (
                   <td

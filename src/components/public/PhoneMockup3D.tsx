@@ -141,7 +141,7 @@ function ScreenVenda() {
         <span className="text-[#B5BAC4]">Pagamento</span>
         <span className="font-medium text-[#9DB38F]">Pix</span>
       </div>
-      <div className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-[#F4F4F5] text-xs font-semibold text-[#101114]">
+      <div className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-[#F4F4F5] text-xs font-semibold text-[#0B0C0F]">
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
         Registrar venda
       </div>
@@ -253,13 +253,19 @@ const SCREEN_LABEL: Record<PhoneScreenKey, string> = {
 export function PhoneMockup3D({ screen, flat = false, className }: PhoneMockup3DProps) {
   return (
     <div
-      className={cn('relative mx-auto w-full max-w-[292px] sm:max-w-[308px]', className)}
+      className={cn(
+        'relative mx-auto w-full',
+        flat ? 'max-w-[276px]' : 'max-w-[292px] sm:max-w-[308px]',
+        className
+      )}
       style={flat ? undefined : { perspective: '1200px' }}
     >
       <div
         className={cn(
-          'relative rounded-[38px] border border-[#262A33] bg-[#14161B] p-2.5 shadow-[0_36px_90px_rgba(0,0,0,0.72)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-          !flat && 'min-[480px]:[transform:rotateY(-11deg)_rotateX(5deg)] hover:[transform:rotateY(-3deg)_rotateX(2deg)]'
+          'relative border border-[#262A33] bg-[#14161B] shadow-[0_24px_60px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+          flat
+            ? 'rounded-[26px] p-1.5'
+            : 'rounded-[38px] p-2.5 min-[480px]:[transform:rotateY(-11deg)_rotateX(5deg)] hover:[transform:rotateY(-3deg)_rotateX(2deg)]'
         )}
       >
         {/* Reflexo metálico sutil na borda superior */}
@@ -269,15 +275,20 @@ export function PhoneMockup3D({ screen, flat = false, className }: PhoneMockup3D
         />
 
         {/* Tela interna */}
-        <div className="relative overflow-hidden rounded-[29px] border border-[#262A33] bg-[#14161B] px-4 pb-5 pt-3">
+        <div
+          className={cn(
+            'relative overflow-hidden border border-[#262A33] bg-[#14161B]',
+            flat ? 'rounded-[20px] px-3.5 pb-3 pt-2.5' : 'rounded-[29px] px-4 pb-5 pt-3'
+          )}
+        >
           {/* Topo discreto do aparelho */}
-          <div className="mb-4 flex items-center justify-between text-[10px] text-[#B5BAC4]">
+          <div className={cn('flex items-center justify-between text-[10px] text-[#B5BAC4]', flat ? 'mb-2.5' : 'mb-4')}>
             <span className="font-medium tabular-nums">09:41</span>
-            <span className="h-3.5 w-14 rounded-full bg-[#0B0C0F] border border-[#262A33]" aria-hidden="true" />
+            <span className="h-3 w-12 rounded-full bg-[#0B0C0F] border border-[#262A33]" aria-hidden="true" />
             <span className="font-medium tracking-[0.04em] text-[#F4F4F5]">BREVIO</span>
           </div>
 
-          <div key={screen} className="pub-screen-enter min-h-[296px]">
+          <div key={screen} className={cn('pub-screen-enter', flat ? 'min-h-0' : 'min-h-[296px]')}>
             {screen === 'overview' && <ScreenOverview />}
             {screen === 'agenda' && <ScreenAgenda />}
             {screen === 'venda' && <ScreenVenda />}
@@ -285,7 +296,7 @@ export function PhoneMockup3D({ screen, flat = false, className }: PhoneMockup3D
             {screen === 'relatorio' && <ScreenRelatorio />}
           </div>
 
-          <p className="mt-4 border-t border-[#262A33] pt-2.5 text-center text-[10px] text-[#B5BAC4]">
+          <p className={cn('border-t border-[#262A33] text-center text-[10px] text-[#B5BAC4]', flat ? 'mt-2.5 pt-2' : 'mt-4 pt-2.5')}>
             {SCREEN_LABEL[screen]} · dados ilustrativos
           </p>
         </div>

@@ -77,7 +77,7 @@ export function BusinessFormFields({
 
       <div className="flex flex-col gap-1.5 w-full">
         <label htmlFor="business-description" className="text-sm font-medium text-[#F4F4F5] leading-tight">
-          Descrição <span className="text-xs font-normal text-[#8E95A2]">(opcional)</span>
+          Descrição <span className="text-xs font-normal text-[#9BA2B0]">(opcional)</span>
         </label>
         <textarea
           id="business-description"
@@ -88,7 +88,7 @@ export function BusinessFormFields({
           onChange={(e) => onChange('description', e.target.value)}
           disabled={disabled}
           aria-invalid={Boolean(fieldErrors.description)}
-          className="w-full rounded-md bg-[#101114] border border-[#292E38] hover:border-[#3A414E] focus:border-[#B5BAC4] px-3.5 py-2.5 text-sm text-[#F4F4F5] placeholder:text-[#8E95A2] transition-colors duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] focus-visible:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed resize-y"
+          className="w-full rounded-[10px] bg-[#0B0C0F] border border-[#262A33] hover:border-[#363C49] focus:border-[#B5BAC4] px-3.5 py-2.5 text-base md:text-sm text-[#F4F4F5] placeholder:text-[#9BA2B0] transition-colors duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#B5BAC4] focus-visible:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed resize-y"
         />
         {fieldErrors.description && (
           <p className="text-xs text-[#F87171]" role="alert">

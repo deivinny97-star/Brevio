@@ -15,19 +15,19 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#F4F4F5] text-[#101114] hover:bg-[#E4E4E7] active:bg-[#D4D4D8] border border-transparent',
+    'bg-[#F4F4F5] text-[#0B0C0F] hover:bg-[#E4E4E7] active:bg-[#D4D4D8] border border-transparent',
   secondary:
-    'bg-[#191C22] text-[#F4F4F5] border border-[#292E38] hover:border-[#3A414E] hover:bg-[#20242C]',
+    'bg-[#191C22] text-[#F4F4F5] border border-[#262A33] hover:border-[#363C49] hover:bg-[#20242D]',
   ghost:
     'bg-transparent text-[#B5BAC4] border border-transparent hover:text-[#F4F4F5] hover:bg-[#191C22]',
   danger:
-    'bg-[#F87171]/12 text-[#F87171] border border-[#F87171]/30 hover:bg-[#F87171]/20',
+    'bg-[#F87171]/12 text-[#F87171] border border-[#F87171]/35 hover:bg-[#F87171]/20',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3.5 text-xs gap-1.5',
-  md: 'h-11 px-5 text-sm gap-2',
-  lg: 'h-12 px-6 text-sm gap-2',
+  sm: 'min-h-[44px] h-11 sm:min-h-[36px] sm:h-9 px-3.5 text-xs gap-1.5',
+  md: 'min-h-[44px] h-11 px-5 text-sm gap-2',
+  lg: 'min-h-[48px] h-12 px-6 text-base sm:text-sm gap-2',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -54,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={isDisabled}
         className={cn(
-          'inline-flex items-center justify-center rounded-md font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+          'inline-flex items-center justify-center rounded-[10px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B5BAC4] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[size],
           className

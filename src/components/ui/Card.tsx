@@ -15,9 +15,9 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-lg bg-[#191C22] border border-[#292E38]',
-        padded && 'p-6',
-        interactive && 'transition-colors duration-150 hover:border-[#3A414E] hover:bg-[#1D2027]',
+        'rounded-xl bg-[#14161B] border border-[#262A33] shadow-[0_1px_2px_rgba(0,0,0,0.28)]',
+        padded && 'p-5 sm:p-6',
+        interactive && 'transition-colors duration-150 hover:border-[#363C49] hover:bg-[#191C22]',
         className
       )}
       {...props}
